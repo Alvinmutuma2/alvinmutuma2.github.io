@@ -23,6 +23,10 @@ label{font-size:14px;color:var(--mut)}
 .b.o{background:var(--or);border-color:var(--or);color:#fff}.b.g{border:0;color:var(--mut)}
 .b:disabled{opacity:.5}
 .b.gl{background:#0C2340;border:0;color:#fff;box-shadow:inset 0 -4px 0 #78BE20,inset 0 -6px 0 #236192;font-weight:600}
+.tick{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-left:4px}
+.vchip{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:10px 12px;margin:12px 0 0;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-size:15px;cursor:pointer}.chip.on{border-color:#78BE20;box-shadow:0 0 0 1px #78BE20}
+.inc{margin:8px 0 0;padding:0;list-style:none;font-size:15px}.inc li{padding:4px 0}
 .gl-note{font-size:13px;color:var(--mut);text-align:center;margin-top:-2px}
 .err{color:var(--bad);font-size:14px;min-height:20px}
 .spin{width:44px;height:44px;border:4px solid var(--line);border-top-color:var(--or);border-radius:50%;margin:34px auto;animation:r 1s linear infinite}
@@ -52,6 +56,8 @@ const tm=t=>{try{return new Date(t).toLocaleTimeString('en-KE',{hour:'2-digit',m
 let poll=null,inbox=null;
 const GL_USD=100000;const usd='$'+GL_USD.toLocaleString('en-US');
 const isGL=()=>S.mode==='global';
+const TICK='<svg class="tick" viewBox="0 0 24 24" aria-label="Verified"><circle cx="12" cy="12" r="11" fill="#1DB954"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CATS=['Fashion','Tech','Real estate','Food & drink','Media','Finance'];
 const err=t=>{const e=$('err');if(e)e.textContent=t};
 async function call(path,opt={}){
  const h={'Content-Type':'application/json'};if(S.token)h.Authorization='Bearer '+S.token;
@@ -69,13 +75,14 @@ function render(){
   <button class="b g" data-a="signin">Already paid? Sign in</button>
   <div style="height:18px"></div><button class="b gl" data-a="gopen">🌍 K3 Global · ${usd}</button><p class="gl-note">Outside Kenya? Pay by card in US dollars.</p>`}
  else if(S.v==='gpay'){back=true;title='K3 Global';body=`<div class="av" style="background:#0C2340;box-shadow:inset 0 -5px 0 #78BE20">🌍</div><h1>K3 Global</h1><p class="sub">For members outside Kenya. Pay once by card. Your key appears here, the same way.</p>
-  <div class="card"><div class="row"><span>One-time key</span><b>${usd}</b></div><div class="sub" style="text-align:left">Visa or Mastercard, on Paystack's secure page.</div></div>
+  <div class="card"><div class="row"><span>One-time key</span><b>${usd}</b></div><div class="sub" style="text-align:left">Visa or Mastercard, on Paystack's secure page.</div>
+  <ul class="inc"><li>${TICK} Green tick: verified on K3</li><li>🏷️ Your brand listed on k3nya.com/brands</li><li>🔝 Top of every K3 grid and community search</li><li>🔒 Escrow on your deals, no limits</li><li>💬 Direct line to the K3nyan</li></ul></div>
   <label for="em">Your email</label><input id="em" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(S.email||'')}">
   <div class="err" id="err"></div><button class="b gl" data-a="gpay" id="go">K3 Global · Pay ${usd} by card</button>`}
  else if(S.v==='wait'){back=true;body=`<div class="spin" aria-hidden="true"></div>${isGL()?`<h1>Confirming your card payment</h1><p class="sub">This page updates by itself.</p>`:`<h1>Check your phone</h1><p class="sub">Enter your M-Pesa PIN on the pop-up sent to ${esc(S.phone)}. This page updates by itself.</p><button class="b" data-a="again">Didn't get it? Send again</button>`}`}
  else if(S.v==='fail'){back=true;body=`<h1 style="margin-top:34px">Payment not completed</h1><p class="sub">${esc(S.reason||'Please try again.')}</p><button class="b o" data-a="again">Try again</button>`}
  else if(S.v==='key'){body=`<div style="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:5"><div style="background:var(--bg);border-radius:18px;padding:20px;width:100%;max-width:420px">
-  <div class="av" style="background:var(--ok);margin-top:0">✓</div><h1>Payment confirmed</h1><p class="sub">${isGL()?usd+' received · K3 Global':'KSh 1 received'}${S.receipt&&!isGL()?' · M-Pesa '+esc(S.receipt):''}</p>
+  <div class="av" style="background:var(--ok);margin-top:0">✓</div><h1>Payment confirmed</h1><p class="sub">${isGL()?usd+' received · K3 Global '+TICK:'KSh 1 received'}${S.receipt&&!isGL()?' · M-Pesa '+esc(S.receipt):''}</p>
   <div class="key" style="text-align:center"><div class="sub">Your K3 key</div><div class="c">${esc(S.newkey)}</div><button class="b" data-a="copy">Copy key</button></div>
   <label for="kc">Enter your key</label><input id="kc" autocapitalize="characters" autocomplete="off" placeholder="${isGL()?'GL':'K3'}-XXXXXX">
   <div class="err" id="err"></div><button class="b o" data-a="enter" id="go">Enter K3</button></div></div>`}
@@ -84,9 +91,19 @@ function render(){
   <label for="kc">K3 key or M-Pesa receipt</label><input id="kc" autocapitalize="characters" placeholder="K3-XXXXXX or UL6AX5AN8C">
   <div class="err" id="err"></div><button class="b o" data-a="login" id="go">Sign in</button>`}
  else if(S.v==='chat'){title='The K3nyan';
-  body=`<div class="msgs" id="ms">${S.msgs.map(m=>m.kind==='key'?`<div class="key"><div class="sub" style="text-align:left">${esc(m.body.split('\n')[0])}</div><div class="c">${esc(S.code||'')}</div>${S.joined?'<div class="sub" style="text-align:left">✓ Joined</div>':'<button class="b o" data-a="join">Join</button>'}</div>`
+  const vc=S.verified?`<div class="vchip">${TICK}<span style="flex:1"><b>Verified · K3 Global</b><br><span class="sub">${S.brand?esc(S.brand.name)+' is listed on k3nya.com/brands':'Your brand isn\'t listed yet'}</span></span><button class="b" style="width:auto;margin:0;min-height:40px;padding:6px 12px" data-a="brandopen">${S.brand?'Edit':'List brand'}</button></div>`:'';
+  body=vc+`<div class="msgs" id="ms">${S.msgs.map(m=>m.kind==='key'?`<div class="key"><div class="sub" style="text-align:left">${esc(m.body.split('\n')[0])}</div><div class="c">${esc(S.code||'')}</div>${S.joined?'<div class="sub" style="text-align:left">✓ Joined</div>':'<button class="b o" data-a="join">Join</button>'}</div>`
    :`<div class="m ${m.from_k3?'k3':'me'}">${esc(m.body)}<small>${tm(m.created_at)}</small></div>`).join('')||'<p class="sub">Loading your inbox…</p>'}</div>`;
   bar=S.joined?`<div class="bar"><input id="tx" placeholder="Message the K3nyan" maxlength="1000"><button class="b o" data-a="send">Send</button></div>`:''}
+ if(S.v==='brand'){back=true;title='Your brand';const c=S.bcat||'';const oth=c&&!CATS.includes(c);const br=S.bdraft||{};
+  body=`<p class="sub" style="text-align:left;margin-top:18px">This shows on k3nya.com/brands with your green tick. Your email is never shown.</p>
+  <label for="bn">Brand name</label><input id="bn" maxlength="60" value="${esc(br.name||'')}" placeholder="e.g. Nairobi Threads">
+  <label for="bt">One line about you</label><input id="bt" maxlength="140" value="${esc(br.tagline||'')}" placeholder="What you sell, who you serve">
+  <label>Category</label><div class="chips">${CATS.map(x=>`<button class="chip ${c===x?'on':''}" data-a="bcat" data-v="${x}">${x}</button>`).join('')}<button class="chip ${oth||c==='__o'?'on':''}" data-a="bcat" data-v="__o">Other</button></div>
+  ${oth||c==='__o'?`<input id="bo" maxlength="40" placeholder="Your category" value="${oth?esc(c):''}">`:''}
+  <label for="bl">Link (website, shop, Instagram)</label><input id="bl" maxlength="200" inputmode="url" value="${esc(br.link||'')}" placeholder="yourbrand.com">
+  <label for="bc">Country</label><input id="bc" maxlength="40" value="${esc(br.country||'')}" placeholder="e.g. United Kingdom">
+  <div class="err" id="err"></div><button class="b gl" data-a="bsave" id="go">Save listing</button>`}
  $('app').innerHTML=`<header>${back?'<button class="ib" data-a="back" aria-label="Back">‹</button>':'<span style="width:44px"></span>'}<b>${esc(title)}</b><button class="ib" data-a="reset" aria-label="Start over">↺</button></header><main>${body}</main>${bar}`;
  const ms=$('ms');if(ms)window.scrollTo(0,document.body.scrollHeight);
  save()}
@@ -115,18 +132,25 @@ async function login(phone,proof){
  S.token=j.token;S.code=j.code;await call('/join',{body:{}});S.joined=true;S.v='chat';S.msgs=[];S.last=0;render();startInbox()}
 function startInbox(){clearInterval(inbox);const tick=async()=>{if(S.v!=='chat'||!S.token)return;
  try{const {ok,j}=await call('/inbox?since='+(S.last||0));if(!ok)return;
-  S.joined=j.joined;if(j.code)S.code=j.code;
+  S.joined=j.joined;if(j.code)S.code=j.code;const vb=JSON.stringify([S.verified,S.brand]);S.verified=!!j.verified;S.brand=j.brand||null;const vChanged=vb!==JSON.stringify([S.verified,S.brand]);
   if(j.messages.length){S.msgs=S.msgs.concat(j.messages);S.last=j.messages[j.messages.length-1].id}
   const tx=$('tx'),keep=tx?tx.value:'',f=document.activeElement&&document.activeElement.id==='tx';
-  if(j.messages.length||!$('ms')||(!!S.joined!==!!$('tx'))){render();const t=$('tx');if(t){t.value=keep;if(f)t.focus()}}else save()}catch(e){}};
+  if(vChanged||j.messages.length||!$('ms')||(!!S.joined!==!!$('tx'))){render();const t=$('tx');if(t){t.value=keep;if(f)t.focus()}}else save()}catch(e){}};
  tick();inbox=setInterval(tick,4000)}
 
 const A={
+ brandopen:()=>{S.bdraft=Object.assign({},S.brand||{});S.bcat=(S.brand&&S.brand.category)||'';S.v='brand';render()},
+ bsave:async()=>{const g=id=>($(id)?$(id).value.trim():'');const name=g('bn');if(name.length<2)return err('Add your brand name');
+  let cat=S.bcat==='__o'?g('bo'):(S.bcat||'');if(!CATS.includes(S.bcat)&&S.bcat!=='__o'&&S.bcat)cat=g('bo')||S.bcat;
+  const b=$('go');b.disabled=true;b.textContent='Saving…';
+  const {ok,j}=await call('/brand',{body:{name,tagline:g('bt'),link:g('bl'),category:cat,country:g('bc')}});
+  if(!ok){b.disabled=false;b.textContent='Save listing';return err(j.error||'Could not save')}
+  S.brand={name,tagline:g('bt'),link:g('bl'),category:cat,country:g('bc')};S.v='chat';render();alertMsg('Listed on k3nya.com/brands');startInbox()},
  gopen:()=>{S.v='gpay';render()},
  gpay:()=>{const e=$('em').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e))return err('Enter a valid email address');S.email=e;save();card()},
  pay:()=>{S.mode='kenya';const p=$('ph').value.replace(/\s/g,'');if(!/^0[17]\d{8}$/.test(p))return err('Enter a Safaricom number like 0712345678');S.phone=p;save();stk()},
  again:()=>{if(isGL()){S.v='gpay';render();return}S.v='wait';render();stk()},
- back:()=>{clearInterval(poll);S.v=(S.v==='fail'&&isGL())?'gpay':'pay';render()},
+ back:()=>{clearInterval(poll);if(S.v==='brand'){S.v='chat';render();return}S.v=(S.v==='fail'&&isGL())?'gpay':'pay';render()},
  signin:()=>{S.v='signin';render()},
  login:()=>{const raw=$('ph').value.trim(),k=$('kc').value.trim().toUpperCase();const em=raw.includes('@');const p=em?raw.toLowerCase():raw.replace(/\s/g,'');
   if(em){if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(p))return err('Enter a valid email address');S.email=p;S.mode='global'}else{if(!/^0[17]\d{8}$/.test(p))return err('Enter a Safaricom number like 0712345678');S.phone=p;S.mode='kenya'}
@@ -138,7 +162,7 @@ const A={
  reset:()=>{clearInterval(poll);clearInterval(inbox);S={v:'pay',msgs:[]};render()}
 };
 function alertMsg(t){const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2500)}
-document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&A[el.dataset.a])A[el.dataset.a]()});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;if(el.dataset.a==='bcat'){const keep={};['bn','bt','bl','bc'].forEach(i=>{if($(i))keep[i]=$(i).value});S.bcat=el.dataset.v;S.bdraft=Object.assign({},S.bdraft||{},{name:keep.bn,tagline:keep.bt,link:keep.bl,country:keep.bc});render();return}if(A[el.dataset.a])A[el.dataset.a]()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tx')A.send();if(e.key==='Enter'&&e.target.id==='kc'&&S.v==='key')A.enter()});
 document.addEventListener('input',e=>{if(e.target.id==='ph'||e.target.id==='kc'||e.target.id==='em')err('')});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='em')A.gpay()});
