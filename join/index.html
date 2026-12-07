@@ -49,6 +49,8 @@ label.r input{width:20px;height:20px;margin:0;accent-color:var(--or)}
 <script>
 {
 const KEY='k3-compass-v1';
+const API=''; // K3 Pay server, e.g. 'https://api.k3nya.com'. Empty = simulation.
+let poll=null;
 const C0=[['Mum','Family'],['Wanjiru','Family'],['Brian','Family'],['Faith','Family'],['Uncle Mwenda','Family'],['Kevin','Friends'],['Mercy','Friends'],['Dennis','Friends'],['Grace','Work'],['Otieno','Work']];
 const GOALS=['Collect money for something','Start a chama','Keep my people in one place'];
 const fresh=()=>({view:'inv',stack:[],g:0,goal:'',picked:[],extra:[],linked:false,chamas:[],cur:null,confirmed:0,sheet:null,gm:[]});
@@ -107,8 +109,8 @@ const views={
   <div class="card"><div class="row" style="cursor:default;border:0;padding:4px 0"><span class="grow">One-time join</span><b>KSh 1</b></div><div class="sub">Paid by M-Pesa, straight to the K3nyan's own till. Never charged again.</div></div>
   <button class="b o" data-a="paynow">Pay KSh 1 with M-Pesa</button><button class="b" data-a="other">Other: I have a question</button><button class="b g" data-a="guide0">Look around first</button>`}),
  pay:()=>({t:'Join Compass',body:`<p>Which M-Pesa number should get the payment request?</p><input id="ph" inputmode="tel" placeholder="07XX XXX XXX" value="${esc(S.phone||'')}"><div class="err" id="err"></div><button class="b o" data-a="stk">Send request to my phone</button><p class="sub">You'll see an M-Pesa pop-up asking for your PIN. KSh 1 only.</p>`}),
- stk:()=>({t:'Check your phone',body:`<div style="text-align:center;margin:30px 0"><div style="font-size:44px">📱</div><h2 style="font-size:20px">Enter your M-Pesa PIN</h2><p class="sub">Pop-up sent to ${esc(S.phone)}<br>Pay KSh 1 to the K3nyan · Compass</p></div>
-  <button class="b o" data-a="paid">Simulate: PIN entered</button><button class="b" data-a="stk">Didn't get it? Send again</button><button class="b" data-a="till">Other: pay by Buy Goods instead</button>`}),
+ stk:()=>({t:'Check your phone',body:`<div style="text-align:center;margin:30px 0"><div style="font-size:44px">📱</div><h2 style="font-size:20px">${S.pfail?'Payment not completed':'Enter your M-Pesa PIN'}</h2><p class="sub">${S.pfail?esc(S.pfail):`Pop-up sent to ${esc(S.phone)}<br>Pay KSh 1 to the K3nyan · Compass`}</p>${API&&!S.pfail?'<p class="sub">Waiting for M-Pesa…</p>':''}</div>
+  ${API?'':'<button class="b o" data-a="paid">Simulate: PIN entered</button>'}<button class="b" data-a="stk">${S.pfail?'Try again':"Didn't get it? Send again"}</button><button class="b" data-a="till">Other: pay by Buy Goods instead</button>`}),
  kchat:()=>({t:'The K3nyan',body:S.kchat.map(m=>m.sys?`<div class="sys">${esc(m.t)}</div>`:m.me?`<div class="msg me">${esc(m.t)}</div>`:`<div class="msg ai"><div class="who">The K3nyan</div>${esc(m.t)}</div>`).join('')+`<div class="card"><div class="sub">Compass guide</div>Want your other people here too? I'll help you bring them, one step at a time.<button class="b" data-a="bring">Set up my people</button></div>`,bar:'k'}),
  set:()=>({t:'Settings',body:`<div class="card"><div style="font-weight:500">Social Link</div><div class="sub">${S.linked?'On: your circles shape what K3 suggests.':'Off: your people are saved, nothing is tailored.'}</div><button class="b" data-a="toggle">${S.linked?'Turn off':'Turn on'}</button></div>
   <div class="card"><div style="font-weight:500">Your contacts are yours</div><div class="sub">${people().length} people. Copy them out any time.</div><button class="b" data-a="export">Copy all my contacts</button></div>
@@ -151,12 +153,21 @@ const A={
  send:()=>{const t=$('tx').value.trim();if(!t)return;S.chamas[S.cur].log.push({t})},
  plus:()=>{S.sheet='plus'},
  preview:()=>{go('inv')},guide0:()=>{S.view='guide';S.stack=[]},paynow:()=>go('pay'),
- stk:()=>{if(S.view==='pay'){const p=$('ph').value.replace(/\s/g,'');if(!/^0[17]\d{8}$/.test(p))return err('Enter a Safaricom number like 0712345678');S.phone=p;go('stk')}else toast('Request sent again')},
+ stk:()=>{if(S.view==='pay'){const p=$('ph').value.replace(/\s/g,'');if(!/^0[17]\d{8}$/.test(p))return err('Enter a Safaricom number like 0712345678');S.phone=p;if(API){S.pfail='';sendStk(true);return false}go('stk')}else if(API){S.pfail='';sendStk(false)}else toast('Request sent again')},
  till:()=>toast('Buy Goods: Till 000000 (sample). Use your name as the account.'),
- paid:()=>{const ref='K3'+Math.random().toString(36).slice(2,8).toUpperCase();S.joined={ref};S.kchat=[{sys:1,t:`✓ KSh 1 received by the K3nyan · ref ${ref}`},{t:"Karibu 🙌 You're speaking to the K3nyan.\nThis is Compass, the front door to everything we build. Your KSh 1 just proved K3 Pay works.\nAsk me anything."}];S.stack=[];S.view='kchat'},
+ paid:(rc)=>{const ref=rc||'K3'+Math.random().toString(36).slice(2,8).toUpperCase();S.joined={ref};S.kchat=[{sys:1,t:`✓ KSh 1 received by the K3nyan · ref ${ref}`},{t:"Karibu 🙌 You're speaking to the K3nyan.\nThis is Compass, the front door to everything we build. Your KSh 1 just proved K3 Pay works.\nAsk me anything."}];S.stack=[];S.view='kchat'},
  ksend:()=>{const t=$('tx').value.trim();if(!t)return;S.kchat.push({me:1,t});if(S.kchat.filter(m=>m.me).length===1)S.kchat.push({t:'Nimeona 👍 Tuko pamoja hapa sasa.'})},
  bring:()=>{go('guide');S.g=Math.min(S.g,0)},other:()=>{S.sheet='other'},soon:v=>{S.sheet=null;toast(v+'s are next. The guide will walk you through it.')}
 };
+async function sendStk(first){
+ const b=document.querySelector('[data-a="stk"]');if(b){b.disabled=true;b.textContent='Sending…'}
+ try{const r=await fetch(API+'/k3/stk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:S.phone})});const j=await r.json();
+  if(!r.ok||!j.id){if(first){err(j.error||'M-Pesa is busy. Try again.');if(b){b.disabled=false;b.textContent='Send request to my phone'}}else{S.pfail=j.error||'M-Pesa is busy. Try again.';render()}return}
+  S.co=j.id;if(first)go('stk');render();watch()}
+ catch(e){const m="Can't reach K3 Pay right now. Check your internet and try again.";if(first){err(m);if(b){b.disabled=false;b.textContent='Send request to my phone'}}else{S.pfail=m;render()}}}
+function watch(){clearInterval(poll);let n=0;poll=setInterval(async()=>{n++;if(n>40||S.view!=='stk'){clearInterval(poll);if(n>40){S.pfail='No answer from M-Pesa. Try again.';render()}return}
+ try{const j=await (await fetch(API+'/k3/status?id='+encodeURIComponent(S.co))).json();
+  if(j.status==='paid'){clearInterval(poll);A.paid(j.receipt);render()}else if(j.status==='failed'){clearInterval(poll);S.pfail=j.reason||'Payment not completed';render()}}catch(e){}},3000)}
 function copy(t,msg){try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast(msg),()=>toast('Copy blocked here: '+msg.split('.')[0]))}else toast('Copy not available here')}catch(e){toast('Copy not available here')}}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;if(el.classList.contains('sheet')&&e.target!==el)return;const f=A[el.dataset.a];if(!f)return;if(f(el.dataset.v)===false)return;render()});
 if(location.hash==='#invite'&&!S.joined){S.view='inv';S.stack=[]}
