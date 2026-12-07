@@ -61,7 +61,7 @@ function render(){
  if(S.v==='pay'){body=`<div class="av">K3</div><h1>Speak to the K3nyan</h1><p class="sub">Pay KSh 1 once. Your key arrives here, in your K3 inbox. Press Join and we talk.</p>
   <div class="card"><div class="row"><span>One-time key</span><b>KSh 1</b></div><div class="sub" style="text-align:left">By M-Pesa. Never charged again.</div></div>
   <label for="ph">Your M-Pesa number</label><input id="ph" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXX" value="${esc(S.phone||'')}">
-  <div class="err" id="err"></div><button class="b o" data-a="pay" id="go">Pay to join · KSh 1</button>
+  <div class="err" id="err"></div><button class="b o" data-a="pay" id="go">K3 Pay · KSh 1</button>
   <button class="b g" data-a="signin">Already paid? Sign in</button>`}
  else if(S.v==='wait'){back=true;body=`<div class="spin" aria-hidden="true"></div><h1>Check your phone</h1><p class="sub">Enter your M-Pesa PIN on the pop-up sent to ${esc(S.phone)}. This page updates by itself.</p><button class="b" data-a="again">Didn't get it? Send again</button>`}
  else if(S.v==='fail'){back=true;body=`<h1 style="margin-top:34px">Payment not completed</h1><p class="sub">${esc(S.reason||'Please try again.')}</p><button class="b o" data-a="again">Try again</button>`}
@@ -85,9 +85,9 @@ function render(){
 async function stk(){
  const b=$('go');if(b){b.disabled=true;b.textContent='Sending…'}
  try{const {ok,j}=await call('/stk',{body:{phone:S.phone}});
-  if(!ok||!j.id){const m=j.error||'M-Pesa is busy. Try again in a minute.';if(S.v==='pay'){err(m);if(b){b.disabled=false;b.textContent='Pay to join · KSh 1'}}else{S.v='fail';S.reason=m;render()}return}
+  if(!ok||!j.id){const m=j.error||'M-Pesa is busy. Try again in a minute.';if(S.v==='pay'){err(m);if(b){b.disabled=false;b.textContent='K3 Pay · KSh 1'}}else{S.v='fail';S.reason=m;render()}return}
   S.id=j.id;S.v='wait';render();watch()}
- catch(e){const m="Can't reach K3 right now. Check your internet.";if(S.v==='pay'){err(m);if(b){b.disabled=false;b.textContent='Pay to join · KSh 1'}}else{S.v='fail';S.reason=m;render()}}}
+ catch(e){const m="Can't reach K3 right now. Check your internet.";if(S.v==='pay'){err(m);if(b){b.disabled=false;b.textContent='K3 Pay · KSh 1'}}else{S.v='fail';S.reason=m;render()}}}
 function watch(){clearInterval(poll);let n=0;poll=setInterval(async()=>{n++;
  if(S.v!=='wait'){clearInterval(poll);return}
  if(n>40){clearInterval(poll);S.v='fail';S.reason='No answer from M-Pesa. Try again.';render();return}
