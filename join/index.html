@@ -49,7 +49,7 @@ label.r input{width:20px;height:20px;margin:0;accent-color:var(--or)}
 <script>
 {
 const KEY='k3-compass-v1';
-const API=''; // K3 Pay server, e.g. 'https://api.k3nya.com'. Empty = simulation.
+const API=''; // K3 Pay, e.g. 'https://PROJECT.supabase.co/functions/v1/k3pay'. Empty = simulation.
 let poll=null;
 const C0=[['Mum','Family'],['Wanjiru','Family'],['Brian','Family'],['Faith','Family'],['Uncle Mwenda','Family'],['Kevin','Friends'],['Mercy','Friends'],['Dennis','Friends'],['Grace','Work'],['Otieno','Work']];
 const GOALS=['Collect money for something','Start a chama','Keep my people in one place'];
@@ -161,12 +161,12 @@ const A={
 };
 async function sendStk(first){
  const b=document.querySelector('[data-a="stk"]');if(b){b.disabled=true;b.textContent='Sending…'}
- try{const r=await fetch(API+'/k3/stk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:S.phone})});const j=await r.json();
+ try{const r=await fetch(API+'/stk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:S.phone})});const j=await r.json();
   if(!r.ok||!j.id){if(first){err(j.error||'M-Pesa is busy. Try again.');if(b){b.disabled=false;b.textContent='Send request to my phone'}}else{S.pfail=j.error||'M-Pesa is busy. Try again.';render()}return}
   S.co=j.id;if(first)go('stk');render();watch()}
  catch(e){const m="Can't reach K3 Pay right now. Check your internet and try again.";if(first){err(m);if(b){b.disabled=false;b.textContent='Send request to my phone'}}else{S.pfail=m;render()}}}
 function watch(){clearInterval(poll);let n=0;poll=setInterval(async()=>{n++;if(n>40||S.view!=='stk'){clearInterval(poll);if(n>40){S.pfail='No answer from M-Pesa. Try again.';render()}return}
- try{const j=await (await fetch(API+'/k3/status?id='+encodeURIComponent(S.co))).json();
+ try{const j=await (await fetch(API+'/status?id='+encodeURIComponent(S.co))).json();
   if(j.status==='paid'){clearInterval(poll);A.paid(j.receipt);render()}else if(j.status==='failed'){clearInterval(poll);S.pfail=j.reason||'Payment not completed';render()}}catch(e){}},3000)}
 function copy(t,msg){try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast(msg),()=>toast('Copy blocked here: '+msg.split('.')[0]))}else toast('Copy not available here')}catch(e){toast('Copy not available here')}}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;if(el.classList.contains('sheet')&&e.target!==el)return;const f=A[el.dataset.a];if(!f)return;if(f(el.dataset.v)===false)return;render()});
