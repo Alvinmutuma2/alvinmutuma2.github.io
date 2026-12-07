@@ -1,424 +1,145 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>K3NYA (K3) — Compass: shop books, makers & deliveries for Kenyan shops</title>
-<meta name="description" content="K3NYA (k3nya.com) is one door for Kenyan shops: free Polaris deni book, Polaris Pro to snap and count your sales, Viwanda to find makers, and deliveries. Ask Compass in English or Kiswahili.">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K3 · Kenya's network that pays</title>
+<meta name="description" content="K3: talk, pay and trade inside one network. Real M-Pesa payments, keys instead of passwords, escrow on every job. Join for KSh 1. Go global with the green tick.">
 <link rel="canonical" href="https://k3nya.com/">
+<meta property="og:title" content="K3 · Kenya's network that pays">
+<meta property="og:description" content="Real payments. Keys, not passwords. Escrow on every job. Join for KSh 1.">
+<meta property="og:url" content="https://k3nya.com/"><meta property="og:site_name" content="K3NYA"><meta property="og:type" content="website">
 <meta name="msvalidate.01" content="41A795A3CDCE12464B3ED3C9CF0DAFD1" />
-<meta property="og:title" content="K3NYA — Compass">
-<meta property="og:description" content="One door for Kenyan shops: books, makers, deliveries. English & Kiswahili.">
-<meta property="og:url" content="https://k3nya.com/">
-<meta property="og:site_name" content="K3NYA">
-<meta property="og:type" content="website">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://k3nya.com/#org","name":"K3NYA","alternateName":["K3","K3NYA Compass"],"url":"https://k3nya.com/","areaServed":"KE"},{"@type":"WebSite","name":"K3NYA","url":"https://k3nya.com/","inLanguage":["en","sw"],"publisher":{"@id":"https://k3nya.com/#org"}},{"@type":"WebApplication","name":"Compass","url":"https://k3nya.com/","applicationCategory":"BusinessApplication","operatingSystem":"Any (web)","publisher":{"@id":"https://k3nya.com/#org"}}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
-  :root{--bg:#f4f3ee;--card:#fff;--ink:#1c2420;--mut:#6b7772;--line:#e4e2d9;--green:#2e5e4e;--green2:#3b7360;--gold:#c8962e;--okbg:#eaf3ee;--me:#2e5e4e;--coral:#ef7a5e;--night:#17241e}
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0}
-  body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;max-width:440px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:64px}
-  .top{position:sticky;top:0;z-index:20;background:var(--green);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px}
-  .av{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3b7360,#234a3d);display:flex;align-items:center;justify-content:center;font-size:17px}
-  .top .nm{flex:1;line-height:1.12}.top .nm b{font-size:15px;font-weight:600}.top .nm span{font-size:11px;opacity:.82;display:flex;align-items:center;gap:5px}
-  .dot{width:7px;height:7px;border-radius:50%;background:#ffcf6b;display:inline-block;box-shadow:0 0 6px #ffcf6b}
-  .lang{min-width:42px;font-size:12px;font-weight:600;border-radius:8px;background:rgba(255,255,255,.14);color:#fff;border:0;padding:7px 9px;cursor:pointer}
-  .back{background:none;border:0;color:#fff;font-size:20px;cursor:pointer;padding:0 4px 0 0;line-height:1}
-  .cbody{display:flex;flex-direction:column;gap:10px;padding:14px 14px 0}
-  .msg{max-width:84%;padding:10px 13px;border-radius:15px;font-size:14.5px;line-height:1.45;white-space:pre-wrap}
-  .msg.bot{background:var(--card);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:5px}
-  .msg.me{background:var(--me);color:#fff;align-self:flex-end;border-bottom-right-radius:5px}
-  .typing{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:12px 15px;display:flex;gap:4px}
-  .typing i{width:7px;height:7px;border-radius:50%;background:var(--mut);opacity:.5;animation:bb 1s infinite}
-  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
-  @keyframes bb{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
-  .chips{display:flex;flex-wrap:wrap;gap:7px;padding:10px 14px 2px}
-  .chip{font-size:13px;background:var(--okbg);color:var(--green2);border:1px solid #d6e5db;border-radius:20px;padding:7px 13px;cursor:pointer;font-weight:600}
-  .chip.cap{background:var(--coral);color:#fff;border:0}
-  .chip.on{background:var(--green);color:#fff;border-color:var(--green)}
-  .cin{position:fixed;bottom:64px;left:50%;transform:translateX(-50%);width:100%;max-width:440px;display:flex;gap:8px;padding:9px 12px;background:var(--bg);border-top:1px solid var(--line)}
-  .cin input{flex:1;padding:11px 14px;border:1px solid var(--line);border-radius:22px;font-size:14.5px;background:#fff;font-family:inherit}
-  .cin button{border:0;background:var(--green);color:#fff;width:42px;border-radius:50%;font-size:17px;cursor:pointer}
-  .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:#fff;border-top:1px solid var(--line);display:flex;z-index:21}
-  .nav button{flex:1;border:0;background:none;padding:9px 2px 10px;cursor:pointer;color:var(--mut);font-size:10.5px;font-weight:600}
-  .nav button .e{display:block;font-size:18px;margin-bottom:2px}
-  .nav button.on{color:var(--green)}
-  .wrap{padding:14px 14px 0}
-  h2{font-size:20px;margin:2px 0 3px}
-  .sub{color:var(--mut);font-size:13px;margin:0 0 14px}
-  .card2{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:12px}
-  .lab{font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--mut);font-weight:700;margin:2px 2px 8px}
-  .tile{display:flex;align-items:center;gap:13px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;width:100%;text-align:left;font-family:inherit}
-  .tile .ic{width:40px;height:40px;border-radius:11px;background:var(--okbg);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
-  .tile .tt{flex:1}.tile .tt b{font-size:15px;display:block}.tile .tt span{font-size:12.5px;color:var(--mut)}
-  .tile .ar{color:var(--mut);font-size:18px}
-  .btn{width:100%;border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
-  .btn.green{background:var(--green);color:#fff}
-  .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink);margin-top:8px}
-  .btn.coral{background:var(--coral);color:#fff}
-  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}
-  .k{color:var(--mut);font-size:13px}.v{font-weight:700}
-  .big{font-size:30px;font-weight:800;letter-spacing:-1px}
-  .pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--okbg);color:var(--green2)}
-  .pill.coral{background:#fcebe6;color:#c25a3f}
-  .pill.gold{background:#f7edd4;color:#9a7220}
-  .note{font-size:12.5px;color:var(--mut);background:var(--okbg);border-radius:11px;padding:10px 12px;margin-top:4px;line-height:1.4}
-  .note.coral{background:#fcebe6;color:#c25a3f}
-  .inp{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:16px;font-family:inherit;background:#fff;margin-bottom:10px}
-  table.bal{width:100%;border-collapse:collapse;font-size:13px}
-  table.bal td{padding:7px 4px;border-bottom:1px solid var(--line)}
-  table.bal tr:last-child td{border-bottom:0}
-  .up{color:var(--green);font-weight:700}.down{color:var(--coral);font-weight:700}
-  .flat{color:var(--mut)}
-  .stmt{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font-size:14.5px;margin-bottom:8px;cursor:pointer;background:#fff}
-  .stmt b{color:var(--gold)}
-  .stmt.right{border-color:var(--green);background:var(--okbg)}
-  .stmt.wrong{border-color:var(--coral);background:#fcebe6}
-  .night{background:var(--night);color:#f3f1ea;border-radius:16px;padding:16px;margin-bottom:12px;position:relative;overflow:hidden}
-  .night .glow{position:absolute;top:-50px;right:-40px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(239,122,94,.35),transparent 70%)}
-  .night h3{margin:0 0 4px;font-size:17px;position:relative}.night .cd{font-family:ui-monospace,monospace;font-size:26px;color:#ffcf6b;font-weight:700;margin:6px 0;position:relative}
-  .night p{margin:0;font-size:12.5px;color:#b8c8c0;position:relative}
-  .star{display:flex;align-items:center;gap:11px;padding:10px 2px;border-bottom:1px solid var(--line)}
-  .star:last-child{border-bottom:0}
-  .srank{width:22px;text-align:center;font-weight:700;color:var(--mut)}.srank.top{color:var(--gold)}
-  .sname{flex:1;font-weight:600}.sname small{color:var(--mut);font-weight:500;font-size:11px;display:block}
-  .ssh{font-weight:800;font-size:15px;min-width:34px;text-align:right}
-  .me-row{background:var(--okbg);border-radius:10px;margin:2px -6px;padding:10px 8px}
-  .flash{position:fixed;left:50%;transform:translateX(-50%);bottom:120px;background:var(--ink);color:#fff;padding:10px 18px;border-radius:30px;font-size:13.5px;font-weight:600;z-index:40;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;max-width:90%;text-align:center}
-  .flash.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
-  .idcard{background:var(--night);border:1px solid #2c3f36;border-radius:20px;padding:22px 20px 18px;position:relative;overflow:hidden;color:#f3f1ea;margin-bottom:12px}
-  .idcard .glow{position:absolute;top:-55px;right:-45px;width:150px;height:150px;border-radius:50%}
-  .idtop{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}
-  .idbrand{display:flex;align-items:center;gap:7px;color:var(--gold);font-size:11px;letter-spacing:2px;font-weight:700;text-transform:uppercase}
-  .idtier{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px}
-  .idname{font-family:Georgia,serif;font-size:27px;font-weight:600;margin:18px 0 2px;position:relative;z-index:1}
-  .idhandle{font-family:ui-monospace,monospace;font-size:12px;color:#8fb6a4;position:relative;z-index:1}
-  .idstats{display:flex;gap:8px;margin-top:16px;position:relative;z-index:1}
-  .idstat{flex:1;background:rgba(255,255,255,.05);border-radius:10px;padding:9px 6px;text-align:center}
-  .idstat b{display:block;font-size:18px}.idstat span{font-size:10px;color:#8fb6a4}
-  .ring{display:flex;justify-content:center;margin:6px 0 2px}
-  .foot{text-align:center;font-size:11px;color:var(--mut);padding:16px 10px 4px}
-  .foot b{color:var(--green2)}
-  .preview{position:absolute;top:12px;right:12px;font-size:10px;font-weight:800;letter-spacing:1px;background:var(--gold);color:#fff;padding:3px 8px;border-radius:20px}
-  .flow{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-  .flow .n{width:30px;height:30px;border-radius:50%;background:var(--okbg);color:var(--green);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0}
-  .flow .ft{font-size:13.5px}.flow .ft b{display:block}
-  .stamp{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--green);background:var(--okbg);border-radius:20px;padding:4px 9px;margin:2px 4px 2px 0}
-</style>
-</head>
-<body>
-<div class="top" id="top"></div>
-<div id="scr"></div>
-<div class="cin" id="cin" style="display:none"><input id="inp" placeholder="Ask Compass…" autocomplete="off"><button id="send">➤</button></div>
-<div class="nav" id="nav"></div>
-<div class="flash" id="flash"></div>
+:root{--bg:#07090f;--ink:#f4f5f7;--mut:#9aa1ad;--line:#1d2230;--card:#0f1320;--or:#f26207;--red:#c8102e;--grn:#1db954;--navy:#0C2340;--lake:#236192;--aur:#78BE20}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:hidden}
+a{color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:5;background:rgba(7,9,15,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:10px;height:58px}
+.logo{font:24px "Archivo Black",sans-serif;letter-spacing:-1px;text-decoration:none}
+.logo i{font-style:normal;color:var(--or)}
+nav .sp{flex:1}
+nav a.s{font-size:15px;color:var(--mut);text-decoration:none;padding:8px}
+nav a.c{font-size:15px;font-weight:600;background:var(--or);color:#fff;text-decoration:none;padding:9px 14px;border-radius:10px}
+.flag{height:6px;background:linear-gradient(90deg,#111 0 33%,var(--red) 33% 67%,#0a7a3d 67%);}
+.hero{padding:64px 0 40px;position:relative}
+.kick{font:500 13px "IBM Plex Mono",monospace;letter-spacing:2px;color:var(--or);text-transform:uppercase}
+h1{font:clamp(48px,13vw,104px)/.92 "Archivo Black",sans-serif;letter-spacing:-3px;margin:14px 0 18px;text-transform:uppercase}
+h1 em{font-style:normal;color:var(--or)}
+.lead{font-size:20px;color:#d6d9df;max-width:560px}
+.btns{display:flex;flex-direction:column;gap:10px;margin-top:28px;max-width:420px}
+.b{display:block;text-align:center;text-decoration:none;font-weight:600;font-size:18px;padding:17px;border-radius:14px;border:1.5px solid var(--line)}
+.b.o{background:var(--or);border-color:var(--or);color:#fff;box-shadow:0 10px 30px rgba(242,98,7,.35)}
+.b.gl{background:var(--navy);border:0;color:#fff;box-shadow:inset 0 -5px 0 var(--aur),inset 0 -8px 0 var(--lake)}
+.live{display:inline-flex;align-items:center;gap:8px;margin-top:22px;font:500 14px "IBM Plex Mono",monospace;color:var(--mut)}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--grn);box-shadow:0 0 10px var(--grn);animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.live i{animation:none}}
+section{padding:56px 0;border-top:1px solid var(--line)}
+h2{font:clamp(32px,8vw,56px)/1 "Archivo Black",sans-serif;letter-spacing:-1.5px;text-transform:uppercase;margin-bottom:14px}
+h2 em{font-style:normal;color:var(--or)}
+.sub{color:var(--mut);font-size:17px;max-width:560px}
+.proof{display:grid;gap:10px;margin-top:24px}
+.step{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.step b{font:22px "Archivo Black",sans-serif;color:var(--or);width:30px;flex:none}
+.step span{font-size:16px}
+.key{font:500 30px "IBM Plex Mono",monospace;letter-spacing:2px;text-align:center;border:2px dashed var(--or);border-radius:14px;padding:18px;margin-top:14px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card .ic{font-size:30px}.card h3{font-size:18px;margin:8px 0 4px}.card p{font-size:14px;color:var(--mut)}
+.ladder{margin-top:24px;display:flex;flex-direction:column;gap:8px}
+.rung{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.rung .nm{flex:1}.rung .nm b{display:block;font-size:17px}.rung .nm small{color:var(--mut);font-size:13px}
+.rung .pr{font:500 16px "IBM Plex Mono",monospace;white-space:nowrap}
+.rung.top{background:var(--navy);border:0;box-shadow:inset 0 -5px 0 var(--aur),inset 0 -8px 0 var(--lake);padding:22px 16px 24px}
+.rung.top .pr{font-size:20px;color:#fff}
+.tick{width:22px;height:22px;vertical-align:-4px;margin-left:4px}
+.global{background:radial-gradient(120% 80% at 80% 0%,rgba(35,97,146,.45),transparent 60%),radial-gradient(90% 70% at 0% 100%,rgba(120,190,32,.18),transparent 60%);}
+.gl-list{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:10px}
+.gl-list li{display:flex;gap:12px;align-items:flex-start;font-size:17px}
+.gl-list li span:first-child{font-size:22px;width:28px;flex:none;text-align:center}
+.wall{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.wall a{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 14px;text-decoration:none;font-size:15px}
+.wall .empty{color:var(--mut);font-size:15px}
+.big{font:clamp(40px,11vw,80px)/.95 "Archivo Black",sans-serif;letter-spacing:-2px;text-transform:uppercase}
+footer{padding:36px 0 60px;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+footer a{color:var(--mut)}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+@media (min-width:640px){.btns{flex-direction:row;max-width:none}.btns .b{flex:1}.cards{grid-template-columns:repeat(4,1fr)}}
+</style></head><body>
+<div class="flag" aria-hidden="true"></div>
+<nav><div class="wrap"><a class="logo" href="#">K<i>3</i></a><span class="sp"></span><a class="s" href="#global">Global</a><a class="s" href="/brands/">Brands</a><a class="c" href="/chat">Talk</a></div></nav>
 
+<header class="hero"><div class="wrap">
+ <div class="kick">k3nya.com · Live in Kenya</div>
+ <h1>Talk.<br>Pay.<br><em>Own it.</em></h1>
+ <p class="lead">K3 is the network where your people, your money and your work live in one place. Real M-Pesa payments. Keys instead of passwords. Escrow on every job.</p>
+ <div class="btns"><a class="b o" href="/chat">Speak to the K3nyan</a><a class="b" href="/join/">Join for KSh 1</a></div>
+ <div class="live"><i></i>Payments live · M-Pesa → key in seconds</div>
+</div></header>
+
+<section><div class="wrap">
+ <h2>No pay,<br><em>no key.</em></h2>
+ <p class="sub">Every door in K3 opens with a key. A key only exists after a real payment lands. Nobody fakes their way in.</p>
+ <div class="proof">
+  <div class="step"><b>1</b><span>Tap <strong>K3 Pay</strong> and enter your M-Pesa number</span></div>
+  <div class="step"><b>2</b><span>Enter your PIN on the M-Pesa prompt</span></div>
+  <div class="step"><b>3</b><span>Paystack confirms the payment. K3 makes your key</span></div>
+ </div>
+ <div class="key" aria-label="Example key">K3-7KQ2XM</div>
+</div></section>
+
+<section><div class="wrap">
+ <h2>One network.<br><em>Four powers.</em></h2>
+ <div class="cards">
+  <div class="card"><div class="ic">💬</div><h3>Talk</h3><p>Family, friends and chamas, without the noise.</p></div>
+  <div class="card"><div class="ic">💸</div><h3>Pay</h3><p>K3 Pay on M-Pesa and cards. Real money, real receipts.</p></div>
+  <div class="card"><div class="ic">🔒</div><h3>Escrow</h3><p>The price locks. It's released only when the job is done.</p></div>
+  <div class="card"><div class="ic">🏘️</div><h3>Communities</h3><p>Open your own. Charge to join. Keys for members only.</p></div>
+ </div>
+</div></section>
+
+<section><div class="wrap">
+ <h2>Climb<br><em>the ladder.</em></h2>
+ <p class="sub">Start with a shilling. Every step opens more of the network.</p>
+ <div class="ladder">
+  <div class="rung"><div class="nm"><b>K3 key</b><small>Your way in. Talk to the K3nyan.</small></div><div class="pr">KSh 1</div></div>
+  <div class="rung"><div class="nm"><b>Open a community</b><small>Laundry, cleaning, a chama: charge members monthly</small></div><div class="pr">KSh 1,000</div></div>
+  <div class="rung"><div class="nm"><b>K3 Business Club</b><small>K3 Pay for your business, every month</small></div><div class="pr">KSh 6,000/mo</div></div>
+  <div class="rung"><div class="nm"><b>RentPay</b><small>Rent collection for property owners</small></div><div class="pr">KSh 35,000/mo</div></div>
+  <a class="rung top" href="#global" style="text-decoration:none"><div class="nm"><b>🌍 K3 Global <svg class="tick" viewBox="0 0 24 24" aria-label="Verified"><circle cx="12" cy="12" r="11" fill="#1DB954"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></b><small style="color:#c9d6e3">The top of the network. The green tick.</small></div><div class="pr">$100,000</div></a>
+ </div>
+</div></section>
+
+<section id="global" class="global"><div class="wrap">
+ <div class="kick">For brands outside Kenya</div>
+ <h2 style="margin-top:12px">The green tick<br><em>is the door.</em></h2>
+ <p class="sub">K3 Global is one payment. No subscription, no renewal. Your brand sits at the top of a network built on real, verified money.</p>
+ <ul class="gl-list">
+  <li><span><svg class="tick" style="margin:0" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1DB954"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Verified on K3.</b> Given only after a real payment clears. It can't be bought any other way.</span></li>
+  <li><span>🏷️</span><span><b>Your brand on k3nya.com/brands</b>, with your link, your line and your tick.</span></li>
+  <li><span>🔝</span><span><b>First in line</b> as K3 grids and communities roll out across Kenya.</span></li>
+  <li><span>🔒</span><span><b>Escrow on your deals</b>, so Kenyan buyers trust you from day one.</span></li>
+  <li><span>💬</span><span><b>A direct line to the K3nyan.</b></span></li>
+ </ul>
+ <div class="btns" style="margin-top:26px"><a class="b gl" href="/join/#global">🌍 K3 Global · $100,000</a></div>
+ <p class="sub" style="margin-top:22px;font-size:15px">Verified now:</p>
+ <div class="wall" id="wall"><span class="empty">Loading…</span></div>
+</div></section>
+
+<section><div class="wrap">
+ <div class="big">Your people.<br>Your money.<br><span style="color:var(--or)">Your network.</span></div>
+ <div class="btns"><a class="b o" href="/chat">Speak to the K3nyan</a><a class="b" href="/join/">Join for KSh 1</a></div>
+</div></section>
+
+<footer><div class="wrap"><div class="row"><span>© K3NYA</span><a href="/compass/">Compass for shops</a><a href="/Polaris/">Polaris</a><a href="/Viwanda/">Viwanda</a><a href="/brands/">Verified brands</a></div><p style="margin-top:10px">Payments processed by Paystack, authorised by the Central Bank of Kenya.</p></div></footer>
 <script>
-/* ---------- data (the one real-data piece: Nyota stars) ---------- */
-var STARS=[
- {n:"ChatGPT",sh:30,d:-1,note:{en:"slipping",sw:"inashuka"}},
- {n:"Gemini",sh:20,d:1,note:{en:"climbing",sw:"inapanda"}},
- {n:"Meta AI",sh:12,d:1,note:{en:"surging",sw:"inaruka"}},
- {n:"Claude",sh:11,d:1,note:{en:"fastest riser",sw:"mpanda kasi"}},
- {n:"DeepSeek",sh:8,d:1,note:{en:"steady rise",sw:"inapanda"}},
- {n:"Grok",sh:6,d:-1,note:{en:"cooling",sw:"inapoa"}},
- {n:"Copilot",sh:4,d:0,note:{en:"flat",sw:"tuli"}},
- {n:"Perplexity",sh:4,d:0,note:{en:"flat",sw:"tuli"}},
- {n:"Genspark",sh:3,d:1,note:{en:"hot",sw:"moto"}},
- {n:"Qwen",sh:2,d:0,note:{en:"flat",sw:"tuli"}}
-];
-/* spicy cards — the lie busts a fear. playable. */
-var CARDS=[
- {s:["A duka in Rongai was packed every day and still ended the month broke","Polaris can read the other apps on your phone","Polaris turns a whole day's book into numbers from one photo"],lie:1,truth:{en:"Polaris only ever sees the page you snap. Nothing else on your phone.",sw:"Polaris inaona ukurasa unaopiga tu. Hakuna kingine simuni."}},
- {s:["A shopkeeper found 8,000 bob of forgotten deni in one evening","Polaris quietly keeps a small cut of your sales","You can finally see which single item makes you money"],lie:1,truth:{en:"Polaris never takes a cut — you keep every shilling.",sw:"Polaris haichukui chochote — unabaki na kila senti."}},
- {s:["A Meru buyer bought from a Nairobi shop without either one leaving home","Polaris shares your numbers with the taxman","Several shops buying together pay the factory less"],lie:1,truth:{en:"Your numbers are yours alone — nobody else sees them.",sw:"Namba zako ni zako peke yako — hakuna anayeziona."}}
-];
-var CAP="✨ ";
-
-/* ---------- state ---------- */
-var S;
-function fresh(){return {screen:"compass",sub:"",msgs:[],greeted:false,lang:"en",name:"",town:"",ob:0,shares:0,invites:[],card:0,picked:null,duka:"",formula:null,cert:false};}
-function load(){try{S=JSON.parse(localStorage.getItem("polaris_compass"));}catch(e){}if(!S||!S.screen)S=fresh();}
-function save(){try{localStorage.setItem("polaris_compass",JSON.stringify(S));}catch(e){}}
-load();
-function P(en,sw){return S.lang==="sw"?sw:en;}
-function flash(m){var f=document.getElementById("flash");f.textContent=m;f.classList.add("show");clearTimeout(f._t);f._t=setTimeout(function(){f.classList.remove("show");},1900);}
-function esc(t){return (""+t).replace(/</g,"&lt;");}
-
-/* confirmed plus-ones only */
-function confirmed(){var c=0;for(var i=0;i<S.invites.length;i++)if(S.invites[i].in)c++;return c;}
-function minStar(){return STARS[STARS.length-1].sh;} /* 2 */
-function tier(){var r=S.shares;if(r>=50)return {n:"HOST",c:"#ef7a5e",perk:P("Factory (Viwanda) group prices","Bei za kiwanda (Viwanda)")};if(r>=25)return {n:"VIP",c:"#c8962e",perk:P("Shop-owner buying prices","Bei za mwenye duka")};if(r>=10)return {n:"REGULAR",c:"#6fa58c",perk:P("5% off at Polaris shops","5% punguzo madukani")};return {n:"GUEST",c:"#8a8a8a",perk:P("Climb to unlock better prices","Panda ufungue bei nafuu")};}
-
-/* ---------- header ---------- */
-function header(){
-  var t=document.getElementById("top");
-  var showBack=(S.screen!=="compass"&&S.sub)||(S.screen==="duka"&&S.duka);
-  var title={compass:"Compass",duka:P("Your shop","Duka lako"),deliveries:"Polaris Deliveries",nyota:"Nyota"}[S.screen];
-  var statusTxt=S.screen==="compass"?P("I point you to money","Nakuelekeza kwa pesa"):P("tap the stars below to move","gusa nyota chini kuhama");
-  t.innerHTML='<div class="av">🧭</div><div class="nm"><b>'+title+'</b><span><span class="dot"></span>'+statusTxt+'</span></div><button class="lang" id="lang">'+(S.lang==="en"?"SWA":"ENG")+'</button>';
-  document.getElementById("lang").onclick=function(){S.lang=S.lang==="en"?"sw":"en";save();render();};
-}
-
-/* ---------- Compass: onboarding + chat ---------- */
-function L(u,en,sw){return '<a href="'+u+'" style="color:var(--green);font-weight:600">'+P(en,sw)+' →</a>';}
-function reply(text){
-  var q=text.toLowerCase();
-  if(/\bfree\b|\bbure\b|free version|without pay|bila kulipa|\bdeni\b|\bdebt|madeni/.test(q))
-    return {t:P("Yes — free Polaris. Your deni book (who owes you, sent as a WhatsApp message you both keep) and your daily close. Free for good.\n","Ndiyo — Polaris ya bure. Kitabu cha deni (nani anakudai, ujumbe wa WhatsApp mnaoshika wote) na kufunga siku. Bure milele.\n")+L("https://k3nya.com/Polaris/","Open free Polaris","Fungua Polaris bure"),chips:P(["What does Pro add?","My shop"],["Pro inaongeza nini?","Duka"])};
-  if(/viwanda|kiwanda|maker|manufactur|factory|supplier|restock|wholesal|jaza duka/.test(q))
-    return {t:P("Viwanda — meet the makers, refill your shop. Find manufacturers and brands, talk to them directly. Makers list for 1,500/month.\n","Viwanda — kutana na watengenezaji, jaza duka. Pata viwanda na bidhaa, ongea nao moja kwa moja. Kuorodhesha 1,500/mwezi.\n")+L("https://k3nya.com/Viwanda/","Open Viwanda","Fungua Viwanda"),chips:P(["Nyota board","My shop"],["Ubao","Duka"])};
-  if(/\bpro\b|polaris pro|snap|camera|photo|picha/.test(q)&&!/cost|price|how much|\bbei\b|ngapi|lipa|sold|sell|\bkes\b|\bksh|shilling|\d,?\d{3}/.test(q))
-    return {t:P("Polaris Pro: snap your paper page, Pro counts it — sales totalled, paid vs owed, records kept, branches merged.\n","Polaris Pro: piga picha ya ukurasa, Pro inahesabu — mauzo, imelipwa na deni, rekodi, matawi.\n")+L("https://k3nya.com/Polaris-Pro/","Open Polaris Pro","Fungua Polaris Pro"),chips:P(["What does it cost?","Is there a free version?"],["Bei ni?","Kuna ya bure?"])};
-  if(/k3nya|\bk3\b|what else|other apps|all apps|apps zingine|everything on|huduma zote/.test(q))
-    return {t:P("Everything on K3NYA, one door:\n• "+L("https://k3nya.com/Polaris/","Polaris — free deni book","")+"\n• "+L("https://k3nya.com/Polaris-Pro/","Polaris Pro — snap & count","")+"\n• "+L("https://k3nya.com/Viwanda/","Viwanda — find makers","")+"\n• Deliveries & Nyota — right here, tabs below.","Kila kitu K3NYA, mlango mmoja:\n• "+L("https://k3nya.com/Polaris/","","Polaris — deni bure")+"\n• "+L("https://k3nya.com/Polaris-Pro/","","Polaris Pro — picha na hesabu")+"\n• "+L("https://k3nya.com/Viwanda/","","Viwanda — watengenezaji")+"\n• Usafirishaji na Nyota — hapa hapa, tab za chini."),chips:P(["Nyota board","Deliveries"],["Ubao","Usafirishaji"])};
-  if(/swahili|kiswahili/.test(q)){S.lang="sw";return {t:"Sawa, Kiswahili. Niulize chochote.",chips:[CAP+"Unaweza nini?",P("Polaris inafanyaje?","Polaris inafanyaje?")]};}
-  if(/english|kiingereza/.test(q)){S.lang="en";return {t:"English it is. Ask me anything.",chips:[CAP+"What can you do?","How does Polaris work?"]};}
-  if(/what can you do|everything|capabilit|see all|all i can|unaweza|yote/.test(q))
-    return {t:P("I point. Ask me a thing, I walk you to the room that does it:\n• Your shop — snap a page, see your real profit, run many branches\n• Nyota — the star board, climb it, buy cheaper\n• Deliveries — buy from a shop you'll never visit\n• Your card — your face here\nWhere to?","Mimi naelekeza. Niulize, nikupeleke chumba:\n• Duka — piga picha, ona faida, endesha matawi\n• Nyota — ubao wa nyota, panda, nunua nafuu\n• Usafirishaji — nunua bila kusafiri\n• Kadi — uso wako\nTwende wapi?"),chips:P(["My shop","Nyota board","Deliveries","My card"],["Duka langu","Ubao wa Nyota","Usafirishaji","Kadi yangu"])};
-  if(/how.*polaris|what.*polaris|what is polaris|explain|work|inafanya/.test(q))
-    return {t:P("Simple as a bin. You put in what you bought (money out). You take out what you sold (money in). What's left over is your profit — Polaris does that sum from one photo of your book. Free to record. Want to see it?","Rahisi kama pipa. Weka ulichonunua. Toa ulichouza. Kinachobaki ni faida — Polaris inahesabu kutoka picha moja ya kitabu. Bure kurekodi. Uone?"),chips:P(["Show me my shop","What does it cost?"],["Nionyeshe duka","Bei ni?"]),go:"duka"};
-  if(/cost|price|pay|fee|how much|bei|lipa|ngapi|sold|sell|\bkes\b|\bksh|shilling|\d,?\d{3}/.test(q))
-    return {t:P("Two doors. Recorder — 1,500/month — just writes your sales down. Full engine — 3,500/month — counts stock, profit, deni, PDFs, all your branches on one screen. Recording the book is free; the counting is what you pay for.","Milango miwili. Recorder — 1,500/mwezi — inaandika mauzo tu. Injini kamili — 3,500/mwezi — inahesabu stock, faida, deni, matawi yote. Kurekodi ni bure; kuhesabu ndio unalipia."),chips:P(["Show my shop","Many branches?"],["Duka langu","Matawi?"]),go:"duka"};
-  if(/branch|matawi|many shop|multiple/.test(q))
-    return {t:P("This is the one worth paying for. Four branches, one M-Pesa line, and you can't tell whose money is whose. Polaris keeps each branch's book next to its real money and flags the one that doesn't match — before a manager can cook it. Go look.","Hiki ndicho cha kulipia. Matawi manne, laini moja ya M-Pesa, huwezi jua pesa ya nani. Polaris inaweka kitabu cha kila tawi karibu na pesa yake na inaonyesha lisilolingana — kabla meneja hajapika. Nenda uone."),chips:P(["Open branches","My shop"],["Fungua matawi","Duka"]),go:"duka"};
-  if(/safe|data|private|secure|taxman|kra|siri|salama/.test(q))
-    return {t:P("Your numbers live on your phone and stay yours. Polaris takes no cut and shows them to nobody — not the taxman, not the shop next door. That's the whole promise.","Namba zako zinakaa simuni na ni zako. Polaris haichukui chochote wala haionyeshi mtu — si KRA, si duka la jirani. Hiyo ndiyo ahadi."),chips:P(["My shop","The star board"],["Duka","Ubao wa nyota"])};
-  if(/deliver|usafiri|transport|send|peleka|meru|buyer/.test(q))
-    return {t:P("Coming August. A buyer in Meru finds your Nairobi shop, pays, and a mover already going that way carries it — cheaper than the matatu, cheaper than G4S. You get a preview now.","Inakuja Agosti. Mnunuzi Meru anapata duka lako Nairobi, analipa, msafirishaji anayeenda huko anabeba — nafuu kuliko matatu, nafuu kuliko G4S. Ona preview sasa."),chips:P(["See the preview"],["Ona preview"]),go:"deliveries"};
-  if(/board|nyota|star|climb|rank|vip|win|prize|panda|tuzo/.test(q))
-    return {t:P("Ten stars own the sky — 100 shares. Right now they're the world's AIs. You earn shares by playing and bringing real people, and the day you beat the smallest star, you take a seat. Higher seat, cheaper you buy.","Nyota kumi zinamiliki anga — hisa 100. Sasa ni AI za dunia. Unapata hisa kwa kucheza na kuleta watu halisi, na siku unapopita nyota ndogo, unachukua kiti. Kiti juu, unanunua nafuu."),chips:P(["Open Nyota","Play a round"],["Fungua Nyota","Cheza raundi"]),go:"nyota"};
-  if(/card|kadi|\bid\b|face/.test(q))
-    return {t:P("Your card is your face here — your name, your town, your tier. It glows brighter as you climb. It's on this tab, scroll up.","Kadi ni uso wako — jina, mji, tier. Inang'aa zaidi unapopanda. Iko tab hii, juu."),chips:P(["Nyota board","My shop"],["Ubao","Duka"])};
-  if(/\b(hi|hey|hello|niaje|sasa|mambo|habari|vipi)\b/.test(q))
-    return {t:P("Hey "+(S.name||"")+". Ask me where the money is and I'll walk you there.","Niaje "+(S.name||"")+". Niulize pesa iko wapi nikupeleke."),chips:P([CAP+"What can you do?","My shop","Nyota board"],[CAP+"Unaweza nini?","Duka","Ubao"])};
-  return {t:P("Good question — I won't fake an answer I don't have. I know the K3NYA family: your shop, free Polaris, Polaris Pro, Viwanda, the Nyota board and deliveries. Which one?","Swali zuri — sitadanganya jibu sijui. Najua familia ya K3NYA: duka, Polaris bure, Polaris Pro, Viwanda, ubao wa Nyota na usafirishaji. Lipi?"),chips:P(["Is there a free version?","Viwanda","Nyota board","Deliveries"],["Kuna ya bure?","Viwanda","Ubao","Usafirishaji"])};
-}
-
-function viewCompass(){
-  document.getElementById("cin").style.display="none";
-  var scr=document.getElementById("scr");
-  if(!S.name||S.ob<2){ /* onboarding */
-    if(S.ob===0){
-      scr.innerHTML='<div class="wrap" style="padding-top:34px"><div class="ring" style="font-size:40px">🧭</div><h2 style="text-align:center">'+P("Hi, I'm Compass.","Habari, mimi ni Compass.")+'</h2><p class="sub" style="text-align:center">'+P("I point you to money. First — what should I call you?","Nakuelekeza kwa pesa. Kwanza — nikuite nani?")+'</p><input class="inp" id="nm" placeholder="'+P("Your name","Jina lako")+'" autocomplete="off"><button class="btn green" id="go">'+P("Next","Endelea")+'</button><div class="foot">'+P("Runs on","Inaendesha kwa")+' <b>Supabase</b> · '+P("ops by","usimamizi")+' <b>Boma</b></div></div>';
-      var nm=document.getElementById("nm");nm.focus();
-      document.getElementById("go").onclick=function(){var v=nm.value.trim();if(!v){nm.focus();return;}S.name=v;S.ob=1;save();render();};
-      nm.addEventListener("keydown",function(e){if(e.key==="Enter")document.getElementById("go").click();});
-    }else{
-      scr.innerHTML='<div class="wrap" style="padding-top:34px"><div class="ring" style="font-size:40px">📍</div><h2 style="text-align:center">'+P("Nice, "+esc(S.name)+".","Poa, "+esc(S.name)+".")+'</h2><p class="sub" style="text-align:center">'+P("Which town are you in? It becomes your address on Polaris.","Uko mji gani? Unakuwa anwani yako Polaris.")+'</p><input class="inp" id="tw" placeholder="'+P("e.g. Nairobi","mf. Nairobi")+'" autocomplete="off"><button class="btn green" id="go">'+P("Enter Polaris","Ingia Polaris")+'</button><button class="btn ghost" id="bk">'+P("Back","Rudi")+'</button></div>';
-      var tw=document.getElementById("tw");tw.focus();
-      document.getElementById("go").onclick=function(){var v=tw.value.trim();if(!v){tw.focus();return;}S.town=v;S.ob=2;save();render();};
-      document.getElementById("bk").onclick=function(){S.ob=0;save();render();};
-      tw.addEventListener("keydown",function(e){if(e.key==="Enter")document.getElementById("go").click();});
-    }
-    return;
-  }
-  /* card + chat */
-  document.getElementById("cin").style.display="flex";
-  var t=tier(),rank=boardRank();
-  var cardHTML='<div class="wrap"><div class="idcard"><div class="glow" style="background:radial-gradient(circle,'+t.c+'55,transparent 70%)"></div>'+
-    '<div class="idtop"><div class="idbrand">🧭 Polaris ID</div><div class="idtier" style="background:'+t.c+'33;color:'+t.c+'">'+t.n+'</div></div>'+
-    '<div class="idname">'+esc(S.name)+'</div><div class="idhandle">p/'+esc((S.town||"nairobi").toLowerCase().replace(/\s+/g,""))+'/'+esc(S.name.toLowerCase().replace(/\s+/g,""))+'</div>'+
-    '<div class="idstats"><div class="idstat"><b>'+S.shares+'</b><span>'+P("shares","hisa")+'</span></div><div class="idstat"><b>'+(rank?("★"+rank):"—")+'</b><span>'+P("on Nyota","kwa Nyota")+'</span></div><div class="idstat"><b style="color:'+t.c+'">'+t.n+'</b><span>'+P("tier","tier")+'</span></div></div></div></div>';
-  if(!S.greeted){S.greeted=true;S.msgs.push({who:"bot",t:P("You're in, "+S.name+". I'm your compass — ask me where the money is and I'll walk you to the room that makes it.","Umeingia, "+S.name+". Mimi ni dira yako — niulize pesa iko wapi nikupeleke."),chips:P([CAP+"What can you do?","How does Polaris work?","What does it cost?"],[CAP+"Unaweza nini?","Polaris inafanyaje?","Bei ni?"])});save();}
-  var last=S.msgs[S.msgs.length-1];var chips=(last&&last.who==="bot"&&last.chips)?last.chips:[];
-  var scrEl=document.getElementById("scr");
-  scrEl.innerHTML=cardHTML+'<div class="cbody" id="cb">'+S.msgs.map(function(m){return '<div class="msg '+m.who+'">'+m.t+'</div>';}).join("")+'</div><div class="chips" id="chips">'+chips.map(chipHTML).join("")+'</div><button class="chip" id="over" style="margin:12px 14px 0;background:#fff;border:1px solid var(--line);color:var(--mut)">'+P("↺ Start over","↺ Anza upya")+'</button><div style="height:16px"></div>';
-  document.querySelectorAll("#chips .chip").forEach(function(c){c.onclick=function(){ask(c.dataset.c);};});
-  document.getElementById("over").onclick=function(){S=fresh();save();render();};
-  window.scrollTo(0,99999);
-}
-function chipHTML(c){var cap=c.indexOf(CAP)===0;return '<span class="chip'+(cap?" cap":"")+'" data-c="'+c.replace(/"/g,"")+'">'+c+'</span>';}
-function ask(text){
-  S.msgs.push({who:"me",t:esc(text)});for(var i=0;i<S.msgs.length-1;i++)delete S.msgs[i].chips;save();viewCompass();
-  var cb=document.getElementById("cb");if(cb){var ty=document.createElement("div");ty.className="typing";ty.innerHTML="<i></i><i></i><i></i>";cb.appendChild(ty);window.scrollTo(0,99999);}
-  var r=reply(text);
-  setTimeout(function(){S.msgs.push({who:"bot",t:r.t,chips:r.chips});save();viewCompass();if(r.go){setTimeout(function(){S.screen=r.go;S.sub="";S.duka="";save();render();},850);}},620);
-}
-
-/* ---------- Duka (Parts 1 & 2 + branches) ---------- */
-function viewDuka(){
-  document.getElementById("cin").style.display="none";
-  var scr=document.getElementById("scr");
-  if(!S.duka){
-    scr.innerHTML='<div class="wrap"><h2>'+P("Your shop","Duka lako")+'</h2><p class="sub">'+P("One book that counts itself. Tap a tool.","Kitabu kinachojihesabu. Gusa chombo.")+'</p>'+
-     tileH("recycle","♻️",P("The recycling bin","Pipa la kuchakata"),P("in, out, what's left is yours","ndani, nje, kilichobaki ni chako"))+
-     tileH("snap","📸",P("Snap the page","Piga ukurasa"),P("one photo becomes numbers","picha moja inakuwa namba"))+
-     tileH("form","🧾",P("The ten boxes","Visanduku kumi"),P("the one form every shop fills","fomu moja kila duka"))+
-     tileH("cert","🎯",P("Teach me your sum","Nifundishe hesabu"),P("your formula, proven before I count","formula yako, imethibitishwa"))+
-     tileH("branch","🏬",P("Many shops, one truth","Matawi, ukweli mmoja"),P("branches that can't be cooked","matawi yasiyopikwa"))+
-     tileH("price","💳",P("What it costs","Bei"),P("1,500 record · 3,500 full engine","1,500 · 3,500"))+
-     '<div class="foot">'+P("Saved to","Inahifadhiwa") +' <b>Supabase</b> · '+P("watched in","inafuatiliwa")+' <b>Boma</b></div></div>';
-    document.querySelectorAll(".tile").forEach(function(b){b.onclick=function(){S.duka=b.dataset.d;save();render();};});
-    return;
-  }
-  if(S.duka==="recycle"){
-    scr.innerHTML='<div class="wrap"><h2>♻️ '+P("The recycling bin","Pipa")+'</h2><p class="sub">'+P("Yesterday at your shop:","Jana dukani:")+'</p>'+
-     '<div class="card2"><table class="bal">'+
-     '<tr><td>▲ '+P("Stock you put in (bought)","Ulichoweka (ulinunua)")+'</td><td style="text-align:right" class="down">− 3,998</td></tr>'+
-     '<tr><td>▼ '+P("Goods you sold (money in)","Ulichouza (pesa ndani)")+'</td><td style="text-align:right" class="up">+ 4,600</td></tr>'+
-     '<tr><td><b>★ '+P("What's left is yours","Kilichobaki ni chako")+'</b></td><td style="text-align:right"><b>602</b></td></tr>'+
-     '</table></div>'+
-     '<div class="note">'+P("That 602 is your real profit for the day — not the 4,600 that passed through your hands. Polaris does this sum every evening from your snapped book.","Hiyo 602 ni faida halisi ya siku — si 4,600 iliyopita mikononi. Polaris inafanya hesabu hii kila jioni kutoka kitabu ulichopiga.")+'</div>'+
-     backBtn()+'</div>';
-    wireBack();return;
-  }
-  if(S.duka==="snap"){
-    var pages=(S.snapPages||0);
-    scr.innerHTML='<div class="wrap"><h2>📸 '+P("Snap the page","Piga ukurasa")+'</h2><p class="sub">'+P("Write the page total at the bottom. Polaris adds the rows and must match it — or the page is flagged alone.","Andika jumla chini. Polaris inajumlisha na lazima ilingane — au ukurasa unaonyeshwa peke yake.")+'</p>'+
-     '<div class="ring"><div style="width:120px;height:120px;border-radius:50%;border:3px dashed '+(pages>0?'var(--green)':'var(--line)')+';display:flex;align-items:center;justify-content:center;font-size:40px;position:relative">'+(pages>0?'⭐':'📄')+(pages>1?'<span style="position:absolute;top:-6px;right:-6px;font-size:18px">✨</span>':'')+'</div></div>'+
-     '<p style="text-align:center;font-weight:700;margin:4px 0">'+(pages>0?P(pages+" page"+(pages>1?"s":"")+" in — Kilimia is forming","kurasa "+pages+" — Kilimia inajikusanya"):P("No pages yet","Hakuna kurasa"))+'</p>'+
-     '<button class="btn green" id="snap">'+P("📸 Snap a page","📸 Piga ukurasa")+'</button>'+
-     (pages>0?'<div class="note">'+P("Page "+pages+" total: 4,600 — rows add to 4,600 ✓ matched.","Jumla ukurasa "+pages+": 4,600 — safu zinajumlika 4,600 ✓"):'')+(pages>0?'</div>':'')+
-     ((pages>=1)?'<div class="note coral" style="margin-top:8px">'+P("This looks over 20,000 / more than one page. On the recorder plan you'd upgrade here to keep stock & profit. 3,500 unlocks it.","Hii inaonekana zaidi ya 20,000 / zaidi ya ukurasa mmoja. Kwenye recorder ungepandisha hapa. 3,500 inafungua."):'')+((pages>=1)?'</div>':'')+
-     '<button class="btn ghost" id="reset">'+P("Clear pages","Futa kurasa")+'</button>'+backBtn()+'</div>';
-    document.getElementById("snap").onclick=function(){S.snapPages=(S.snapPages||0)+1;save();render();flash(P("📸 Page "+S.snapPages+" counted ✓","📸 Ukurasa "+S.snapPages+" umehesabiwa ✓"));};
-    document.getElementById("reset").onclick=function(){S.snapPages=0;save();render();};
-    wireBack();return;
-  }
-  if(S.duka==="form"){
-    var cols=[["Date","Tarehe"],["Item","Bidhaa"],["▲ In (packs)","▲ Ndani"],["Units/pack","Vipande/paketi"],["▼ Out (sold)","▼ Nje"],["Buy price","Bei ya kununua"],["Sell price","Bei ya kuuza"],["Paid (cash)","Pesa taslimu"],["Deni (owed)","Deni"],["Left (stock)","Iliyobaki"]];
-    scr.innerHTML='<div class="wrap"><h2>🧾 '+P("The ten boxes","Visanduku kumi")+'</h2><p class="sub">'+P("Every shop fills the same ten. That's how different shops can ever be compared — and how Polaris keeps your margin secret by the book's shape.","Kila duka inajaza kumi zilezile. Ndivyo maduka yanavyolinganishwa — na jinsi Polaris inavyoficha faida yako.")+'</p><div class="card2">'+
-     cols.map(function(c,i){return '<div class="row" style="border-bottom:1px solid var(--line);padding:9px 0"><span class="k"><b style="color:var(--gold)">'+(i+1)+'</b> &nbsp;'+c[S.lang==="sw"?1:0]+'</span></div>';}).join("")+'</div>'+
-     '<div class="note">'+P("Boxes 3–4 are the owner's (▲ what came in). Boxes 5–9 are the staff's (▼ what went out). The owner writes the cost, staff never see it — so the margin stays yours.","Visanduku 3–4 ni vya mwenye duka (▲). 5–9 ni vya wafanyakazi (▼). Mwenye anaandika gharama, wafanyakazi hawaioni — faida inabaki yako.")+'</div>'+backBtn()+'</div>';
-    wireBack();return;
-  }
-  if(S.duka==="cert"){
-    scr.innerHTML='<div class="wrap"><h2>🎯 '+P("Teach me your sum","Nifundishe hesabu")+'</h2><p class="sub">'+P("Your trade, your formula. Timber example: board feet = L × W × H ÷ 12, then × price.","Biashara yako, formula yako. Mfano mbao: board feet = L × W × H ÷ 12, kisha × bei.")+'</p>'+
-     '<div class="card2"><div class="lab">'+P("Known row you type","Safu unayojua")+'</div><div class="row"><span class="k">L × W × H</span><span class="v">10 × 6 × 1</span></div><div class="row"><span class="k">÷ 12</span><span class="v">= 5 '+P("board feet","board feet")+'</span></div><div class="row"><span class="k">× 50/ft</span><span class="v">= 250</span></div></div>'+
-     (!S.cert?'<button class="btn green" id="cert">'+P("You say the answer is 250 — prove Polaris","Unasema jibu ni 250 — thibitisha Polaris")+'</button>':'<div class="card2" style="border-color:var(--green);background:var(--okbg)"><b style="color:var(--green)">✓ '+P("Matched 250 exactly.","Imelingana 250 kamili.")+'</b><div style="font-size:13px;margin-top:6px">'+P("Now — and only now — Polaris will run this formula on every row and every page you snap.","Sasa — na sasa tu — Polaris itatumia formula hii kwa kila safu na ukurasa.")+'</div></div>')+
-     backBtn()+'</div>';
-    if(!S.cert){document.getElementById("cert").onclick=function(){S.cert=true;save();render();flash(P("🎯 Certified to the T","🎯 Imethibitishwa kabisa"));};}
-    wireBack();return;
-  }
-  if(S.duka==="branch"){
-    var B=[{n:"Rongai",book:48200,mpesa:48200},{n:"Gikomba",book:61500,mpesa:58900},{n:"Meru",book:33750,mpesa:33750}];
-    scr.innerHTML='<div class="wrap"><h2>🏬 '+P("Many shops, one truth","Matawi, ukweli mmoja")+'</h2><p class="sub">'+P("Each branch's book sits next to its real money. Polaris flags the one that doesn't match — before anyone cooks it.","Kitabu cha kila tawi karibu na pesa yake. Polaris inaonyesha lisilolingana.")+'</p><div class="card2">'+
-     B.map(function(b){var ok=b.book===b.mpesa;return '<div class="row" style="border-bottom:1px solid var(--line);padding:10px 0"><span><b>'+b.n+'</b><br><span class="k">'+P("book","kitabu")+' '+b.book.toLocaleString()+' · M-Pesa '+b.mpesa.toLocaleString()+'</span></span><span class="'+(ok?"up":"down")+'" style="font-weight:800">'+(ok?"✓":"⚠ -"+(b.book-b.mpesa).toLocaleString())+'</span></div>';}).join("")+
-     '<div class="row" style="padding-top:12px"><span class="k">'+P("All branches together","Matawi yote")+'</span><span class="v">'+(48200+61500+33750).toLocaleString()+'</span></div></div>'+
-     '<div class="note coral">'+P("Gikomba's book says 61,500 but only 58,900 reached M-Pesa. 2,600 to explain — found tonight, not at year end.","Kitabu cha Gikomba kinasema 61,500 lakini 58,900 tu zilifika M-Pesa. 2,600 za kueleza — zimepatikana leo.")+'</div>'+
-     '<div class="note">'+P("This is the line that sells the 3,500 plan. One M-Pesa number across four branches is a hiding place. Polaris removes the hiding place.","Hii ndiyo inayouza 3,500. Namba moja ya M-Pesa kwa matawi manne ni mahali pa kujificha. Polaris inaondoa.")+'</div>'+backBtn()+'</div>';
-    wireBack();return;
-  }
-  if(S.duka==="price"){
-    scr.innerHTML='<div class="wrap"><h2>💳 '+P("What it costs","Bei")+'</h2>'+
-     '<div class="card2"><div class="row"><b style="font-size:16px">'+P("Recorder","Recorder")+'</b><span class="pill">KES 1,500/'+P("mo","mwezi")+'</span></div><p style="font-size:13.5px;color:var(--mut);margin:6px 0 0">'+P("Just writes your sales down (▼). No stock, no profit, no branches. For the shop that only wants a clean record.","Inaandika mauzo tu (▼). Hakuna stock, faida, matawi. Kwa duka linalotaka rekodi safi.")+'</p></div>'+
-     '<div class="card2" style="border-color:var(--green)"><div class="row"><b style="font-size:16px">'+P("Full engine","Injini kamili")+'</b><span class="pill gold">KES 3,500/'+P("mo","mwezi")+'</span></div><p style="font-size:13.5px;color:var(--mut);margin:6px 0 0">'+P("Stock + profit + deni + the ten boxes + storage + PDFs + every branch on one screen + Nyota membership. The ten boxes are compulsory here.","Stock + faida + deni + visanduku kumi + hifadhi + PDF + matawi yote + Nyota. Visanduku kumi ni lazima hapa.")+'</p></div>'+
-     '<div class="note">'+P("Recording the book is free forever. You pay for the counting.","Kurekodi ni bure milele. Unalipia kuhesabu.")+'</div>'+backBtn()+'</div>';
-    wireBack();return;
-  }
-}
-function tileH(d,ic,b,s){return '<button class="tile" data-d="'+d+'"><span class="ic">'+ic+'</span><span class="tt"><b>'+b+'</b><span>'+s+'</span></span><span class="ar">›</span></button>';}
-function backBtn(){return '<button class="btn ghost" id="dback">'+P("‹ Back to tools","‹ Rudi kwa vyombo")+'</button>';}
-function wireBack(){var b=document.getElementById("dback");if(b)b.onclick=function(){S.duka="";save();render();};}
-
-/* ---------- Deliveries (Part 3 preview) ---------- */
-function viewDeliveries(){
-  document.getElementById("cin").style.display="none";
-  var scr=document.getElementById("scr");
-  scr.innerHTML='<div class="wrap"><div class="card2" style="position:relative;background:var(--night);color:#f3f1ea;border:0"><span class="preview">PREVIEW · AUG</span><h2 style="color:#fff;margin-top:4px">🚚 Polaris Deliveries</h2><p style="color:#b8c8c0;font-size:13.5px;margin:4px 0 0">'+P("Buy from a shop you'll never visit.","Nunua kutoka duka usiloliona.")+'</p></div>'+
-   '<div class="card2">'+
-   flowH(1,P("A buyer in Meru finds your Nairobi shop","Mnunuzi Meru anapata duka lako Nairobi"))+
-   flowH(2,P("They pay — a mover already going that way carries it","Analipa — msafirishaji anayeenda huko anabeba"))+
-   flowH(3,P("Pickup at the nearest Polaris shop — the shop is the address","Anachukua kwa duka la Polaris karibu — duka ni anwani"))+
-   flowH(4,P("A collection code proves it's them. No cash chasing.","Msimbo wa kuchukua unathibitisha. Hakuna kufukuza pesa"))+
-   '</div>'+
-   '<div class="lab">'+P("The four stamps of trust","Mihuri minne ya uaminifu")+'</div><div class="card2"><span class="stamp">✓ '+P("Picked","Imechukuliwa")+'</span><span class="stamp">✓ '+P("Loaded","Imepakiwa")+'</span><span class="stamp">✓ '+P("Arrived at node","Imefika")+'</span><span class="stamp">✓ '+P("Code matched","Msimbo umelingana")+'</span></div>'+
-   '<div class="note">'+P("Price sits below the cheaper of two things you'd do anyway: the matatu fare to fetch it yourself, or G4S to courier it. Below both, every time.","Bei iko chini ya nafuu kati ya mambo mawili: nauli ya matatu kujichukulia, au G4S. Chini ya zote.")+'</div>'+
-   '<div class="note coral">'+P("Deliveries is a preview until August — here so the whole picture makes sense. The engine and Nyota are live now.","Deliveries ni preview hadi Agosti — ipo ili picha ikamilike. Injini na Nyota zinafanya kazi sasa.")+'</div></div>';
-}
-function flowH(n,t){return '<div class="flow"><div class="n">'+n+'</div><div class="ft">'+t+'</div></div>';}
-
-/* ---------- Nyota (Part 4 board) ---------- */
-function boardRank(){ /* human seat only if shares beat smallest star */
-  if(S.shares<=minStar())return 0;
-  var r=1;for(var i=0;i<STARS.length;i++){if(S.shares>STARS[i].sh)break;r++;}
-  return r;
-}
-function viewNyota(){
-  document.getElementById("cin").style.display="none";
-  var scr=document.getElementById("scr");
-  if(S.sub==="play"){return viewPlay();}
-  if(S.sub==="invite"){return viewInvite();}
-  var t=tier(),rank=boardRank();
-  /* countdown to next Friday 20:00 */
-  var cd=nextFriday();
-  var rows=STARS.map(function(s,i){var ar=s.d>0?'<span class="up">▲ '+s.note[S.lang]+'</span>':(s.d<0?'<span class="down">▼ '+s.note[S.lang]+'</span>':'<span class="flat">— '+s.note[S.lang]+'</span>');
-    return '<div class="star"><div class="srank '+(i<3?"top":"")+'">'+(i+1)+'</div><div class="sname">'+s.n+'<small>'+ar+'</small></div><div class="ssh">'+s.sh+'</div></div>';}).join("");
-  var youRow;
-  if(rank){youRow='<div class="star me-row"><div class="srank top">★'+rank+'</div><div class="sname">'+P("You","Wewe")+' 👑<small>'+P("you outshone a star!","umepita nyota!")+'</small></div><div class="ssh">'+S.shares+'</div></div>';}
-  else{youRow='<div class="me-row" style="display:flex;align-items:center;gap:11px"><div class="srank">—</div><div class="sname">'+P("You","Wewe")+'<small>'+P("need "+(minStar()+1-S.shares)+" more share"+((minStar()+1-S.shares)===1?"":"s")+" to take seat #10","unahitaji hisa "+(minStar()+1-S.shares)+" kuchukua kiti #10")+'</small></div><div class="ssh">'+S.shares+'</div></div>';}
-  scr.innerHTML='<div class="wrap">'+
-   '<div class="night"><div class="glow"></div><h3>🎉 '+P("Sherehe Night","Usiku wa Sherehe")+'</h3><div class="cd" id="cd">'+cd+'</div><p>'+P("Board freezes · winners crowned live · deals drop","Ubao unaganda · washindi live · deals zinashuka")+'</p></div>'+
-   '<div class="card2" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><div class="k">'+P("You're","Wewe ni")+'</div><div style="font-size:19px;font-weight:800;color:'+t.c+'">'+t.n+'</div></div><div class="note" style="margin:0;flex:1.3;background:#fff;border:1px solid var(--line)">'+t.perk+'</div></div>'+
-   '<div class="lab">'+P("The sky · 10 stars · 100 shares","Anga · nyota 10 · hisa 100")+'</div>'+
-   '<div class="card2">'+rows+'<div style="height:6px"></div>'+youRow+'</div>'+
-   '<div class="note">'+P("Stars are the world's AIs, ranked by real shifts (live via Boma → Supabase). You join the board only when your shares beat a star — that's the one place Polaris lets bots stand in. Everyone above that line is a real person.","Nyota ni AI za dunia, kwa mabadiliko halisi (Boma → Supabase). Unajiunga tu ukipita nyota — ndipo pekee Polaris inaruhusu bots. Walio juu ya mstari ni watu halisi.")+'</div>'+
-   '<button class="btn coral" id="play">'+P("🎲 Play a round (+1 share)","🎲 Cheza raundi (+1)")+'</button>'+
-   '<button class="btn ghost" id="inv">'+P("🎟️ Bring a real person (+2)","🎟️ Leta mtu halisi (+2)")+'</button></div>';
-  startClock();
-  document.getElementById("play").onclick=function(){S.sub="play";S.pg=null;save();render();};
-  document.getElementById("inv").onclick=function(){S.sub="invite";save();render();};
-}
-function viewPlay(){
-  var scr=document.getElementById("scr");
-  var c=CARDS[S.card%CARDS.length];
-  var answered=(typeof S.pg==="number");
-  scr.innerHTML='<div class="wrap"><h2>🎲 '+P("Guess the lie","Kisia uongo")+'</h2><p class="sub">'+P("Two are true, one is a lie. Tap the lie. Get it right, earn a share.","Mbili za kweli, moja uongo. Gusa uongo. Ukipata, pata hisa.")+'</p>'+
-   c.s.map(function(x,i){var cls="stmt";if(answered){if(i===c.lie)cls+=" right";else if(i===S.pg&&S.pg!==c.lie)cls+=" wrong";}return '<div class="'+cls+'" data-i="'+i+'"><b>'+(i+1)+'</b><span>'+x+'</span></div>';}).join("")+
-   (answered?'<div class="card2" style="border-color:var(--green);background:var(--okbg)"><b style="color:var(--green)">'+(S.pg===c.lie?P("Correct! +1 share.","Sahihi! +1 hisa."):P("The lie was #"+(c.lie+1)+".","Uongo ulikuwa #"+(c.lie+1)+"."))+'</b><div style="font-size:13.5px;margin-top:6px">'+c.truth[S.lang]+'</div></div><button class="btn coral" id="next">'+P("Next card","Kadi nyingine")+'</button>':'')+
-   '<button class="btn ghost" id="bk">'+P("‹ Back to Nyota","‹ Rudi Nyota")+'</button></div>';
-  if(!answered){document.querySelectorAll(".stmt").forEach(function(el){el.onclick=function(){S.pg=+el.dataset.i;if(S.pg===c.lie){S.shares+=1;flash(P("⭐ +1 share — "+S.shares+" total","⭐ +1 hisa — jumla "+S.shares));}save();render();};});}
-  else{document.getElementById("next").onclick=function(){S.card++;S.pg=null;save();render();};}
-  document.getElementById("bk").onclick=function(){S.sub="";S.pg=null;save();render();};
-}
-function viewInvite(){
-  var scr=document.getElementById("scr");
-  var RELS=[[ "sibling","ndugu"],["cousin","binamu"],["boss","bosi"],["friend","rafiki"],["mama","mama"]];
-  var WHYS=[["to stop losing deni","kuacha kupoteza deni"],["to see your real profit","kuona faida halisi"],["it's free — just come","ni bure — njoo tu"]];
-  var rl=(typeof S.rel==="number")?RELS[S.rel][S.lang==="sw"?1:0]:null;
-  var wl=(typeof S.why==="number")?WHYS[S.why][S.lang==="sw"?1:0]:null;
-  scr.innerHTML='<div class="wrap"><h2>🎟️ '+P("Bring a real person","Leta mtu halisi")+'</h2><p class="sub">'+P("Name who it's for. They become a share only when they actually join — no faking the board.","Taja ni kwa nani. Wanakuwa hisa wakijiunga kweli — hakuna kudanganya ubao.")+'</p>'+
-   '<input class="inp" id="who" placeholder="'+P("Their name","Jina lao")+'" autocomplete="off">'+
-   '<div class="lab">'+P("Who are they?","Ni nani?")+'</div><div class="chips" style="padding:0 0 10px">'+RELS.map(function(r,i){return '<span class="chip'+(S.rel===i?" on":"")+'" data-rel="'+i+'">'+r[S.lang==="sw"?1:0]+'</span>';}).join("")+'</div>'+
-   '<div class="lab">'+P("Your reason","Sababu")+'</div><div class="chips" style="padding:0 0 10px">'+WHYS.map(function(w,i){return '<span class="chip'+(S.why===i?" on":"")+'" data-why="'+i+'">'+w[S.lang==="sw"?1:0]+'</span>';}).join("")+'</div>'+
-   (rl&&wl?'<div class="note coral">📩 '+P("They'll see: From "+S.name+" · your "+rl+" — “"+wl+"”","Wataona: Kutoka "+S.name+" · "+rl+" — “"+wl+"”")+'</div>':'')+
-   '<button class="btn coral" id="send" style="margin-top:10px">'+P("Send the invite","Tuma mwaliko")+'</button>'+
-   (S.invites.length?'<div class="card2" style="margin-top:14px"><div class="lab">'+P("Your invites","Mialiko yako")+'</div>'+S.invites.map(function(iv,ix){return '<div class="row" style="border-bottom:1px solid var(--line);padding:8px 0"><span>'+esc(iv.name)+(iv.rel?' <span class="k">· '+esc(iv.rel)+'</span>':'')+'</span>'+(iv.in?'<span class="pill">✓ '+P("joined · +2","amejiunga · +2")+'</span>':'<span class="pill coral" data-cf="'+ix+'" style="cursor:pointer">'+P("pending · tap (demo)","inasubiri · gusa")+'</span>')+'</div>';}).join("")+'</div>':'')+
-   '<button class="btn ghost" id="bk">'+P("‹ Back to Nyota","‹ Rudi Nyota")+'</button></div>';
-  document.querySelectorAll("[data-rel]").forEach(function(b){b.onclick=function(){S.rel=+b.dataset.rel;save();viewInvite();};});
-  document.querySelectorAll("[data-why]").forEach(function(b){b.onclick=function(){S.why=+b.dataset.why;save();viewInvite();};});
-  document.querySelectorAll("[data-cf]").forEach(function(b){b.onclick=function(){var ix=+b.dataset.cf;if(!S.invites[ix].in){S.invites[ix].in=true;S.shares+=2;flash(P("🎉 "+S.invites[ix].name+" joined — +2 shares","🎉 "+S.invites[ix].name+" amejiunga — +2"));}save();render();};});
-  document.getElementById("send").onclick=function(){
-    var nm=document.getElementById("who").value.trim();if(!nm){document.getElementById("who").focus();return;}
-    var RELS2=[["sibling","ndugu"],["cousin","binamu"],["boss","bosi"],["friend","rafiki"],["mama","mama"]];
-    S.invites.push({name:nm,in:false,rel:(typeof S.rel==="number")?RELS2[S.rel][S.lang==="sw"?1:0]:""});S.rel=null;S.why=null;save();render();flash(P("Sent to "+nm+" — pending their tap","Imetumwa kwa "+nm+" — inasubiri"));};
-  document.getElementById("bk").onclick=function(){S.sub="";save();render();};
-}
-
-/* ---------- Sherehe Night clock (real ticking) ---------- */
-var _clock;
-function nextFriday(){var now=new Date();var d=new Date(now);var day=now.getDay();var add=(5-day+7)%7;d.setDate(now.getDate()+add);d.setHours(20,0,0,0);if(d<=now)d.setDate(d.getDate()+7);var ms=d-now;var h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000);var dd=Math.floor(h/24);h=h%24;return (dd>0?dd+"d ":"")+String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}
-function startClock(){clearInterval(_clock);_clock=setInterval(function(){var el=document.getElementById("cd");if(el)el.textContent=nextFriday();else clearInterval(_clock);},1000);}
-
-/* ---------- nav / render ---------- */
-function nav(){
-  var tabs=[["duka","📒",P("Shop","Duka")],["deliveries","🚚",P("Deliver","Peleka")],["nyota","⭐","Nyota"],["compass","🧭","Compass"]];
-  document.getElementById("nav").innerHTML=tabs.map(function(t){return '<button class="'+(S.screen===t[0]?"on":"")+'" data-s="'+t[0]+'"><span class="e">'+t[1]+'</span>'+t[2]+'</button>';}).join("");
-  document.querySelectorAll("#nav button").forEach(function(b){b.onclick=function(){S.screen=b.dataset.s;S.sub="";S.duka="";save();render();};});
-}
-function render(){
-  if(_clock)clearInterval(_clock);
-  header();nav();
-  if(S.screen==="compass")viewCompass();
-  else if(S.screen==="duka")viewDuka();
-  else if(S.screen==="deliveries")viewDeliveries();
-  else viewNyota();
-  save();
-}
-document.getElementById("send").onclick=function(){var v=document.getElementById("inp").value.trim();if(!v)return;document.getElementById("inp").value="";ask(v);};
-document.getElementById("inp").addEventListener("keydown",function(e){if(e.key==="Enter")document.getElementById("send").click();});
-render();
+fetch('https://bnqowljyddlubldxhjgb.supabase.co/functions/v1/k3pay/brands').then(r=>r.json()).then(j=>{
+ const w=document.getElementById('wall');const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ if(!Array.isArray(j)||!j.length){w.innerHTML='<span class="empty">No one yet. The first green tick owns this space.</span>';return}
+ w.innerHTML=j.slice(0,24).map(b=>`<a href="/brands/">✅ ${esc(b.name)}</a>`).join('')
+}).catch(()=>{document.getElementById('wall').innerHTML='<span class="empty">The first green tick owns this space.</span>'});
 </script>
-</body>
-</html>
+</body></html>

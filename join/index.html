@@ -167,6 +167,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tx')A
 document.addEventListener('input',e=>{if(e.target.id==='ph'||e.target.id==='kc'||e.target.id==='em')err('')});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='em')A.gpay()});
 // back from Paystack's card page: ?reference=...
+if(location.hash==='#global'&&!S.token&&S.v!=='wait'){S.v='gpay';history.replaceState(null,'',location.pathname)}
 {const q=new URLSearchParams(location.search),ref=q.get('reference')||q.get('trxref');if(ref){S.id=ref;S.mode='global';S.v='wait';history.replaceState(null,'',location.pathname)}}
 render();
 if(S.v==='wait'&&S.id)watch();
