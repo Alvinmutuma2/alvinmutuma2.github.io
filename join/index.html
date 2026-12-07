@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Compass · K3nyan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE quiet, personal, like a friend's phone. IDEA a family chat that slowly reveals money tools. PICTURE the guide conversation itself. COLOUR white, ink, one orange. TYPE IBM Plex Sans. LAYOUT one column, one action per screen. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#141414,#eee);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#ececec,#262626);--soft:light-dark(#f6f6f4,#1b1b1b);--or:#f26207;--ok:light-dark(#0f7a3e,#3ccf7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:6px;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+header h1{font-size:17px;font-weight:600;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{border:0;background:none;color:var(--ink);font:inherit;font-size:15px;min-height:40px;min-width:40px;padding:0 8px;border-radius:8px;cursor:pointer}
+.ib:hover{background:var(--soft)}
+main{flex:1;padding:16px}
+.b{display:block;width:100%;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:500;padding:10px 14px;text-align:left;cursor:pointer;margin:8px 0}
+.b:hover{border-color:var(--mut)}
+.b.p{background:var(--ink);color:var(--bg);border-color:var(--ink);text-align:center}
+.b.o{background:var(--or);border-color:var(--or);color:#fff;text-align:center}
+.b.g{border:0;color:var(--mut);text-align:center;min-height:40px}
+.msg{max-width:86%;padding:10px 13px;border-radius:14px;margin:8px 0;white-space:pre-wrap}
+.ai{background:var(--soft);border-top-left-radius:4px}
+.me{background:var(--ink);color:var(--bg);margin-left:auto;border-top-right-radius:4px}
+.sys{text-align:center;color:var(--mut);font-size:13px;margin:12px 0}
+.who{font-size:12px;color:var(--or);font-weight:600;margin-bottom:2px}
+input,select{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin:6px 0}
+input:focus,button:focus-visible{outline:2px solid var(--or);outline-offset:1px}
+label.r{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+label.r input{width:20px;height:20px;margin:0;accent-color:var(--or)}
+.sub{font-size:13px;color:var(--mut)}
+.h{font-size:13px;color:var(--mut);margin:18px 0 4px}
+.row{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.av{width:40px;height:40px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:600;flex:none}
+.grow{flex:1}
+.pill{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.pill.ok{color:var(--ok)}.pill.w{color:var(--or)}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.big{font-size:28px;font-weight:600}
+.err{color:#d33;font-size:13px;min-height:18px}
+.fab{position:fixed;bottom:20px;right:max(20px,calc(50vw - 240px));width:56px;height:56px;border-radius:50%;border:0;background:var(--or);color:#fff;font-size:28px;cursor:pointer}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.sheet>div{background:var(--bg);width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:16px;max-height:85vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:9}
+.dots{display:flex;gap:6px;justify-content:center;margin:6px 0 14px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--or)}
+.bar{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--bg)}
+.bar input{margin:0}.bar button{flex:none;width:auto}
+</style></head><body><div class="app" id="app"></div><div id="ov"></div>
+<script>
+{
+const KEY='k3-compass-v1';
+const C0=[['Mum','Family'],['Wanjiru','Family'],['Brian','Family'],['Faith','Family'],['Uncle Mwenda','Family'],['Kevin','Friends'],['Mercy','Friends'],['Dennis','Friends'],['Grace','Work'],['Otieno','Work']];
+const GOALS=['Collect money for something','Start a chama','Keep my people in one place'];
+const fresh=()=>({view:'inv',stack:[],g:0,goal:'',picked:[],extra:[],linked:false,chamas:[],cur:null,confirmed:0,sheet:null,gm:[]});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)};
+const err=t=>{const e=$('err');if(e)e.textContent=t;return false};
+const people=()=>[...C0.map(c=>({n:c[0],c:c[1]})),...S.extra].filter(p=>S.picked.includes(p.n));
+const key=()=>'K3-'+Math.floor(1000+Math.random()*9000);
+const ksh=n=>'KSh '+Number(n).toLocaleString();
+const go=v=>{S.stack.push(S.view);S.view=v};
+const back=()=>{if(S.sheet){S.sheet=null;return}if(S.view==='guide'&&S.g>0&&!S.stack.length){S.g--;return}S.view=S.stack.pop()||'home'};
+const unlocks=()=>{const u=[];if(S.confirmed>=1)u.push('Event');if(S.confirmed>=3)u.push('Business');return u};
+const gsay=()=>{
+ const n=people().length,fam=people().filter(p=>p.c==='Family').length;
+ const m=[{t:"Habari. I'm your K3 guide.\nWhat do you want to sort out first?"}];
+ if(S.g>=1){m.push({me:1,t:S.goal});m.push({t:"Got it. First, who are your people?\nPick only the ones you want here. Nobody else comes in."})}
+ if(S.g>=2){m.push({me:1,t:`Picked ${n} people`});m.push({t:`You have ${fam} family and ${n-fam} others.\n\nCan I use these circles to set things up for you? This is Social Link:\n• I group your people (family, friends, work)\n• I suggest the right tools for each circle\n• You can switch it off any time, and your contacts stay yours`})}
+ if(S.g>=3){m.push({me:1,t:S.linked?'Yes, turn on Social Link':'Not now'});m.push({t:S.linked?`Done. Your circles are ready.\nFor "${S.goal}", the next step is a chama for your people. Want to start one?`:"No problem. Your people are saved. You can turn on Social Link in Settings any time."})}
+ return m.concat(S.gm)};
+const gActions=()=>{
+ if(S.g===0)return GOALS.map(g=>`<button class="b" data-a="goal" data-v="${esc(g)}">${esc(g)}</button>`).join('')+`<button class="b" data-a="goalo">Other…</button><button class="b g" data-a="preview">Back to: speak to the K3nyan</button>`;
+ if(S.g===1)return `<button class="b o" data-a="pick">Pick my people</button>`;
+ if(S.g===2)return `<button class="b o" data-a="link" data-v="1">Yes, turn on Social Link</button><button class="b" data-a="link" data-v="0">Not now</button><button class="b" data-a="askq">Other: ask the guide something</button>`;
+ return (S.linked?`<button class="b o" data-a="newc">Start a chama</button>`:'')+`<button class="b p" data-a="home">Go to my chats</button>`};
+const views={
+ guide:()=>({t:'Compass',body:`<div class="dots">${[0,1,2,3].map(i=>`<i class="${i<=S.g?'on':''}"></i>`).join('')}</div>`+gsay().map(m=>m.me?`<div class="msg me">${esc(m.t)}</div>`:`<div class="msg ai"><div class="who">K3 guide</div>${esc(m.t)}</div>`).join('')+`<div style="margin-top:14px">${gActions()}</div>`}),
+ home:()=>{
+  const rows=S.chamas.map((c,i)=>{const paid=c.m.filter(x=>x.s===2).length;return `<div class="row" data-a="open" data-v="${i}"><div class="av">${esc(c.name[0])}</div><div class="grow"><div style="font-weight:500">${esc(c.name)}</div><div class="sub">${c.pub?'Public':'Private'} · ${paid}/${c.m.length} confirmed</div></div><span class="pill">${c.pub?'🌍':'🔑'}</span></div>`}).join('');
+  const circ=S.linked?['Family','Friends','Work','Other'].map(c=>{const n=people().filter(p=>(c==='Other'?!['Family','Friends','Work'].includes(p.c):p.c===c)).length;return n?`<div class="row" data-a="circ" data-v="${c}"><div class="av">${c[0]}</div><div class="grow"><div style="font-weight:500">${c}</div><div class="sub">${n} people · circle</div></div></div>`:''}).join(''):'';
+  return {t:'Compass',body:(S.linked?'':`<div class="card"><div style="font-weight:500">Social Link is off</div><div class="sub">Your ${people().length} people are saved but not grouped.</div><button class="b" data-a="relink">Turn on Social Link</button></div>`)+(rows?`<div class="h">Chamas</div>${rows}`:'')+(circ?`<div class="h">Your circles</div>${circ}`:'')+(!rows&&!circ?`<p class="sub">Nothing here yet. Tap + to start.</p>`:'')+`<p class="sub" style="text-align:center;margin-top:30px">More opens as your circles use K3.</p>`+`<button class="fab" data-a="plus" aria-label="New">+</button>`}},
+ newc:()=>{const d=S.draft||(S.draft={name:'',pub:'0',amt:'500',fee:'100',m:(S.circ&&S.stack[S.stack.length-1]==='circ'?people().filter(p=>p.c===S.circ):people().filter(p=>p.c==='Family')).map(p=>p.n).concat([]).filter((x,i,a)=>a.indexOf(x)===i)});if(!d.m.length)d.m=people().map(p=>p.n);
+  return {t:'New chama',body:`<input id="cn" placeholder="Chama name, e.g. Mugambi family" value="${esc(d.name)}">
+  <div class="h">Who can join?</div>
+  ${[['0','Private: members only, each gets a key'],['1','Public: anyone joins for a fee'],['2','Other']].map(o=>`<label class="r"><input type="radio" name="pub" value="${o[0]}" ${d.pub===o[0]?'checked':''}>${o[1]}</label>`).join('')}
+  <div id="po" style="display:${d.pub==='2'?'block':'none'}"><input id="cpo" placeholder="Describe who can join" value="${esc(d.other||'')}"></div>
+  <div class="h">Contribution each round</div><input id="ca" inputmode="numeric" value="${esc(d.amt)}">
+  <div id="fw" style="display:${d.pub==='1'?'block':'none'}"><div class="h">Join fee for the public</div><input id="cf" inputmode="numeric" value="${esc(d.fee)}"></div>
+  <div class="h">Members from your people (they get keys)</div>
+  ${people().map(p=>`<label class="r"><input type="checkbox" class="cm" value="${esc(p.n)}" ${d.m.includes(p.n)?'checked':''}><span class="grow">${esc(p.n)}</span><span class="sub">${esc(p.c)}</span></label>`).join('')}
+  <div class="err" id="err"></div><button class="b o" data-a="mk">Create and issue keys</button>`}},
+ room:()=>{const c=S.chamas[S.cur];const tot=c.m.filter(x=>x.s===2).length*c.amt;
+  return {t:c.name,body:`<div class="card"><div class="sub">Collected this round</div><div class="big">${ksh(tot)}</div><div class="sub">${ksh(c.amt)} each · ${c.m.filter(x=>x.s===2).length} of ${c.m.length} confirmed${c.pub?` · join fees ${ksh(c.fees)}`:''}</div></div>
+  <div class="h">The list (it keeps itself)</div>
+  ${c.m.map((x,i)=>`<div class="row" style="cursor:default"><div class="av">${esc(x.n[0])}</div><div class="grow"><div style="font-weight:500">${esc(x.n)}</div><div class="sub">🔑 ${esc(x.k)}${x.pub?' · joined public':''}</div></div>${x.s===2?'<span class="pill ok">✓ Imefika</span>':x.s===1?`<button class="ib" style="color:var(--ok)" data-a="ok" data-v="${i}">👍 Imefika</button>`:`<button class="ib sub" data-a="sent" data-v="${i}">Sim: says sent</button>`}</div>`).join('')}
+  ${c.pub?`<button class="b" data-a="join">Simulate a stranger joining (${ksh(c.fee)})</button>`:''}
+  <button class="b" data-a="invite">Copy invite for WhatsApp</button>
+  <div class="h">Chat</div>${c.log.map(l=>l.sys?`<div class="sys">${esc(l.t)}</div>`:`<div class="msg me">${esc(l.t)}</div>`).join('')}
+  <p class="sub">Only you, the treasurer, can tap 👍 Imefika. People pay the normal M-Pesa way.</p>`,bar:true}},
+ circ:()=>{const c=S.circ;const ps=people().filter(p=>c==='Other'?!['Family','Friends','Work'].includes(p.c):p.c===c);
+  return {t:c,body:ps.map(p=>`<div class="row" style="cursor:default"><div class="av">${esc(p.n[0])}</div><div class="grow">${esc(p.n)}</div></div>`).join('')+`<div class="card"><div class="sub">Guide suggestion</div>${c==='Family'?'Families here usually run a monthly chama or a harambee list.':c==='Friends'?'Friends here usually split costs or run a merry-go-round.':'Work circles usually share bills or run a welfare fund.'}<button class="b o" data-a="newc">Start a chama with ${esc(c)}</button></div>`}},
+ inv:()=>({t:'Compass',body:`<div style="text-align:center;margin-top:24px"><div class="av" style="width:72px;height:72px;font-size:28px;margin:0 auto;background:var(--or);color:#fff">K3</div>
+  <h2 style="font-size:24px;margin:14px 0 4px">Speak to the K3nyan</h2><p class="sub" style="font-size:15px">Not on WhatsApp anymore. The real conversation happens here, in Compass.</p></div>
+  <div class="card"><div class="row" style="cursor:default;border:0;padding:4px 0"><span class="grow">One-time join</span><b>KSh 1</b></div><div class="sub">Paid by M-Pesa, straight to the K3nyan's own till. Never charged again.</div></div>
+  <button class="b o" data-a="paynow">Pay KSh 1 with M-Pesa</button><button class="b" data-a="other">Other: I have a question</button><button class="b g" data-a="guide0">Look around first</button>`}),
+ pay:()=>({t:'Join Compass',body:`<p>Which M-Pesa number should get the payment request?</p><input id="ph" inputmode="tel" placeholder="07XX XXX XXX" value="${esc(S.phone||'')}"><div class="err" id="err"></div><button class="b o" data-a="stk">Send request to my phone</button><p class="sub">You'll see an M-Pesa pop-up asking for your PIN. KSh 1 only.</p>`}),
+ stk:()=>({t:'Check your phone',body:`<div style="text-align:center;margin:30px 0"><div style="font-size:44px">📱</div><h2 style="font-size:20px">Enter your M-Pesa PIN</h2><p class="sub">Pop-up sent to ${esc(S.phone)}<br>Pay KSh 1 to the K3nyan · Compass</p></div>
+  <button class="b o" data-a="paid">Simulate: PIN entered</button><button class="b" data-a="stk">Didn't get it? Send again</button><button class="b" data-a="till">Other: pay by Buy Goods instead</button>`}),
+ kchat:()=>({t:'The K3nyan',body:S.kchat.map(m=>m.sys?`<div class="sys">${esc(m.t)}</div>`:m.me?`<div class="msg me">${esc(m.t)}</div>`:`<div class="msg ai"><div class="who">The K3nyan</div>${esc(m.t)}</div>`).join('')+`<div class="card"><div class="sub">Compass guide</div>Want your other people here too? I'll help you bring them, one step at a time.<button class="b" data-a="bring">Set up my people</button></div>`,bar:'k'}),
+ set:()=>({t:'Settings',body:`<div class="card"><div style="font-weight:500">Social Link</div><div class="sub">${S.linked?'On: your circles shape what K3 suggests.':'Off: your people are saved, nothing is tailored.'}</div><button class="b" data-a="toggle">${S.linked?'Turn off':'Turn on'}</button></div>
+  <div class="card"><div style="font-weight:500">Your contacts are yours</div><div class="sub">${people().length} people. Copy them out any time.</div><button class="b" data-a="export">Copy all my contacts</button></div>
+  <button class="b" data-a="reset">↺ Start over</button>`})
+};
+const sheets={
+ pick:()=>`<div style="font-weight:600;font-size:17px">Pick your people</div><p class="sub">On a phone this opens your contact picker. Only who you tick comes in.</p>
+  ${[...C0.map(c=>({n:c[0],c:c[1]})),...S.extra].map(p=>`<label class="r"><input type="checkbox" class="pk" value="${esc(p.n)}" ${(S.picked.includes(p.n)||(!S.picked.length&&p.c==='Family'))?'checked':''}><span class="grow">${esc(p.n)}</span><span class="sub">${esc(p.c)}</span></label>`).join('')}
+  <div class="h">Someone else</div><input id="xn" placeholder="Name"><select id="xc"><option>Family</option><option>Friends</option><option>Work</option><option>Other</option></select>
+  <button class="b" data-a="addx">Add</button><div class="err" id="err"></div><button class="b o" data-a="pickok">Done</button><button class="b g" data-a="close">Cancel</button>`,
+ plus:()=>`<div style="font-weight:600;font-size:17px">Start something</div><button class="b" data-a="newc">Chama</button>${unlocks().map(u=>`<button class="b" data-a="soon" data-v="${u}">${u} <span class="sub">· just unlocked</span></button>`).join('')}<button class="b" data-a="other">Other…</button><button class="b g" data-a="close">Cancel</button>`,
+ other:()=>`<div style="font-weight:600;font-size:17px">${S.g===0?'What do you want to sort out?':'Tell the guide'}</div><input id="ot" placeholder="Type it in your own words"><div class="err" id="err"></div><button class="b o" data-a="otok">Send</button><button class="b g" data-a="close">Cancel</button>`
+};
+function render(){
+ const v=views[S.view]();const canBack=S.stack.length||S.sheet||(S.view==='guide'&&S.g>0);
+ $('app').innerHTML=`<header>${canBack?'<button class="ib" data-a="back" aria-label="Back">←</button>':''}<h1>${esc(v.t)}</h1>${S.view!=='guide'?'<button class="ib" data-a="set" aria-label="Settings">⚙︎</button>':''}<button class="ib" data-a="reset" aria-label="Start over">↺</button></header><main>${v.body}</main>${v.bar?`<div class="bar"><input id="tx" placeholder="${v.bar==='k'?'Message the K3nyan':'Message, e.g. nimetuma 500'}"><button class="b p" data-a="${v.bar==='k'?'ksend':'send'}">Send</button></div>`:''}`;
+ $('ov').innerHTML=S.sheet?`<div class="sheet" data-a="close"><div>${sheets[S.sheet]()}</div></div>`:'';
+ save()}
+document.addEventListener('change',e=>{if(e.target.name==='pub'){const d=S.draft;keepDraft();d.pub=e.target.value;render()}});
+function keepDraft(){const d=S.draft;if(!d||!$('cn'))return;d.name=$('cn').value;d.amt=$('ca').value;if($('cf'))d.fee=$('cf').value;if($('cpo'))d.other=$('cpo').value;d.m=[...document.querySelectorAll('.cm:checked')].map(x=>x.value)}
+const A={
+ back,reset:()=>{S=fresh();toast('Started over')},home:()=>{S.view='home';S.stack=[]},set:()=>go('set'),close:()=>{S.sheet=null},
+ goal:v=>{S.goal=v;S.g=1},goalo:()=>{S.sheet='other'},askq:()=>{S.sheet='other'},
+ otok:()=>{const t=$('ot').value.trim();if(!t)return err('Type something first');S.sheet=null;
+  if(S.g===0){S.goal=t;S.g=1}else if(S.view==='guide'){S.gm.push({me:1,t},{t:"Good question. Social Link only reads the people you picked, groups them, and suggests tools. It never messages anyone without you. Yes or not now?"})}else{toast('Sent to your guide: "'+t+'"')}},
+ pick:()=>{S.sheet='pick'},
+ addx:()=>{const n=$('xn').value.trim();if(!n)return err('Type a name');if(S.extra.some(x=>x.n===n)||C0.some(c=>c[0]===n))return err('Already in your list');S.extra.push({n,c:$('xc').value});S.picked=[...document.querySelectorAll('.pk:checked')].map(x=>x.value).concat(n)},
+ pickok:()=>{const p=[...document.querySelectorAll('.pk:checked')].map(x=>x.value);if(!p.length)return err('Pick at least one person');S.picked=p;S.sheet=null;if(S.g<2)S.g=2},
+ link:v=>{S.linked=v==='1';S.g=3},relink:()=>{S.linked=true;toast('Social Link on')},toggle:()=>{S.linked=!S.linked;toast(S.linked?'Social Link on':'Social Link off')},
+ newc:()=>{S.sheet=null;S.draft=null;if(!people().length){S.view='guide';S.g=Math.min(S.g,1);return toast('Pick your people first')}go('newc')},
+ mk:()=>{keepDraft();const d=S.draft;if(!d.name.trim())return err('Give your chama a name');if(!(+d.amt>0))return err('Enter a contribution amount');if(d.pub==='1'&&!(+d.fee>0))return err('Enter a join fee');if(d.pub==='2'&&!(d.other||'').trim())return err('Describe who can join');if(!d.m.length)return err('Pick at least one member');
+  const m=d.m.map(n=>({n,k:key(),s:0}));const c={name:d.name.trim(),pub:d.pub==='1',fee:+d.fee,amt:+d.amt,fees:0,m,log:[{sys:1,t:`Keys issued to ${m.length} members. Only key holders can see this chama.`}]};
+  S.chamas.unshift(c);S.cur=0;S.draft=null;S.stack=['home'];S.view='room';S.g=3},
+ open:v=>{S.cur=+v;go('room')},circ:v=>{S.circ=v;go('circ')},
+ sent:v=>{const c=S.chamas[S.cur],x=c.m[+v];x.s=1;c.log.push({sys:1,t:`${x.n}: nimetuma ${c.amt}`})},
+ ok:v=>{const c=S.chamas[S.cur],x=c.m[+v];x.s=2;S.confirmed++;c.log.push({sys:1,t:`✓ Imefika: ${x.n} ${ksh(c.amt)}`});const u=unlocks();if(S.confirmed===1||S.confirmed===3)toast(u[u.length-1]+' unlocked: find it under +')},
+ join:()=>{const c=S.chamas[S.cur];const names=['Achieng','Mutua','Njeri','Omondi','Wambui','Kiprop'];const n=names.find(x=>!c.m.some(y=>y.n===x))||'Member '+(c.m.length+1);c.m.push({n,k:key(),s:0,pub:1});c.fees+=c.fee;c.log.push({sys:1,t:`${n} paid ${ksh(c.fee)} to join. Key issued.`})},
+ invite:()=>{const c=S.chamas[S.cur];const t=`Join "${c.name}" on K3. Your key is in the list: ${c.m.map(x=>x.n+' '+x.k).join(', ')}. k3nya.com/chat`;copy(t,'Invite copied. Paste it in your WhatsApp group')},
+ export:()=>copy(people().map(p=>p.n+' ('+p.c+')').join('\n'),'Contacts copied'),
+ send:()=>{const t=$('tx').value.trim();if(!t)return;S.chamas[S.cur].log.push({t})},
+ plus:()=>{S.sheet='plus'},
+ preview:()=>{go('inv')},guide0:()=>{S.view='guide';S.stack=[]},paynow:()=>go('pay'),
+ stk:()=>{if(S.view==='pay'){const p=$('ph').value.replace(/\s/g,'');if(!/^0[17]\d{8}$/.test(p))return err('Enter a Safaricom number like 0712345678');S.phone=p;go('stk')}else toast('Request sent again')},
+ till:()=>toast('Buy Goods: Till 000000 (sample). Use your name as the account.'),
+ paid:()=>{const ref='K3'+Math.random().toString(36).slice(2,8).toUpperCase();S.joined={ref};S.kchat=[{sys:1,t:`✓ KSh 1 received by the K3nyan · ref ${ref}`},{t:"Karibu 🙌 You're speaking to the K3nyan.\nThis is Compass, the front door to everything we build. Your KSh 1 just proved K3 Pay works.\nAsk me anything."}];S.stack=[];S.view='kchat'},
+ ksend:()=>{const t=$('tx').value.trim();if(!t)return;S.kchat.push({me:1,t});if(S.kchat.filter(m=>m.me).length===1)S.kchat.push({t:'Nimeona 👍 Tuko pamoja hapa sasa.'})},
+ bring:()=>{go('guide');S.g=Math.min(S.g,0)},other:()=>{S.sheet='other'},soon:v=>{S.sheet=null;toast(v+'s are next. The guide will walk you through it.')}
+};
+function copy(t,msg){try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast(msg),()=>toast('Copy blocked here: '+msg.split('.')[0]))}else toast('Copy not available here')}catch(e){toast('Copy not available here')}}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;if(el.classList.contains('sheet')&&e.target!==el)return;const f=A[el.dataset.a];if(!f)return;if(f(el.dataset.v)===false)return;render()});
+if(location.hash==='#invite'&&!S.joined){S.view='inv';S.stack=[]}
+render();
+}
+</script></body></html>
