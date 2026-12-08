@@ -54,7 +54,7 @@ const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tm=t=>{try{return new Date(t).toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'})}catch(e){return''}};
 let poll=null,inbox=null;
-const GL_USD=100000;const usd='$'+GL_USD.toLocaleString('en-US');
+const GL_USD=1000000;const usd='$'+GL_USD.toLocaleString('en-US');
 const isGL=()=>S.mode==='global';
 const TICK='<svg class="tick" viewBox="0 0 24 24" aria-label="Verified"><circle cx="12" cy="12" r="11" fill="#1DB954"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const CATS=['Fashion','Tech','Real estate','Food & drink','Media','Finance'];
@@ -74,11 +74,15 @@ function render(){
   <div class="err" id="err"></div><button class="b o" data-a="pay" id="go">K3 Pay · KSh 1</button>
   <button class="b g" data-a="signin">Already paid? Sign in</button>
   <div style="height:18px"></div><button class="b gl" data-a="gopen">🌍 K3 Global · ${usd}</button><p class="gl-note">Outside Kenya? Pay by card in US dollars.</p>`}
- else if(S.v==='gpay'){back=true;title='K3 Global';body=`<div class="av" style="background:#0C2340;box-shadow:inset 0 -5px 0 #78BE20">🌍</div><h1>K3 Global</h1><p class="sub" id="seatline" style="color:#e8c26a"></p><p class="sub">For members outside Kenya. Pay once by card. Your key appears here, the same way.</p>
-  <div class="card"><div class="row"><span>One-time key</span><b>${usd}</b></div><div class="sub" style="text-align:left">Visa or Mastercard, on Paystack's secure page.</div>
+ else if(S.v==='gpay'){back=true;title='K3 Global';body=`<div class="av" style="background:#0C2340;box-shadow:inset 0 -5px 0 #78BE20">🌍</div><h1>K3 Global</h1><p class="sub" id="seatline" style="color:#e8c26a"></p><p class="sub">For brands outside Kenya. One payment by bank wire. Once it lands, your key and green tick are issued.</p>
+  <div class="card"><div class="row"><span>One-time key</span><b>${usd}</b></div><div class="sub" style="text-align:left">About KSh 129 million. Paid by bank wire, confirmed by the K3nyan.</div>
   <ul class="inc"><li>${TICK} Green tick: verified on K3</li><li>🏷️ Your brand listed on k3nya.com/brands</li><li>🔝 Top of every K3 grid and community search</li><li>🔒 Escrow on your deals, no limits</li><li>💬 Direct line to the K3nyan</li></ul></div>
+  ${S.greq?`<div class="card" style="border:1.5px solid #78BE20"><b>Request received ✓</b><p class="sub" style="text-align:left;margin-top:6px">The K3nyan will email ${esc(S.email||'you')} with the bank wire details. When the wire lands, your GL- key is issued. Sign in here with your email and that key.</p></div><button class="b" data-a="signin">I have my key · Sign in</button>`:`
+  <label for="co">Company or brand</label><input id="co" maxlength="80" autocomplete="organization" placeholder="e.g. Nairobi Threads Ltd" value="${esc(S.company||'')}">
   <label for="em">Your email</label><input id="em" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(S.email||'')}">
-  <div class="err" id="err"></div><button class="b gl" data-a="gpay" id="go">K3 Global · Pay ${usd} by card</button>`}
+  <label for="cn">Country</label><input id="cn" maxlength="40" autocomplete="country-name" placeholder="e.g. United States" value="${esc(S.gcountry||'')}">
+  <label for="nt">Anything we should know? (optional)</label><input id="nt" maxlength="500" placeholder="What you want from Kenya">
+  <div class="err" id="err"></div><button class="b gl" data-a="gpay" id="go">Request K3 Global · ${usd}</button>`}`}
  else if(S.v==='wait'){back=true;body=`<div class="spin" aria-hidden="true"></div>${isGL()?`<h1>Confirming your card payment</h1><p class="sub">This page updates by itself.</p>`:`<h1>Check your phone</h1><p class="sub">Enter your M-Pesa PIN on the pop-up sent to ${esc(S.phone)}. This page updates by itself.</p><button class="b" data-a="again">Didn't get it? Send again</button>`}`}
  else if(S.v==='fail'){back=true;body=`<h1 style="margin-top:34px">Payment not completed</h1><p class="sub">${esc(S.reason||'Please try again.')}</p><button class="b o" data-a="again">Try again</button>`}
  else if(S.v==='key'){body=`<div style="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:5"><div style="background:var(--bg);border-radius:18px;padding:20px;width:100%;max-width:420px">
@@ -148,7 +152,10 @@ const A={
   if(!ok){b.disabled=false;b.textContent='Save listing';return err(j.error||'Could not save')}
   S.brand={name,tagline:g('bt'),link:g('bl'),category:cat,country:g('bc')};S.v='chat';render();alertMsg('Listed on k3nya.com/brands');startInbox()},
  gopen:()=>{S.v='gpay';render();seatLine()},
- gpay:()=>{const e=$('em').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e))return err('Enter a valid email address');S.email=e;save();card()},
+ gpay:async()=>{const e=$('em').value.trim().toLowerCase(),co=$('co').value.trim();if(co.length<2)return err('Add your company or brand name');if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e))return err('Enter a valid email address');
+  S.email=e;S.company=co;S.gcountry=$('cn').value.trim();S.mode='global';save();const b=$('go');b.disabled=true;b.textContent='Sending…';
+  try{const {ok,j}=await call('/global-request',{body:{email:e,company:co,country:S.gcountry,note:$('nt').value.trim()}});if(!ok){b.disabled=false;b.textContent='Request K3 Global · '+usd;return err(j.error||'Could not send. Try again.')}S.greq=true;render()}
+  catch(x){b.disabled=false;b.textContent='Request K3 Global · '+usd;err("Can't reach K3 right now. Check your internet.")}},
  pay:()=>{S.mode='kenya';const p=$('ph').value.replace(/\s/g,'');if(!/^0[17]\d{8}$/.test(p))return err('Enter a Safaricom number like 0712345678');S.phone=p;save();stk()},
  again:()=>{if(isGL()){S.v='gpay';render();return}S.v='wait';render();stk()},
  back:()=>{clearInterval(poll);if(S.v==='brand'){S.v='chat';render();return}S.v=(S.v==='fail'&&isGL())?'gpay':'pay';render()},
@@ -166,7 +173,7 @@ function alertMsg(t){const d=document.createElement('div');d.style.cssText='posi
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;if(el.dataset.a==='bcat'){const keep={};['bn','bt','bl','bc'].forEach(i=>{if($(i))keep[i]=$(i).value});S.bcat=el.dataset.v;S.bdraft=Object.assign({},S.bdraft||{},{name:keep.bn,tagline:keep.bt,link:keep.bl,country:keep.bc});render();return}if(A[el.dataset.a])A[el.dataset.a]()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tx')A.send();if(e.key==='Enter'&&e.target.id==='kc'&&S.v==='key')A.enter()});
 document.addEventListener('input',e=>{if(e.target.id==='ph'||e.target.id==='kc'||e.target.id==='em')err('')});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='em')A.gpay()});
+
 // back from Paystack's card page: ?reference=...
 if(location.hash==='#global'&&!S.token&&S.v!=='wait'){S.v='gpay';history.replaceState(null,'',location.pathname)}
 setTimeout(()=>{if(S.v==='gpay')seatLine()},0);
