@@ -22,6 +22,9 @@ input{width:100%;font:inherit;padding:12px;border:1.5px solid var(--line);border
 .tick{width:18px;height:18px;vertical-align:-3px;margin-left:4px}
 .meta{font-size:13px;color:var(--mut)}
 .go{margin-top:auto;display:block;text-align:center;padding:10px;border-radius:10px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500}
+.seat{font:500 12px "IBM Plex Mono",monospace;color:var(--mut);letter-spacing:1px}
+.card.gold{border:1.5px solid #e8c26a;background:linear-gradient(180deg,rgba(232,194,106,.12),var(--card) 60%);grid-column:1/-1}
+.card.gold .seat{color:#e8c26a}
 .empty{background:var(--card);border-radius:16px;padding:22px;text-align:center;margin-top:12px}
 .cta{display:inline-block;margin-top:12px;background:#0C2340;color:#fff;text-decoration:none;padding:12px 18px;border-radius:12px;font-weight:600;box-shadow:inset 0 -4px 0 #78BE20}
 </style></head><body><div class="app">
@@ -46,9 +49,9 @@ function draw(){
  document.getElementById('cats').innerHTML=cats.length?['','...'].slice(0,1).concat(cats).map(c=>`<button class="chip ${c===cat?'on':''}" data-c="${esc(c)}">${c?esc(c):'All'}</button>`).join(''):'';
  const list=all.filter(b=>(!cat||b.category===cat)&&(!q||[b.name,b.tagline,b.category,b.country].join(' ').toLowerCase().includes(q)));
  const out=document.getElementById('out');
- if(!all.length){out.innerHTML=`<div class="empty"><div style="font-size:36px">🌍</div><b>No verified brands yet</b><p class="sub">The first brand with a green tick gets this whole page to itself.</p><a class="cta" href="/join/">Get the green tick · K3 Global</a></div>`;return}
+ if(!all.length){out.innerHTML=`<div class="empty"><div style="font-size:36px">🌍</div><b>No verified brands yet</b><p class="sub">The first brand with a green tick gets this whole page to itself.</p><a class="cta" href="/first/">Claim № 001 · the first green tick</a></div>`;return}
  if(!list.length){out.innerHTML=`<p class="sub">Nothing matches. Try another word.</p>`;return}
- out.innerHTML=`<div class="grid">${list.map(b=>`<div class="card"><div class="av">${esc((b.name||'?')[0].toUpperCase())}</div>
+ out.innerHTML=`<div class="grid">${list.map(b=>`<div class="card ${b.seat===1?'gold':''}"><div class="seat">${b.seat?'№ '+String(b.seat).padStart(3,'0')+(b.seat===1?' · THE FIRST GREEN TICK':''):''}</div><div class="av">${esc((b.name||'?')[0].toUpperCase())}</div>
   <div class="nm">${esc(b.name)}${TICK}</div>${b.tagline?`<div>${esc(b.tagline)}</div>`:''}
   <div class="meta">${[b.category,b.country].filter(Boolean).map(esc).join(' · ')}</div>
   ${safe(b.link)?`<a class="go" href="${esc(safe(b.link))}" target="_blank" rel="noopener nofollow">Visit</a>`:''}</div>`).join('')}</div>`}

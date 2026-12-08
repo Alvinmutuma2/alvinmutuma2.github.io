@@ -124,7 +124,7 @@ footer a{color:var(--mut)}
   <li><span>🔒</span><span><b>Escrow on your deals</b>, so Kenyan buyers trust you from day one.</span></li>
   <li><span>💬</span><span><b>A direct line to the K3nyan.</b></span></li>
  </ul>
- <div class="btns" style="margin-top:26px"><a class="b gl" href="/join/#global">🌍 K3 Global · $100,000</a></div>
+ <div class="btns" style="margin-top:26px"><a class="b gl" href="/join/#global">🌍 K3 Global · $100,000</a><a class="b" id="firstBtn" href="/first/" style="border-color:#e8c26a;color:#e8c26a">🥇 № 001 is still open</a></div>
  <p class="sub" style="margin-top:22px;font-size:15px">Verified now:</p>
  <div class="wall" id="wall"><span class="empty">Loading…</span></div>
 </div></section>
@@ -138,8 +138,9 @@ footer a{color:var(--mut)}
 <script>
 fetch('https://bnqowljyddlubldxhjgb.supabase.co/functions/v1/k3pay/brands').then(r=>r.json()).then(j=>{
  const w=document.getElementById('wall');const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- if(!Array.isArray(j)||!j.length){w.innerHTML='<span class="empty">No one yet. The first green tick owns this space.</span>';return}
- w.innerHTML=j.slice(0,24).map(b=>`<a href="/brands/">✅ ${esc(b.name)}</a>`).join('')
+ if(!Array.isArray(j)||!j.length){w.innerHTML='<a href="/first/" style="border-color:#e8c26a;color:#e8c26a">🥇 № 001 · open. The first green tick owns this space.</a>';return}
+ const fb=document.getElementById('firstBtn');if(fb&&j.some(b=>b.seat===1)){fb.textContent='🥇 See № 001';}
+ w.innerHTML=j.slice(0,24).map(b=>`<a href="/brands/" ${b.seat===1?'style="border-color:#e8c26a"':''}>${b.seat===1?'🥇':'✅'} ${b.seat?'№ '+String(b.seat).padStart(3,'0')+' · ':''}${esc(b.name)}</a>`).join('')
 }).catch(()=>{document.getElementById('wall').innerHTML='<span class="empty">The first green tick owns this space.</span>'});
 </script>
 </body></html>

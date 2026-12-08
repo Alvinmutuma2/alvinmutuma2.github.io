@@ -74,7 +74,7 @@ function render(){
   <div class="err" id="err"></div><button class="b o" data-a="pay" id="go">K3 Pay · KSh 1</button>
   <button class="b g" data-a="signin">Already paid? Sign in</button>
   <div style="height:18px"></div><button class="b gl" data-a="gopen">🌍 K3 Global · ${usd}</button><p class="gl-note">Outside Kenya? Pay by card in US dollars.</p>`}
- else if(S.v==='gpay'){back=true;title='K3 Global';body=`<div class="av" style="background:#0C2340;box-shadow:inset 0 -5px 0 #78BE20">🌍</div><h1>K3 Global</h1><p class="sub">For members outside Kenya. Pay once by card. Your key appears here, the same way.</p>
+ else if(S.v==='gpay'){back=true;title='K3 Global';body=`<div class="av" style="background:#0C2340;box-shadow:inset 0 -5px 0 #78BE20">🌍</div><h1>K3 Global</h1><p class="sub" id="seatline" style="color:#e8c26a"></p><p class="sub">For members outside Kenya. Pay once by card. Your key appears here, the same way.</p>
   <div class="card"><div class="row"><span>One-time key</span><b>${usd}</b></div><div class="sub" style="text-align:left">Visa or Mastercard, on Paystack's secure page.</div>
   <ul class="inc"><li>${TICK} Green tick: verified on K3</li><li>🏷️ Your brand listed on k3nya.com/brands</li><li>🔝 Top of every K3 grid and community search</li><li>🔒 Escrow on your deals, no limits</li><li>💬 Direct line to the K3nyan</li></ul></div>
   <label for="em">Your email</label><input id="em" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(S.email||'')}">
@@ -114,6 +114,7 @@ async function stk(){
   if(!ok||!j.id){const m=j.error||'M-Pesa is busy. Try again in a minute.';if(S.v==='pay'){err(m);if(b){b.disabled=false;b.textContent='K3 Pay · KSh 1'}}else{S.v='fail';S.reason=m;render()}return}
   S.id=j.id;S.v='wait';render();watch()}
  catch(e){const m="Can't reach K3 right now. Check your internet.";if(S.v==='pay'){err(m);if(b){b.disabled=false;b.textContent='K3 Pay · KSh 1'}}else{S.v='fail';S.reason=m;render()}}}
+async function seatLine(){fetch(API+'/seats').then(r=>r.json()).then(s=>{const el=$('seatline');if(el)el.innerHTML=s.firstOpen?'🥇 № 001 is still open. <a href="/first/" style="color:inherit">See the first green tick</a>':'You\'ll hold green tick № '+String(s.taken+1).padStart(3,'0')}).catch(()=>{})}
 async function card(){
  const b=$('go');if(b){b.disabled=true;b.textContent='Opening card checkout…'}
  try{const {ok,j}=await call('/card',{body:{email:S.email}});
@@ -146,7 +147,7 @@ const A={
   const {ok,j}=await call('/brand',{body:{name,tagline:g('bt'),link:g('bl'),category:cat,country:g('bc')}});
   if(!ok){b.disabled=false;b.textContent='Save listing';return err(j.error||'Could not save')}
   S.brand={name,tagline:g('bt'),link:g('bl'),category:cat,country:g('bc')};S.v='chat';render();alertMsg('Listed on k3nya.com/brands');startInbox()},
- gopen:()=>{S.v='gpay';render()},
+ gopen:()=>{S.v='gpay';render();seatLine()},
  gpay:()=>{const e=$('em').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e))return err('Enter a valid email address');S.email=e;save();card()},
  pay:()=>{S.mode='kenya';const p=$('ph').value.replace(/\s/g,'');if(!/^0[17]\d{8}$/.test(p))return err('Enter a Safaricom number like 0712345678');S.phone=p;save();stk()},
  again:()=>{if(isGL()){S.v='gpay';render();return}S.v='wait';render();stk()},
@@ -168,6 +169,7 @@ document.addEventListener('input',e=>{if(e.target.id==='ph'||e.target.id==='kc'|
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='em')A.gpay()});
 // back from Paystack's card page: ?reference=...
 if(location.hash==='#global'&&!S.token&&S.v!=='wait'){S.v='gpay';history.replaceState(null,'',location.pathname)}
+setTimeout(()=>{if(S.v==='gpay')seatLine()},0);
 {const q=new URLSearchParams(location.search),ref=q.get('reference')||q.get('trxref');if(ref){S.id=ref;S.mode='global';S.v='wait';history.replaceState(null,'',location.pathname)}}
 render();
 if(S.v==='wait'&&S.id)watch();
