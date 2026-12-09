@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>k3nya.com/chat</title>
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
 <style>
@@ -20,6 +22,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="/k3.js"></script>
 </head>
 <body>
 <style>
@@ -143,7 +146,11 @@ const TOOLS=[
   execute(i){snap();const url=`https://k3nya.com/pay/${slug()}-${Math.random().toString(36).slice(2,6)}`;S.brand.links.unshift({label:String(i.label).slice(0,50),amount:Number(i.amount).toLocaleString(),url});S.msgs.push({r:'d',t:'Made a pay link: '+i.label});save();render();return{ok:true,url}}}];
 
 async function send(t){t=t.trim();if(!t||busy)return;S.msgs.push({r:'u',t});save();
- if(!AI){S.msgs.push({r:'c',t:'Claude isn\'t reachable in this view. Open this page inside the Claude app to talk to it.'});save();render();return}
+ if(!AI){busy=true;const reply={r:'c',t:'…'};S.msgs.push(reply);render();
+  const hist=S.msgs.filter(m=>m.r!=='d'&&m!==reply).slice(-12).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t}));
+  try{const r=await K3.ask(hist,'The person is on k3nya.com/chat, building their brand card.');reply.t=r.reply||r.error||'Try again.'}
+  catch(e){reply.t='The K3nyan is offline for a moment. Try again soon.'}
+  S.msgs.splice(S.msgs.indexOf(reply),1);S.msgs.push(reply);busy=false;save();render();return}
  busy=true;const reply={r:'c',t:'…'};S.msgs.push(reply);render();
  const hist=S.msgs.filter(m=>m.r!=='d'&&m!==reply).slice(-12).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t}));
  while(hist.length&&hist[0].role!=='user')hist.shift();
@@ -169,8 +176,11 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!
 });
 app.addEventListener('submit',e=>{e.preventDefault();const tx=document.getElementById('tx');const v=tx.value;tx.value='';send(v)});
 app.addEventListener('keydown',e=>{if(e.target.id==='tx'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();const v=e.target.value;e.target.value='';send(v)}});
+const q0=(new URLSearchParams(location.search).get('q')||'').trim().slice(0,500);
+if(q0){S.seen=true;S.v=['chat'];}
 if(S.seen&&cur()==='intro')S.v=['chat'];
 render();
+if(q0){history.replaceState(null,'',location.pathname);send(q0);}
 }
 </script>
 </body>

@@ -1,0 +1,48 @@
+/* k3.js — the K3 spine. Include it with one line on any page under k3nya.com:
+     <script src="/k3.js"></script>
+   Then:
+     K3.ask(messages, context?)      -> {reply, left, member} | {error}   Claude, as the K3nyan
+     K3.pay(phone, product?)         -> {id, message} | {error}           M-Pesa prompt via K3 Pay (Paystack)
+     K3.waitPaid(id)                 -> {status, code, receipt}           waits until Paystack confirms
+     K3.login(phone, key)            -> {token, code} | {error}           sign in with a K3 key
+     K3.me()                         -> {signedIn, code}
+     K3.logout()
+   Products the server knows (prices are set on the server, never here):
+     join (KSh 1), realestates (KSh 1,500), bc (KSh 6,000 / 30 days), rentpay (KSh 35,000 / 30 days)
+   A payment is real only when waitPaid() says "paid". Never trust an SMS or a screenshot. */
+(function () {
+  var BASE = 'https://bnqowljyddlubldxhjgb.supabase.co/functions/v1/';
+  var SKEY = 'k3-msg-v1'; // shared with k3nya.com/join, so one sign-in works everywhere
+  function load() { try { return JSON.parse(localStorage.getItem(SKEY)) || {}; } catch (e) { return {}; } }
+  function store(s) { try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch (e) {} }
+  function call(fn, path, opts) {
+    opts = opts || {};
+    var h = { 'Content-Type': 'application/json' }, s = load();
+    if (s.token) h.Authorization = 'Bearer ' + s.token;
+    return fetch(BASE + fn + path, { method: opts.body ? 'POST' : 'GET', headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined })
+      .then(function (r) { return r.json().catch(function () { return { error: 'Bad reply' }; }).then(function (j) { if (r.status === 401) { var t = load(); t.token = null; store(t); } return j; }); })
+      .catch(function () { return { error: 'No connection. Try again.' }; });
+  }
+  window.K3 = {
+    ask: function (messages, context) { return call('k3nyan', '/ask', { body: { messages: messages, context: context } }); },
+    pay: function (phone, product) { return call('k3pay', '/stk', { body: { phone: phone, product: product || 'join' } }); },
+    waitPaid: function (id, tries) {
+      tries = tries || 40;
+      return new Promise(function (done) {
+        (function poll(n) {
+          call('k3pay', '/status?id=' + encodeURIComponent(id)).then(function (j) {
+            if (j.status === 'paid' || j.status === 'failed' || n <= 0) done(j); else setTimeout(function () { poll(n - 1); }, 3000);
+          });
+        })(tries);
+      });
+    },
+    login: function (phone, key) {
+      return call('k3pay', '/login', { body: { phone: phone, code: key } }).then(function (j) {
+        if (j.token) { var s = load(); s.token = j.token; s.code = j.code; store(s); }
+        return j;
+      });
+    },
+    me: function () { var s = load(); return { signedIn: !!s.token, code: s.code || null }; },
+    logout: function () { var s = load(); s.token = null; store(s); }
+  };
+})();

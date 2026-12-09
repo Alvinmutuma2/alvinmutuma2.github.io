@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PayRent · K3</title>
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Pay your rent with M-Pesa on K3. Your money goes straight to your landlord. Every shilling counted.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#07090f;--ink:#f4f5f7;--mut:#9aa1ad;--line:#1d2230;--card:#0f1320;--or:#f26207;--grn:#1db954;--red:#e8263a}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{max-width:520px;margin:0 auto;padding:16px 18px 60px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.top a{color:var(--mut);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:12px}
+.logo{font:22px "Archivo Black",sans-serif}.logo i{font-style:normal;color:var(--or)}
+h1{font:clamp(36px,10vw,52px)/1 "Archivo Black",sans-serif;letter-spacing:-1px;margin:6px 0 10px}
+.mut{color:var(--mut);font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+.row{display:flex;justify-content:space-between;gap:12px;padding:7px 0}
+.big{font:clamp(40px,12vw,58px) "Archivo Black",sans-serif;white-space:nowrap}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px}
+.t-paid,.t-ahead{background:#13351f;color:#7fe0a6}.t-open{background:#22222b;color:#cfcfd6}.t-reminder{background:#3a2a0a;color:#ffc46b}.t-late{background:#3a1414;color:#ff9b9b}
+input{width:100%;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:#0b0e17;color:var(--ink);font:18px "IBM Plex Sans",sans-serif;padding:10px 14px;margin:6px 0}
+input:focus{outline:2px solid var(--or)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.chip{min-height:44px;padding:8px 14px;border-radius:12px;background:#0b0e17;border:1.5px solid var(--line);color:var(--ink);font:16px "IBM Plex Sans",sans-serif;cursor:pointer}
+.chip.on{border-color:var(--or)}
+.btn{display:block;width:100%;min-height:56px;border:0;border-radius:16px;background:var(--or);color:#fff;font:700 18px "IBM Plex Sans",sans-serif;margin-top:10px;cursor:pointer}
+.btn[disabled]{opacity:.5}
+.ok{color:#7fe0a6}.bad{color:#ff9b9b}
+</style></head><body><div class="wrap">
+<div class="top"><a href="/">← K3</a><span class="logo">Pay<i>Rent</i></span></div>
+<div id="app"><p class="mut">Loading…</p></div>
+</div>
+<script>
+{
+const API='https://bnqowljyddlubldxhjgb.supabase.co/functions/v1/payrent';
+const ks=n=>'KSh '+Math.round(n).toLocaleString('en-KE');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SK='k3-payrent-v1';let S;try{S=JSON.parse(localStorage.getItem(SK))||{}}catch(e){S={}}
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
+const q=new URLSearchParams(location.search).get('u');if(q){S.u=q.trim().toLowerCase();save();history.replaceState(null,'',location.pathname)}
+const app=document.getElementById('app');let B=null,amt=null,busy=false,msg='';
+const LABEL={paid:'Paid up',ahead:'Paid ahead',open:'Due',reminder:'Reminder',late:'Late'};
+
+function ask(){app.innerHTML=`<h1>Pay your rent</h1><p class="mut">Open the link your landlord or caretaker sent you, or type the code at the end of it.</p>
+ <div class="card"><input id="code" placeholder="Rent code, e.g. k3ab7xq2" autocomplete="off"><button class="btn" data-a="code">Find my house</button></div>`}
+async function load(){if(!S.u)return ask();
+ try{const r=await fetch(API+'/bill?u='+encodeURIComponent(S.u));B=await r.json();if(!r.ok){msg=B.error;S.u=null;save();ask();app.insertAdjacentHTML('beforeend',`<p class="bad">${esc(msg)}</p>`);return}}
+ catch(e){app.innerHTML='<p class="bad">No connection. Pull down to try again.</p>';return}
+ if(amt===null)amt=B.balance>0?B.balance:B.rent;draw()}
+function draw(){const owe=B.balance>0;
+ const opts=owe?[...new Set([B.balance,Math.ceil(B.balance/2),1000].filter(v=>v>=10&&v<=B.balance))]:[B.rent];
+ app.innerHTML=`<p class="mut">${esc(B.building)} · ${esc(B.unit)}${B.tenant?' · '+esc(B.tenant):''}</p>
+ <div class="card"><div class="row"><span class="mut">${owe?'You owe':'Balance'}</span><span class="tag t-${B.state}">${LABEL[B.state]||B.state}</span></div>
+  <div class="big">${ks(Math.abs(B.balance))}${B.balance<0?' ahead':''}</div>
+  <p class="mut">Rent ${ks(B.rent)} a month, due by the ${B.due_day}th. Old balances are never lost.</p></div>
+ <div class="card"><strong>Pay any amount</strong><p class="mut">Small amounts through the month are fine. Each one counts down.</p>
+  <div class="chips">${opts.map(v=>`<button class="chip ${amt===v?'on':''}" data-amt="${v}">${ks(v)}</button>`).join('')}<button class="chip ${opts.includes(amt)?'':'on'}" data-a="other">Other</button></div>
+  ${opts.includes(amt)?'':`<input id="amtIn" inputmode="numeric" placeholder="Amount (KSh)" value="${amt||''}">`}
+  <input id="ph" inputmode="tel" placeholder="Your M-Pesa number, 07…" value="${esc(S.ph||'')}">
+  <button class="btn" data-a="pay" ${busy?'disabled':''}>${busy?'Check your phone…':'Pay '+(amt?ks(amt):'')+' with M-Pesa'}</button>
+  ${msg?`<p class="${msg.startsWith('✓')?'ok':'bad'}" style="margin-top:10px">${esc(msg)}</p>`:''}
+  <p class="mut" style="margin-top:10px">Your money goes straight to your landlord through Paystack. K3 never holds it. Enter your PIN only on your phone's M-Pesa prompt.</p></div>
+ ${B.history.length?`<div class="card"><strong>Your payments</strong>${B.history.map(h=>`<div class="row"><span>${esc(new Date(h.done_at).toLocaleDateString('en-KE',{day:'numeric',month:'short'}))} · ${esc(h.receipt||'')}</span><span>${ks(h.amount)}</span></div>`).join('')}</div>`:''}
+ <button class="chip" data-a="forget" style="width:100%">Not your house? Use another code</button>`}
+async function pay(){const ph=document.getElementById('ph').value.trim();const ai=document.getElementById('amtIn');if(ai)amt=Math.floor(Number(ai.value.replace(/\D/g,'')));
+ if(!amt){msg='Enter an amount';return draw()}if(!/^0?[17]\d{8}$|^254[17]\d{8}$/.test(ph.replace(/\D/g,''))){msg='Enter your Safaricom number like 0712345678';return draw()}
+ S.ph=ph;save();busy=true;msg='';draw();
+ try{const r=await fetch(API+'/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({u:S.u,phone:ph,amount:amt})});const j=await r.json();
+  if(!r.ok){busy=false;msg=j.error||'Try again';return draw()}
+  for(let i=0;i<40;i++){await new Promise(z=>setTimeout(z,3000));const s=await (await fetch(API+'/status?id='+encodeURIComponent(j.id))).json();
+   if(s.status==='paid'){busy=false;msg='✓ Received '+ks(s.amount)+' · '+s.receipt;amt=null;return load()}
+   if(s.status==='failed'){busy=false;msg=s.reason||'Payment not completed';return draw()}}
+  busy=false;msg='Still waiting for M-Pesa. Check again in a minute.';draw()}
+ catch(e){busy=false;msg='No connection. Try again.';draw()}}
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;const d=b.dataset;
+ if(d.amt){amt=Number(d.amt);msg='';draw()}
+ else if(d.a==='other'){amt=0;draw();document.getElementById('amtIn').focus()}
+ else if(d.a==='pay')pay()
+ else if(d.a==='code'){const v=document.getElementById('code').value.trim().toLowerCase().split('u=').pop();if(v){S.u=v;save();load()}}
+ else if(d.a==='forget'){S.u=null;save();B=null;amt=null;ask()}});
+load();
+}
+</script></body></html>

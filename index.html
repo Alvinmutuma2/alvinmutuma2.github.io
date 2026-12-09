@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>K3 · Kenya's network that pays</title>
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
 <meta name="description" content="K3: talk, pay and trade inside one network. Real M-Pesa payments, keys instead of passwords, escrow on every job. Join for KSh 1. Go global with the green tick.">
 <link rel="canonical" href="https://k3nya.com/">
 <meta property="og:title" content="K3 · Kenya's network that pays">
@@ -142,5 +144,25 @@ fetch('https://bnqowljyddlubldxhjgb.supabase.co/functions/v1/k3pay/brands').then
  const fb=document.getElementById('firstBtn');if(fb&&j.some(b=>b.seat===1)){fb.textContent='🥇 See № 001';}
  w.innerHTML=j.slice(0,24).map(b=>`<a href="/brands/" ${b.seat===1?'style="border-color:#e8c26a"':''}>${b.seat===1?'🥇':'✅'} ${b.seat?'№ '+String(b.seat).padStart(3,'0')+' · ':''}${esc(b.name)}</a>`).join('')
 }).catch(()=>{document.getElementById('wall').innerHTML='<span class="empty">The first green tick owns this space.</span>'});
+</script>
+<style>
+.askbar{position:fixed;left:0;right:0;bottom:0;z-index:9;padding:18px 14px 12px;background:linear-gradient(transparent,var(--bg) 30%)}
+.askbar .in{max-width:760px;margin:0 auto}
+.askbar .tk{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}.askbar .tk::-webkit-scrollbar{display:none}
+.askbar .tk a{flex:none;font-size:14px;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);text-decoration:none;white-space:nowrap}
+.askbar .tk b{color:var(--or);font-weight:600}
+.askbar form{display:flex;gap:8px;background:#fff;border-radius:16px;padding:6px 6px 6px 14px}
+.askbar input{flex:1;border:0;outline:0;font:16px "IBM Plex Sans",sans-serif;color:#111;background:none;min-height:44px}
+.askbar button{background:var(--or);color:#fff;border:0;border-radius:12px;min-width:48px;font-weight:700;font-size:18px}
+body{padding-bottom:130px}
+</style>
+<div class="askbar"><div class="in">
+ <div class="tk" id="askTk"></div>
+ <form action="/chat" method="get" autocomplete="off"><input name="q" id="askQ" aria-label="Ask the K3nyan" placeholder="Ask the K3nyan anything…" maxlength="500"><button aria-label="Ask">→</button></form>
+</div></div>
+<script>
+{const T=[['Laundry pickup','from KSh 700'],['Home cleaning','KSh 400/hr'],['Plumber','agent-priced'],['Pickup & drop','KSh 100 to & fro'],['Family Circle','KSh 1,000/mo'],['Funded chamas','how they work'],['K3 Pay','escrow on every job'],['K3 Global','US$1,000,000']];
+document.getElementById('askTk').innerHTML=T.map(([n,p])=>`<a href="/chat?q=${encodeURIComponent(n)}">${n} <b>${p}</b></a>`).join('');
+const P=['Laundry pickup in Ruiru?','Plumber today?','How do funded chamas work?','What is K3 Pay?','Something else…'];let i=0;setInterval(()=>{const q=document.getElementById('askQ');if(q&&document.activeElement!==q)q.placeholder=P[i++%P.length]},2600);}
 </script>
 </body></html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PayRent · Owner</title><meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#07090f;--ink:#f4f5f7;--mut:#9aa1ad;--line:#1d2230;--card:#0f1320;--or:#f26207}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{max-width:620px;margin:0 auto;padding:16px 18px 60px}
+.top{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{min-height:44px;padding:8px 14px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);color:var(--ink);font:15px "IBM Plex Sans";cursor:pointer}.tab.on{border-color:var(--or)}
+h1{font:30px "Archivo Black",sans-serif;margin:6px 0 4px}.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+label{display:block;font-size:14px;color:var(--mut);margin-top:8px}
+input,select{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:#0b0e17;color:var(--ink);font:16px "IBM Plex Sans";padding:8px 12px;margin-top:4px}
+.btn{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--or);color:#fff;font:700 17px "IBM Plex Sans";margin-top:12px;cursor:pointer}
+.out{margin-top:10px;font-size:15px;white-space:pre-line}.out a{color:#ffb37a}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+</style></head><body><div class="wrap">
+<p><a href="/rent/" style="color:var(--mut)">← PayRent</a></p>
+<h1>PayRent · Owner</h1><p class="mut">Uses your Boma passphrase. Kept only until you close this tab.</p>
+<div id="app"></div></div>
+<script>
+{
+const API='https://bnqowljyddlubldxhjgb.supabase.co/functions/v1/payrent';
+const ks=n=>'KSh '+Math.round(n).toLocaleString('en-KE');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let sec='';try{sec=sessionStorage.getItem('k3-boma')||''}catch(e){}
+let tab='ledger',out='',LL=[];
+const app=document.getElementById('app');
+const post=(route,body)=>fetch(API+'/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret:sec,...body})}).then(async r=>({ok:r.ok,j:await r.json().catch(()=>({error:'Bad reply'}))})).catch(()=>({ok:false,j:{error:'No connection'}}));
+const val=id=>(document.getElementById(id)||{}).value||'';
+async function draw(){
+ if(!sec){app.innerHTML=`<div class="card"><label for="pp">Boma passphrase</label><input id="pp" type="password"><button class="btn" data-a="in">Open</button><p class="out">${esc(out)}</p></div>`;return}
+ const T=[['ledger','Ledger'],['unit','Add a unit'],['landlord','Add a landlord'],['help','How it works']];
+ let body='';
+ if(tab==='ledger'){const {ok,j}=await post('admin-ledger',{});if(!ok){if(j.error==='Wrong passphrase'){sec='';try{sessionStorage.removeItem('k3-boma')}catch(e){}}out=j.error;return draw()}
+  body=`<div class="card"><div class="mut">${esc(j.period)} · collected ${ks(j.collected_this_month)} · K3 fees ${ks(j.k3_fees_this_month)}</div>
+  <div class="scroll"><table><tr><th>Unit</th><th>Tenant</th><th class="n">Balance</th><th>State</th><th>Link</th></tr>${j.units.map(u=>`<tr><td>${esc(u.building)} ${esc(u.unit)}</td><td>${esc(u.tenant||'—')}</td><td class="n">${ks(u.balance)}</td><td>${esc(u.state)}</td><td><button class="tab" data-copy="${esc(u.link)}">Copy</button></td></tr>`).join('')||'<tr><td colspan="5" class="mut">No units yet. Add a landlord, then a unit.</td></tr>'}</table></div>
+  <button class="btn" data-a="sweep">Check waiting payments with Paystack</button></div>`}
+ if(tab==='landlord')body=`<div class="card"><p class="mut">First create the landlord as a subaccount in your Paystack dashboard (Subaccounts → New), choosing their M-Pesa number or bank. Then paste its code here.</p>
+  <label for="ln">Landlord name</label><input id="ln"><label for="lp">Landlord phone</label><input id="lp" inputmode="tel">
+  <label for="lc">Paystack subaccount code (ACCT_…)</label><input id="lc"><label for="lf">K3 fee, % of rent paid</label><input id="lf" inputmode="decimal" value="1">
+  <button class="btn" data-a="landlord">Add landlord</button></div>`;
+ if(tab==='unit'){const r=await post('admin-landlords',{});LL=r.ok?r.j:[];
+  body=`<div class="card"><label for="ul">Landlord</label><select id="ul">${LL.map(l=>`<option value="${l.id}">${esc(l.name)}</option>`).join('')||'<option value="">Add a landlord first</option>'}</select>
+  <label for="ub">Building</label><input id="ub" placeholder="e.g. Karuguru Plaza"><label for="uu">Unit</label><input id="uu" placeholder="e.g. B4">
+  <label for="ur">Rent (KSh a month)</label><input id="ur" inputmode="numeric"><label for="ud">Due day</label><input id="ud" inputmode="numeric" value="5">
+  <label for="tn">Tenant name (optional)</label><input id="tn"><label for="tp">Tenant phone (optional)</label><input id="tp" inputmode="tel">
+  <button class="btn" data-a="unit">Add unit and make its pay link</button></div>`}
+ if(tab==='help')body=`<div class="card"><ol style="padding-left:20px;line-height:1.8">
+  <li>Each landlord is a Paystack subaccount. Paystack sends their share straight to their M-Pesa or bank.</li>
+  <li>Each unit gets a private pay link. Send it to the tenant on WhatsApp.</li>
+  <li>The tenant pays any amount, any time. The balance counts down and old arrears are never lost.</li>
+  <li>K3 keeps its fee (1% by default). Paystack's own fee comes from the landlord's share. The tenant pays exactly what they see.</li>
+  <li>From the 10th, unpaid units show "reminder". After the 15th they show "late".</li></ol></div>`;
+ app.innerHTML=`<div class="top">${T.map(([k,n])=>`<button class="tab ${tab===k?'on':''}" data-t="${k}">${n}</button>`).join('')}<button class="tab" data-a="out">Lock</button></div>${body}<p class="out">${out}</p>`;}
+app.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.t){tab=d.t;out='';return draw()}
+ if(d.copy){try{await navigator.clipboard.writeText(d.copy);b.textContent='Copied'}catch(err){out=esc(d.copy);draw()}return}
+ if(d.a==='in'){sec=val('pp');try{sessionStorage.setItem('k3-boma',sec)}catch(err){}out='';return draw()}
+ if(d.a==='out'){sec='';try{sessionStorage.removeItem('k3-boma')}catch(err){}return draw()}
+ if(d.a==='sweep'){const {j}=await post('admin-sweep',{});out=j.error?esc(j.error):'Checked '+j.checked+' waiting payment(s).';return draw()}
+ if(d.a==='landlord'){const {ok,j}=await post('admin-landlord',{name:val('ln'),phone:val('lp'),subaccount_code:val('lc'),fee_pct:val('lf')});out=ok?'✓ Added '+esc(j.landlord.name)+'. Now add their units.':esc(j.error);if(ok)tab='unit';return draw()}
+ if(d.a==='unit'){const {ok,j}=await post('admin-unit',{landlord_id:val('ul'),building:val('ub'),unit_label:val('uu'),rent:val('ur'),due_day:val('ud'),tenant_name:val('tn'),tenant_phone:val('tp')});
+  out=ok?`✓ Unit added. Send this link to the tenant:\n<a href="${esc(j.link)}">${esc(j.link)}</a>`:esc(j.error);return draw()}});
+draw();
+}
+</script></body></html>
