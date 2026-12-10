@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><title>K3 · The Interpreter</title>
+<meta name="description" content="Talk to the K3 Interpreter. It listens, reads your photos, builds your page and chama, and agrees the price with you. Nothing is added until you pay with K3 Pay.">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--card:light-dark(#f5f5f3,#1c1c1c);--ink:light-dark(#141414,#f2f2f2);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e6e6e3,#2e2e2e);--or:#f26207;--ok:light-dark(#0f7a3e,#3ccf7a);--bad:light-dark(#c62828,#ff6b6b)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.app{max-width:560px;margin:0 auto;height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
+header b{flex:1;text-align:center;font-size:16px}
+.ib{border:0;background:none;color:var(--ink);font:inherit;font-size:15px;min-width:44px;min-height:44px;border-radius:10px;cursor:pointer;padding:0 8px;text-decoration:none;display:inline-grid;place-items:center}
+.ib.on{color:var(--or)}
+.call{color:#fff;background:#0f7a3e;font-size:14px;font-weight:500;padding:0 12px}
+#log{flex:1;overflow-y:auto;padding:8px 14px}
+.m{max-width:86%;padding:10px 13px;border-radius:14px;margin:8px 0;white-space:pre-wrap;word-wrap:break-word}
+.m.a{background:var(--card);border-top-left-radius:4px}
+.m.u{background:var(--ink);color:var(--bg);margin-left:auto;border-top-right-radius:4px}
+.m img{display:block;max-width:180px;border-radius:10px;margin-bottom:6px}
+.typing{color:var(--mut);font-size:14px;padding:4px 2px}
+.bar{display:flex;gap:6px;align-items:flex-end;padding:8px 10px;border-top:1px solid var(--line);background:var(--bg)}
+.bar textarea{flex:1;font:inherit;font-size:17px;padding:10px 12px;border:1.5px solid var(--line);border-radius:22px;background:var(--bg);color:var(--ink);resize:none;max-height:120px;min-height:44px}
+.rb{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:19px;cursor:pointer;flex:none}
+.rb.go{background:var(--or);border-color:var(--or);color:#fff}
+.rb.rec{background:var(--bad);border-color:var(--bad);color:#fff;animation:p 1s ease-in-out infinite}
+@keyframes p{50%{transform:scale(1.08)}}
+textarea:focus,button:focus-visible,input:focus{outline:2px solid var(--or);outline-offset:1px}
+.att{display:flex;align-items:center;gap:8px;padding:6px 12px 0;font-size:14px;color:var(--mut)}.att img{width:44px;height:44px;object-fit:cover;border-radius:8px}
+.att button{border:0;background:none;color:var(--mut);font-size:18px;cursor:pointer;min-width:44px;min-height:44px}
+.cardwrap{padding:0 10px}
+.oc{border:1.5px solid var(--or);border-radius:16px;margin:8px 0 2px;padding:12px 14px;background:var(--bg)}
+.oc h3{margin:0;font-size:15px;display:flex;justify-content:space-between;gap:8px;cursor:pointer}
+.oc .sub{font-size:13px;color:var(--mut)}
+.oc .r{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:4px 0;border-bottom:1px solid var(--line)}.oc .r:last-of-type{border:0}
+.oc .r span:last-child{white-space:nowrap}
+.oc .tot{font-size:18px;font-weight:600;display:flex;justify-content:space-between;margin-top:6px}
+.pv{background:var(--card);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px}
+.b{display:block;width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:500;padding:10px;cursor:pointer;margin:8px 0 0;text-align:center;text-decoration:none}
+.b.o{background:var(--or);border-color:var(--or);color:#fff}.b.g{border:0;color:var(--mut);margin-top:2px}.b.w{background:#0f7a3e;border-color:#0f7a3e;color:#fff}
+.b:disabled{opacity:.45}
+input{width:100%;font:inherit;font-size:18px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);margin:6px 0}
+.err{color:var(--bad);font-size:14px;min-height:18px}
+.inv{display:flex;gap:8px;overflow-x:auto;padding:6px 14px 0}.inv button{flex:none;border:1.5px solid var(--ok);color:var(--ok);background:var(--bg);border-radius:99px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:44px}
+.center{flex:1;overflow-y:auto;padding:24px 20px}
+.center h1{font-size:26px;line-height:1.15;margin:8px 0}
+.senses{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+.sense{background:var(--card);border-radius:14px;padding:14px}.sense div{font-size:26px}.sense b{display:block;margin-top:4px}.sense span{font-size:14px;color:var(--mut)}
+.dots{display:flex;gap:6px;justify-content:center;margin:12px 0}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--or)}
+.mut{color:var(--mut);font-size:14px}
+.lang{font-size:12px;font-weight:600}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><div class="app" id="app"></div>
+<script src="/k3.js"></script>
+<script>
+{
+const API='k3agent', ALVIN='254759610468', SK='k3-talk-v1';
+const app=document.getElementById('app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={msgs:[],voice:true,lang:'en-KE',tour:0,toured:false,phone:'',open:true};
+try{S={...S,...JSON.parse(localStorage.getItem(SK)||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify({...S,msgs:S.msgs.slice(-60)}))}catch(e){}};
+let O=null, INV=[], busy=false, img=null, view='chat', payWait=false, ALV=null;
+const waAlvin=r=>`https://wa.me/${ALVIN}?text=${encodeURIComponent('Hi Alvin, I\'m on k3nya.com/talk and want to talk to you.'+(r?' '+r:''))}`;
+
+const TOUR=[
+ ['👂','It hears you','Tap 🎙️ and just talk. English or Kiswahili.'],
+ ['🗣️','It talks back','It reads its answers out loud. Tap 🔊 to mute.'],
+ ['📷','It reads pictures','Send a photo of your handwriting, price list or a screenshot of your WhatsApp group.'],
+ ['🛠️','It builds and prices','Your page card and your chama, priced together with you. Nothing is added until you pay with K3 Pay.']];
+
+function shell(title,body,left=`<a class="ib" href="/">← K3</a>`){
+ app.innerHTML=`<header>${left}<b>${title}</b><a class="ib call" href="${waAlvin('')}" target="_blank" rel="noopener">📹 Alvin</a></header>${body}`}
+
+function signin(){
+ shell('The Interpreter',`<div class="center">
+  <h1>Sign in with your K3 key</h1><p class="mut">The Interpreter builds things that belong to you, so it needs to know it's you.</p>
+  <label class="mut">M-Pesa number</label><input id="ph" inputmode="tel" placeholder="0712345678" value="${esc(S.phone)}">
+  <label class="mut">K3 key</label><input id="ky" placeholder="K3-XXXXXX" autocapitalize="characters">
+  <div class="err" id="e"></div><button class="b o" id="si">Sign in</button>
+  <a class="b g" href="/join/">No key yet? Join K3 for KSh 1 →</a></div>`);
+ document.getElementById('si').onclick=async()=>{const b=document.getElementById('si');b.disabled=true;S.phone=document.getElementById('ph').value.trim();save();
+  const j=await K3.login(S.phone,document.getElementById('ky').value);b.disabled=false;if(j.token){start()}else document.getElementById('e').textContent=j.error||'Could not sign in'};
+}
+function tour(){
+ const [ic,t,d]=TOUR[S.tour];
+ shell('The Interpreter',`<div class="center"><h1>Four senses, one job: build what you're paid for.</h1>
+  <div class="sense" style="margin-top:18px"><div>${ic}</div><b>${t}</b><span>${d}</span></div>
+  <div class="dots">${TOUR.map((_,i)=>`<i class="${i===S.tour?'on':''}"></i>`).join('')}</div>
+  <button class="b o" id="nx">${S.tour<3?'Next':'Start talking'}</button>
+  <p class="mut" style="text-align:center;margin-top:14px">Want a human? Tap 📹 Alvin any time for a video call.</p></div>`,
+  `<button class="ib" id="bk">← Back</button>`);
+ document.getElementById('bk').onclick=()=>{if(S.tour>0){S.tour--;save();tour()}else location.href='/'};
+ document.getElementById('nx').onclick=()=>{if(S.tour<3){S.tour++;save();tour()}else{S.toured=true;save();chat()}};
+}
+function chat(){
+ view='chat';
+ shell('The Interpreter',`<div class="inv" id="inv"></div><div id="log"></div><div class="cardwrap" id="card"></div>
+  <div id="att"></div>
+  <div class="bar">
+   <button class="rb" id="mic" aria-label="Talk">🎙️</button>
+   <button class="rb" id="cam" aria-label="Send a photo">📷</button>
+   <textarea id="tx" rows="1" placeholder="Talk or type…"></textarea>
+   <button class="rb go" id="send" aria-label="Send">➤</button>
+  </div><input type="file" id="file" accept="image/*" hidden>`,
+  `<a class="ib" href="/">←</a><button class="ib ${S.voice?'on':''}" id="spk" aria-label="Speaker">${S.voice?'🔊':'🔇'}</button><button class="ib lang" id="lg">${S.lang==='sw-KE'?'SW':'EN'}</button><button class="ib" id="new" aria-label="Start over">↺</button>`);
+ const $=id=>document.getElementById(id);
+ if(!S.msgs.length)S.msgs.push({role:'assistant',content:'Karibu. I\'m the K3 Interpreter. Tell me about your business or your group, and what you\'d like on K3. You can talk, type or send me a photo.'});
+ drawLog();drawCard();drawInv();
+ $('send').onclick=send;
+ $('tx').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
+ $('tx').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(120,e.target.scrollHeight)+'px'};
+ $('spk').onclick=()=>{S.voice=!S.voice;save();if(!S.voice)try{speechSynthesis.cancel()}catch(e){};chat()};
+ $('lg').onclick=()=>{S.lang=S.lang==='sw-KE'?'en-KE':'sw-KE';save();chat()};
+ $('new').onclick=()=>{const b=$('new');if(b.dataset.s){S.msgs=[];save();K3.call(API,'/reset',{}).then(j=>{O=j.order;chat()})}else{b.dataset.s=1;b.textContent='Sure?';setTimeout(()=>{b.textContent='↺';delete b.dataset.s},3000)}};
+ $('cam').onclick=()=>$('file').click();
+ $('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)shrink(f)};
+ $('mic').onclick=listen;
+}
+function drawLog(){
+ const log=document.getElementById('log');if(!log)return;
+ log.innerHTML=S.msgs.map(m=>`<div class="m ${m.role==='user'?'u':'a'}">${m.img?`<img src="${m.img}" alt="">`:''}${esc(m.content)}</div>`).join('')
+  +(busy?'<div class="typing">The Interpreter is thinking…</div>':'')
+  +(ALV?`<div class="m a">Alvin has been told.<a class="b w" href="${ALV.wa}" target="_blank" rel="noopener">📹 Call Alvin on WhatsApp now</a></div>`:'');
+ log.scrollTop=log.scrollHeight;
+}
+function drawInv(){const el=document.getElementById('inv');if(!el)return;
+ el.innerHTML=INV.map(c=>`<button data-j="${esc(c.name)}">👥 Join ${esc(c.name)}</button>`).join('');
+ el.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{document.getElementById('tx').value='Join the chama '+b.dataset.j;send()})}
+function drawCard(){
+ const el=document.getElementById('card');if(!el)return;
+ if(!O||(!O.page&&!O.chama&&O.status!=='done')){el.innerHTML='';return}
+ if(O.status==='done'){const r=O.result||{};
+  el.innerHTML=`<div class="oc"><h3><span>✓ Added to the network</span></h3>
+   ${r.page&&!r.page.error?`<a class="b o" href="/p/#${encodeURIComponent(r.page.slug)}">Open k3nya.com/p/#${esc(r.page.slug)}</a>`:''}
+   ${r.page&&r.page.error?`<p class="err">Your page name was taken just before payment. Tap 📹 Alvin and he'll fix it.</p>`:''}
+   ${r.chama?`<div class="pv">👥 <b>${esc(r.chama.name)}</b> is live. ${r.chama.inboxed} invite${r.chama.inboxed===1?'':'s'} sent to K3 inboxes.</div>
+     ${(r.chama.outside||[]).length?`<div class="sub">Not on K3 yet. Invite them on WhatsApp:</div>${r.chama.outside.map(m=>`<a class="b" href="https://wa.me/254${esc(m.phone.slice(1))}?text=${encodeURIComponent(`I've added you to our chama "${r.chama.name}" on K3. Get your key for KSh 1 at k3nya.com/join, then open k3nya.com/talk and say "join ${r.chama.name}".`)}" target="_blank" rel="noopener">Invite ${esc(m.name||m.phone)}</a>`).join('')}`:''}`:''}
+   <button class="b g" id="nw">Start something new</button></div>`;
+  document.getElementById('nw').onclick=()=>K3.call(API,'/order').then(j=>{O=j.order;drawCard()});return}
+ const p=O.page,c=O.chama;
+ el.innerHTML=`<div class="oc"><h3 id="tg"><span>🛠️ Your build · not added yet</span><span>${S.open?'▾':'▸'}</span></h3>
+  ${S.open?`
+  ${p?`<div class="pv">📄 <b>${esc(p.name||'Your page')}</b> · k3nya.com/p/#${esc(p.slug||'…')}${p.tagline?`<br>${esc(p.tagline)}`:''}<br><span class="sub">${(p.links||[]).length} links${p.prices&&p.prices.length?' · '+p.prices.length+' prices':''}${p.whatsapp?' · WhatsApp':''}${p.booking?' · booking':''}</span></div>`:''}
+  ${c?`<div class="pv">👥 <b>${esc(c.name)}</b>${c.contribution?` · KSh ${c.contribution} ${esc(c.frequency||'')}`:''}<br><span class="sub">${(c.members||[]).length} to invite${(c.members||[]).length?': '+c.members.slice(0,5).map(m=>esc(m.name||'0'+m.phone.slice(3))).join(', ')+(c.members.length>5?'…':''):''}</span></div>`:''}
+  ${O.lines.map(l=>`<div class="r"><span>${esc(l.label)}</span><span>KSh ${l.amount}</span></div>`).join('')}`:''}
+  <div class="tot"><span>${O.agreed?'Agreed':'Price'}</span><span>KSh ${O.total}</span></div>
+  ${O.reason?`<div class="err">${esc(O.reason)}</div>`:''}
+  ${O.status==='paying'||payWait?`<p class="sub">Check your phone and enter your M-Pesa PIN. Waiting for K3 Pay…</p><button class="b g" id="cx">Cancel this order</button>`
+   :O.agreed?(view==='pay'?`<input id="pp" inputmode="tel" placeholder="M-Pesa number" value="${esc(S.phone)}"><div class="err" id="pe"></div><button class="b o" id="py">Send M-Pesa prompt · KSh ${O.total}</button><button class="b g" id="pb">← Back</button>`
+    :`<button class="b o" id="pay">Pay KSh ${O.total} with K3 Pay</button>`)
+   :`<p class="sub">Agree the price with the Interpreter, then pay here. Nothing is added until K3 Pay confirms.</p>`}</div>`;
+ const $=id=>document.getElementById(id);
+ $('tg').onclick=()=>{S.open=!S.open;save();drawCard()};
+ $('pay')&&($('pay').onclick=()=>{view='pay';drawCard()});
+ $('pb')&&($('pb').onclick=()=>{view='chat';drawCard()});
+ $('cx')&&($('cx').onclick=()=>K3.call(API,'/reset',{}).then(j=>{O=j.order;payWait=false;drawCard()}));
+ $('py')&&($('py').onclick=async()=>{const b=$('py');b.disabled=true;S.phone=$('pp').value.trim();save();
+  const j=await K3.call(API,'/pay',{phone:S.phone});b.disabled=false;
+  if(j.error){$('pe').textContent=j.error;return}view='chat';payWait=true;drawCard();watch()});
+}
+async function watch(){
+ for(let i=0;i<45;i++){await new Promise(r=>setTimeout(r,3000));
+  const j=await K3.call(API,'/status');const o=j.order;
+  if(o&&o.status==='done'){O=o;payWait=false;drawCard();say('Payment received. It\'s now added to the network.');return}
+  if(o&&o.status==='draft'){O=o;payWait=false;drawCard();return}
+  if(!o){break}}
+ payWait=false;const j=await K3.call(API,'/order');O=j.order;drawCard();
+}
+function shrink(f){const im=new Image();im.onload=()=>{let w=im.width,h=im.height,m=1280;if(w>m||h>m){const s=m/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s)}
+ const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);
+ let q=.8,u=c.toDataURL('image/jpeg',q);while(u.length>1400000&&q>.3){q-=.1;u=c.toDataURL('image/jpeg',q)}
+ img=u;const a=document.getElementById('att');a.innerHTML=`<div class="att"><img src="${u}" alt=""> Photo ready. Say what it is, or just send.<button id="rmi" aria-label="Remove photo">✕</button></div>`;
+ document.getElementById('rmi').onclick=()=>{img=null;a.innerHTML=''}};im.src=URL.createObjectURL(f)}
+async function send(){
+ const tx=document.getElementById('tx');let text=tx.value.trim();
+ if(busy||(!text&&!img))return;if(!text)text='What can you read in this picture? Use it for my build.';
+ const thumb=img?await thumbOf(img):null;
+ S.msgs.push({role:'user',content:text,img:thumb});tx.value='';tx.style.height='auto';
+ const sendImg=img;img=null;document.getElementById('att').innerHTML='';
+ busy=true;ALV=null;save();drawLog();
+ const hist=S.msgs.map(m=>({role:m.role,content:(m.img&&m!==S.msgs[S.msgs.length-1]?'[sent a photo] ':'')+m.content}));
+ const j=await K3.call(API,'/turn',{messages:hist,image:sendImg||undefined});
+ busy=false;
+ if(j.error){if(/sign in/i.test(j.error)){signin();return}S.msgs.push({role:'assistant',content:j.error})}
+ else{S.msgs.push({role:'assistant',content:j.reply});O=j.order;INV=j.invites||[];ALV=j.alvin;say(j.reply)}
+ save();drawLog();drawCard();drawInv();
+}
+function thumbOf(u){return new Promise(r=>{const im=new Image();im.onload=()=>{const s=180/Math.max(im.width,im.height),c=document.createElement('canvas');c.width=Math.round(im.width*Math.min(1,s));c.height=Math.round(im.height*Math.min(1,s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.6))};im.onerror=()=>r(null);im.src=u})}
+function say(t){if(!S.voice||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=S.lang;const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith(S.lang.slice(0,2)));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+let rec=null;
+function listen(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition, mic=document.getElementById('mic');
+ if(!SR){S.msgs.push({role:'assistant',content:'Your browser can\'t hear me here. Use Chrome, or use the 🎤 on your keyboard to talk.'});save();drawLog();return}
+ if(rec){rec.stop();return}
+ try{speechSynthesis.cancel()}catch(e){}
+ rec=new SR();rec.lang=S.lang;rec.interimResults=true;rec.continuous=false;
+ const tx=document.getElementById('tx');const base=tx.value?tx.value+' ':'';
+ rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;tx.value=base+s};
+ rec.onend=()=>{rec=null;mic.classList.remove('rec');mic.textContent='🎙️';if(tx.value.trim())send()};
+ rec.onerror=()=>{};
+ mic.classList.add('rec');mic.textContent='■';rec.start();
+}
+async function start(){
+ if(!K3.me().signedIn){signin();return}
+ const j=await K3.call(API,'/order');
+ if(j.error&&/sign in/i.test(j.error)){signin();return}
+ O=j.order||null;INV=j.invites||[];
+ if(!S.toured){tour();return}
+ chat();if(O&&O.status==='paying'){payWait=true;drawCard();watch()}
+}
+start();
+}
+</script></body></html>
