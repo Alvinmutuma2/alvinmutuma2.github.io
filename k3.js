@@ -7,6 +7,7 @@
      K3.login(phone, key)            -> {token, code} | {error}           sign in with a K3 key
      K3.me()                         -> {signedIn, code}
      K3.logout()
+     K3.call(fn, path, body?)        -> any K3 function, signed in (K3 Pages: k3nya.com/build and k3nya.com/p)
    Products the server knows (prices are set on the server, never here):
      join (KSh 1), realestates (KSh 1,500), bc (KSh 6,000 / 30 days), rentpay (KSh 35,000 / 30 days)
    A payment is real only when waitPaid() says "paid". Never trust an SMS or a screenshot. */
@@ -43,6 +44,8 @@
       });
     },
     me: function () { var s = load(); return { signedIn: !!s.token, code: s.code || null }; },
-    logout: function () { var s = load(); s.token = null; store(s); }
+    logout: function () { var s = load(); s.token = null; store(s); },
+    // any K3 function with the signed-in session, e.g. K3.call('k3pages', '/mine') or K3.call('k3pages', '/save', {slug, data})
+    call: function (fn, path, body) { return call(fn, path, body ? { body: body } : {}); }
   };
 })();

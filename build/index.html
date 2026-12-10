@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>K3 · Build your page</title>
+<meta name="description" content="Get your own page inside the K3 network. Agree the price with the K3nyan, pay by M-Pesa, then edit it yourself.">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--card:light-dark(#f5f5f3,#1c1c1c);--ink:light-dark(#141414,#f2f2f2);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e6e6e3,#2e2e2e);--or:#f26207;--ok:light-dark(#0f7a3e,#3ccf7a);--bad:light-dark(#c62828,#ff6b6b)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+header b{flex:1;font-size:17px;text-align:center}
+.ib{border:0;background:none;color:var(--ink);font:inherit;font-size:15px;min-width:44px;min-height:44px;border-radius:10px;cursor:pointer;padding:0 8px}
+.ib:disabled{opacity:.3}
+.dots{display:flex;gap:6px;justify-content:center;padding:10px 0 0}.dots i{width:22px;height:4px;border-radius:2px;background:var(--line)}.dots i.on{background:var(--or)}
+main{flex:1;padding:6px 18px 28px}
+.m{max-width:90%;padding:10px 13px;border-radius:14px;margin:10px 0;white-space:pre-wrap;background:var(--card);border-top-left-radius:4px}
+.m.me{background:var(--ink);color:var(--bg);margin-left:auto;border-radius:14px;border-top-right-radius:4px}
+.who{font-size:12px;color:var(--mut);margin:14px 0 -6px}
+input{width:100%;font:inherit;font-size:18px;padding:13px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);margin:6px 0}
+input:focus,button:focus-visible{outline:2px solid var(--or);outline-offset:1px}
+label{font-size:14px;color:var(--mut)}
+.b{display:block;width:100%;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:500;padding:12px;cursor:pointer;margin:8px 0;text-align:center;text-decoration:none}
+.b.o{background:var(--or);border-color:var(--or);color:#fff}.b.g{border:0;color:var(--mut)}
+.b:disabled{opacity:.45;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:9px 14px;font:inherit;font-size:15px;cursor:pointer;min-height:44px}.chip.on{border-color:var(--or);box-shadow:0 0 0 1px var(--or)}
+.slug{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;margin:6px 0;padding-left:12px;font-size:15px;color:var(--mut)}.slug input{border:0;margin:0;padding-left:2px}
+.bill{background:var(--card);border-radius:16px;padding:14px 16px;margin:12px 0}
+.bill .r{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:15px;border-bottom:1px solid var(--line)}.bill .r:last-child{border:0;font-weight:600;font-size:18px}
+.bill .r span:last-child{white-space:nowrap}
+.step{display:flex;align-items:center;gap:10px}.step button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
+.err{color:var(--bad);font-size:14px;min-height:20px}.ok{color:var(--ok);font-size:14px;min-height:20px}
+.spin{width:44px;height:44px;border:4px solid var(--line);border-top-color:var(--or);border-radius:50%;margin:30px auto;animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.note{font-size:13px;color:var(--mut);text-align:center}
+</style></head><body><div class="app">
+<header><button class="ib" id="back" aria-label="Back">← Back</button><b>Build your page</b><button class="ib" id="reset">Start over</button></header>
+<div class="dots" id="dots"></div>
+<main id="main"></main></div>
+<script src="/k3.js"></script>
+<script>
+{
+const KEYS='k3-build-v1';
+const STEPS=['hello','signin','name','what','price','pay','done'];
+const FEAT=[['links','More links'],['photos','Photos'],['prices','Price list / menu'],['booking','Booking button'],['other','Other']];
+const fresh=()=>({step:0,slug:'',feat:{},extra:3,other:'',quote:null,talk:[],agreed:false,phone:'',payId:null});
+let S=fresh(); try{S={...S,...JSON.parse(localStorage.getItem(KEYS)||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEYS,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id), main=$('main');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const k3=t=>`<div class="who">The K3nyan</div><div class="m">${t}</div>`;
+const me=t=>`<div class="m me">${esc(t)}</div>`;
+const err=(id,t)=>{const e=$(id);if(e)e.textContent=t||''};
+function go(n){S.step=Math.max(0,Math.min(STEPS.length-1,n));save();render();scrollTo(0,0)}
+function next(){let n=S.step+1;if(STEPS[n]==='signin'&&K3.me().signedIn)n++;go(n)}
+$('back').onclick=()=>{let n=S.step-1;if(STEPS[n]==='signin'&&K3.me().signedIn)n--;if(STEPS[S.step]==='pay'&&S.payId)return;go(n)};
+$('reset').onclick=()=>{const b=$('reset');if(b.dataset.s){S=fresh();save();b.textContent='Start over';delete b.dataset.s;render()}else{b.dataset.s=1;b.textContent='Tap again';setTimeout(()=>{b.textContent='Start over';delete b.dataset.s},3000)}};
+
+function render(){
+ const st=STEPS[S.step];
+ $('back').disabled=S.step===0||(st==='pay'&&!!S.payId)||st==='done';
+ $('dots').innerHTML=STEPS.map((_,i)=>`<i class="${i<=S.step?'on':''}"></i>`).join('');
+ let h='';
+ if(st==='hello') h=k3(`Karibu. Let's get you your own page inside the K3 network.\n\nThree steps:\n1. Pick your name. It's yours alone in the network.\n2. We agree a price, together.\n3. Pay by M-Pesa. Then you edit the page yourself, any time.`)+`<button class="b o" id="n">Let's go</button>`;
+ if(st==='signin') h=k3(`First, sign in with your K3 key so the page belongs to you.`)+`
+  <label>M-Pesa number</label><input id="ph" inputmode="tel" placeholder="0712345678" value="${esc(S.phone)}">
+  <label>K3 key</label><input id="ky" placeholder="K3-XXXXXX" autocapitalize="characters">
+  <div class="err" id="e"></div><button class="b o" id="si">Sign in</button>
+  <a class="b g" href="/join/">No key yet? Join K3 for KSh 1 →</a>`;
+ if(st==='name') h=k3(`What should your page be called? This name is unique in the network. Nobody else can take it.`)+`
+  <div class="slug">k3nya.com/p/#<input id="sl" value="${esc(S.slug)}" placeholder="mama-mboga-ruiru" autocapitalize="none" spellcheck="false"></div>
+  <div class="err" id="e"></div><div class="ok" id="okm"></div><button class="b o" id="ck">That's my name</button>`;
+ if(st==='what'){const f=S.feat;
+  h=k3(`Nice. Every page comes with your name, your story, a WhatsApp button and 3 links. What else do you need?`)+`
+  <div class="chips">${FEAT.map(([k,l])=>`<button class="chip ${f[k]?'on':''}" data-f="${k}">${f[k]?'✓ ':''}${l}</button>`).join('')}</div>
+  ${f.links?`<label>How many extra links?</label><div class="step"><button id="mn">−</button><b id="ex">${S.extra}</b><button id="pl">+</button></div>`:''}
+  ${f.other?`<label>Tell me what else</label><input id="ot" value="${esc(S.other)}" placeholder="e.g. a video, a map, a delivery form">`:''}
+  <div class="err" id="e"></div><button class="b o" id="q">What will it cost?</button>
+  <p class="note">Just the basics? Tap the button without picking anything.</p>`}
+ if(st==='price'){const q=S.quote;
+  h=k3(`Here's the price for k3nya.com/p/#${esc(S.slug)}:`)+`<div class="bill">${q.lines.map(l=>`<div class="r"><span>${esc(l.label)}</span><span>KSh ${l.amount}</span></div>`).join('')}<div class="r"><span>Total</span><span>KSh ${q.list}</span></div></div>`
+   +(S.other?k3(`"${esc(S.other)}" isn't priced yet. I've noted it, and we'll agree a price for it separately.`):'')
+   +S.talk.map(t=>t.me?me('KSh '+t.me):k3(esc(t.k3))).join('')
+   +(S.agreed?`<button class="b o" id="deal">Deal. Pay KSh ${q.total}</button>`
+    :`<button class="b o" id="deal">Deal at KSh ${q.total}</button>
+      <label>Or say your price</label><div style="display:flex;gap:8px"><input id="of" inputmode="numeric" placeholder="KSh"><button class="b" style="width:auto;padding:0 18px" id="cn">Offer</button></div>`)
+   +`<div class="err" id="e"></div>`}
+ if(st==='pay'){
+  h=S.payId?k3(`Check your phone and enter your M-Pesa PIN. I'm watching for the payment.`)+`<div class="spin"></div><div class="err" id="e"></div><button class="b g" id="cx">It didn't come. Try again</button>`
+  :k3(`KSh ${S.quote.total}, all inclusive. Which number should get the M-Pesa prompt?`)+`<input id="pp" inputmode="tel" placeholder="0712345678" value="${esc(S.phone)}"><div class="err" id="e"></div><button class="b o" id="py">Send the prompt</button>`}
+ if(st==='done') h=k3(`✓ Paid. k3nya.com/p/#${esc(S.slug)} is yours.\n\nOpen it and press "Edit my page" to add your story, links and photos. Change it whenever you like.`)+`
+  <a class="b o" href="/p/#${encodeURIComponent(S.slug)}">Open my page</a><button class="b g" id="again">Build another page</button>`;
+ main.innerHTML=h;bind();
+}
+function bind(){
+ $('n')&&($('n').onclick=next);
+ $('si')&&($('si').onclick=async()=>{const b=$('si');b.disabled=true;err('e');S.phone=$('ph').value.trim();save();const j=await K3.login(S.phone,$('ky').value);b.disabled=false;if(j.token)next();else err('e',j.error||'Could not sign in')});
+ $('ck')&&($('ck').onclick=async()=>{const v=$('sl').value;err('e');const j=await K3.call('k3pages','/check?slug='+encodeURIComponent(v));if(j.ok){S.slug=j.slug;save();next()}else err('e',j.why||j.error||'That name is taken in the network. Try another.')});
+ document.querySelectorAll('[data-f]').forEach(c=>c.onclick=()=>{S.feat[c.dataset.f]=!S.feat[c.dataset.f];save();render()});
+ $('mn')&&($('mn').onclick=()=>{S.extra=Math.max(1,S.extra-1);save();render()});
+ $('pl')&&($('pl').onclick=()=>{S.extra=Math.min(20,S.extra+1);save();render()});
+ $('ot')&&($('ot').oninput=e=>{S.other=e.target.value;save()});
+ $('q')&&($('q').onclick=async()=>{const b=$('q');b.disabled=true;err('e');const f=S.feat;
+  const j=await K3.call('k3pages','/quote',{slug:S.slug,items:{links:f.links?S.extra:0,photos:!!f.photos,prices:!!f.prices,booking:!!f.booking},note:f.other?S.other:''});
+  b.disabled=false;if(j.error){if(/sign in/i.test(j.error)){go(1);return}err('e',j.error);return}
+  S.quote={id:j.id,lines:j.lines,list:j.total,total:j.total};S.talk=[];S.agreed=false;save();next()});
+ $('cn')&&($('cn').onclick=async()=>{const o=$('of').value.replace(/\D/g,'');if(!o){err('e','Say a number in shillings');return}
+  const j=await K3.call('k3pages','/counter',{id:S.quote.id,offer:Number(o)});if(j.error){err('e',j.error);return}
+  S.talk.push({me:o},{k3:j.reply});S.quote.total=j.total;S.agreed=!!j.final;save();render()});
+ $('deal')&&($('deal').onclick=()=>next());
+ $('py')&&($('py').onclick=async()=>{const b=$('py');b.disabled=true;err('e');S.phone=$('pp').value.trim();save();
+  const j=await K3.call('k3pages','/pay',{id:S.quote.id,phone:S.phone});b.disabled=false;
+  if(j.error){err('e',j.error);return}S.payId=j.id;save();render();watch()});
+ $('cx')&&($('cx').onclick=()=>{S.payId=null;save();render()});
+ $('again')&&($('again').onclick=()=>{S=fresh();S.step=2;save();render()});
+}
+let watching=false;
+async function watch(){if(watching||!S.payId)return;watching=true;
+ for(let i=0;i<45&&S.payId;i++){const j=await K3.call('k3pages','/status?id='+encodeURIComponent(S.payId));
+  if(j.status==='paid'){S.payId=null;S.step=STEPS.indexOf('done');save();render();break}
+  if(j.status==='open'||j.status==='failed'||j.status==='paid_name_taken'){const why=j.status==='paid_name_taken'?'You paid, but someone took that name a moment before you. Message the K3nyan in K3 Chat and we\'ll sort it.':(j.reason||'Payment not completed');S.payId=null;save();render();err('e',why);break}
+  await new Promise(r=>setTimeout(r,3000))}
+ watching=false}
+render();if(STEPS[S.step]==='pay'&&S.payId)watch();
+}
+</script></body></html>

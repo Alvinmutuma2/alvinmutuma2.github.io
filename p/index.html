@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>K3 page</title>
+<meta name="description" content="A page inside the K3 network.">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--card:light-dark(#f5f5f3,#1c1c1c);--ink:light-dark(#141414,#f2f2f2);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e6e6e3,#2e2e2e);--or:#f26207;--c:#78be20;--bad:light-dark(#c62828,#ff6b6b);--ok:light-dark(#0f7a3e,#3ccf7a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+header b{flex:1;text-align:center;font-size:16px}
+.ib{border:0;background:none;color:var(--ink);font:inherit;font-size:15px;min-width:44px;min-height:44px;border-radius:10px;cursor:pointer;padding:0 8px;text-decoration:none;display:grid;place-items:center}
+main{flex:1;padding:0 0 28px}
+.hero{background:var(--c);height:96px}
+.av{width:92px;height:92px;border-radius:50%;margin:-46px auto 8px;border:4px solid var(--bg);background:var(--card);display:grid;place-items:center;font-size:34px;font-weight:600;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+h1{font-size:26px;text-align:center;margin:0 18px 4px;line-height:1.15}
+.tag{text-align:center;color:var(--mut);margin:0 18px}
+.in{padding:0 18px}
+.story{white-space:pre-wrap;margin:16px 0}
+.b{display:block;width:100%;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:500;padding:12px;cursor:pointer;margin:8px 0;text-align:center;text-decoration:none}
+.b.c{background:var(--c);border-color:var(--c);color:#fff}.b.o{background:var(--or);border-color:var(--or);color:#fff}.b.g{border:0;color:var(--mut)}
+.b:disabled{opacity:.5}
+.ph{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
+.pl{background:var(--card);border-radius:14px;padding:6px 14px;margin:14px 0}.pl div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.pl div:last-child{border:0}.pl b{white-space:nowrap}
+.tick{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#78be20;color:#fff;font-size:13px;vertical-align:4px;margin-left:4px}
+.foot{font-size:13px;color:var(--mut);text-align:center;margin-top:22px}.foot a{color:var(--or)}
+label{display:block;font-size:14px;color:var(--mut);margin-top:14px}
+input,textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);margin:4px 0}
+textarea{min-height:110px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--or);outline-offset:1px}
+.two{display:flex;gap:8px}.two input:first-child{flex:1.3}.two button{flex:none;width:44px;border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer}
+.sw{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0}.sw button{width:40px;height:40px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1.5px var(--line);cursor:pointer}.sw button.on{box-shadow:0 0 0 3px var(--ink)}
+.sw input[type=color]{width:44px;height:44px;padding:0;border-radius:50%;border:0}
+.err{color:var(--bad);font-size:14px;min-height:20px}.ok{color:var(--ok);font-size:14px;min-height:20px}
+.empty{text-align:center;padding:60px 24px;color:var(--mut)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}.thumbs div{position:relative}.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:10px}.thumbs button{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+.chk{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:16px}.chk input{width:22px;height:22px;margin:0}
+.tip{background:var(--card);border-radius:12px;padding:12px 14px;font-size:14px;margin:14px 0 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div class="app">
+<header><a class="ib" id="back" href="/">← K3</a><b id="hd">K3 page</b><span class="ib" id="hr"></span></header>
+<main id="main"><div class="empty">Loading…</div></main></div>
+<script src="/k3.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id), main=$('main');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS=['#78be20','#f26207','#236192','#0c2340','#c2185b','#141414'];
+let P=null, mode='view', D=null, tour=false;
+const slug=()=>decodeURIComponent(location.hash.slice(1)).toLowerCase();
+const draftKey=()=>'k3-page-draft-'+slug();
+
+async function load(){
+ const s=slug();
+ if(!s){main.innerHTML=`<div class="empty">No page named.<br><a class="b o" href="/build/" style="margin-top:20px">Build your own page</a></div>`;return}
+ const j=await K3.call('k3pages','/page?slug='+encodeURIComponent(s));
+ if(j.error){main.innerHTML=`<div class="empty">k3nya.com/p/#${esc(s)} isn't live yet.<br><a class="b o" href="/build/" style="margin-top:20px">Claim this name</a></div>`;return}
+ P=j; document.title=(j.data.name||j.slug)+' · K3';
+ if(j.mine && !j.data.name){mode='edit';tour=true}
+ render();
+}
+function view(d,plan,verified){
+ const wa=d.whatsapp?`https://wa.me/${d.whatsapp}`:'';
+ return `<div class="hero" style="background:${esc(d.color||'#78be20')}"></div>
+ <div class="av">${d.photos&&d.photos[0]?`<img src="${d.photos[0]}" alt="">`:esc((d.name||P.slug)[0].toUpperCase())}</div>
+ <h1>${esc(d.name||P.slug)}${verified?'<span class="tick" title="K3 Global verified">✓</span>':''}</h1>
+ ${d.tagline?`<p class="tag">${esc(d.tagline)}</p>`:''}
+ <div class="in">
+ ${d.story?`<div class="story">${esc(d.story)}</div>`:''}
+ ${wa?`<a class="b c" style="background:${esc(d.color)};border-color:${esc(d.color)}" href="${wa}" target="_blank" rel="noopener">Chat on WhatsApp</a>`:''}
+ ${d.booking&&wa?`<a class="b" href="${wa}?text=${encodeURIComponent('Hi, I found you on K3 and I\'d like to book.')}" target="_blank" rel="noopener">Book now</a>`:''}
+ ${(d.links||[]).map(l=>`<a class="b" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}
+ ${d.prices&&d.prices.length?`<div class="pl">${d.prices.map(p=>`<div><span>${esc(p.item)}</span><b>${esc(p.price)}</b></div>`).join('')}</div>`:''}
+ ${d.photos&&d.photos.length>1?`<div class="ph">${d.photos.slice(1).map(p=>`<img src="${p}" alt="">`).join('')}</div>`:''}
+ <p class="foot">On the K3 network · <a href="/build/">Get your own page</a></p></div>`;
+}
+function editor(){
+ const d=D, pl=P.plan;
+ return `<div class="in">
+ ${tour?`<div class="tip">👋 Your page is live and empty. Fill in what you want people to see, then press <b>Save</b>. You can change it any time from here.</div>`:''}
+ <label>Name or business name</label><input id="f-name" maxlength="60" value="${esc(d.name)}">
+ <label>One line about you</label><input id="f-tagline" maxlength="140" value="${esc(d.tagline)}" placeholder="e.g. Fresh mboga, delivered in Ruiru">
+ <label>Your story</label><textarea id="f-story" maxlength="600">${esc(d.story)}</textarea>
+ <label>WhatsApp number</label><input id="f-whatsapp" inputmode="tel" value="${esc(d.whatsapp?'0'+String(d.whatsapp).slice(3):'')}" placeholder="0712345678">
+ <label>Colour</label><div class="sw">${COLORS.map(c=>`<button data-c="${c}" style="background:${c}" class="${d.color===c?'on':''}" aria-label="Colour ${c}"></button>`).join('')}<input type="color" id="f-color" value="${esc(d.color||'#78be20')}" aria-label="Other colour" title="Other colour"></div>
+ <label>Links (${(d.links||[]).length} of ${pl.links})</label>
+ ${(d.links||[]).map((l,i)=>`<div class="two"><input data-l="${i}" data-k="label" placeholder="Label" value="${esc(l.label)}"><input data-l="${i}" data-k="url" placeholder="instagram.com/you" value="${esc(l.url)}"><button data-rl="${i}" aria-label="Remove">✕</button></div>`).join('')}
+ ${(d.links||[]).length<pl.links?`<button class="b" id="al">+ Add a link</button>`:''}
+ ${pl.prices?`<label>Price list (${(d.prices||[]).length} of 30)</label>${(d.prices||[]).map((p,i)=>`<div class="two"><input data-p="${i}" data-k="item" placeholder="Item" value="${esc(p.item)}"><input data-p="${i}" data-k="price" placeholder="KSh 100" value="${esc(p.price)}"><button data-rp="${i}" aria-label="Remove">✕</button></div>`).join('')}${(d.prices||[]).length<30?`<button class="b" id="ap">+ Add an item</button>`:''}`:''}
+ ${pl.photos?`<label>Photos (${(d.photos||[]).length} of 4). The first one is your profile picture.</label><div class="thumbs">${(d.photos||[]).map((p,i)=>`<div><img src="${p}" alt=""><button data-rf="${i}" aria-label="Remove">✕</button></div>`).join('')}</div>${(d.photos||[]).length<4?`<input type="file" id="f-photo" accept="image/*">`:''}`:''}
+ ${pl.booking?`<label class="chk"><input type="checkbox" id="f-booking" ${d.booking?'checked':''}> Show a "Book now" button</label>`:''}
+ <div class="err" id="e"></div><div class="ok" id="ok"></div>
+ <button class="b o" id="sv">Save</button><button class="b g" id="cx">Cancel</button>
+ <p class="foot">Want more links, photos or a price list? <a href="/build/">Add them</a></p></div>`;
+}
+function render(){
+ if(mode==='view'){
+  $('hd').textContent='k3nya.com/p/#'+P.slug;
+  $('back').textContent='← K3';$('back').href='/';$('back').onclick=null;
+  $('hr').innerHTML=P.mine?`<button class="ib" id="ed" style="color:var(--or)">Edit</button>`:'';
+  main.innerHTML=view(P.data,P.plan,P.verified)+(P.mine?`<div class="in"><button class="b o" id="ed2">Edit my page</button></div>`:'');
+  [$('ed'),$('ed2')].forEach(b=>b&&(b.onclick=()=>{mode='edit';render()}));
+ } else {
+  if(!D){let dr=null;try{dr=JSON.parse(localStorage.getItem(draftKey())||'null')}catch(e){}D=dr||JSON.parse(JSON.stringify({name:'',tagline:'',story:'',whatsapp:'',color:'#78be20',links:[],prices:[],photos:[],booking:false,...P.data}))}
+  $('hd').textContent='Edit my page';$('hr').innerHTML='';
+  $('back').textContent='← Back';$('back').href='#'+P.slug;$('back').onclick=e=>{e.preventDefault();mode='view';render()};
+  main.innerHTML=editor();bindEdit();
+ }
+}
+const keep=()=>{try{localStorage.setItem(draftKey(),JSON.stringify(D))}catch(e){}};
+function bindEdit(){
+ ['name','tagline','story','whatsapp'].forEach(k=>$('f-'+k).oninput=e=>{D[k]=e.target.value;keep()});
+ document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{D.color=b.dataset.c;keep();render()});
+ $('f-color').onchange=e=>{D.color=e.target.value;keep();render()};
+ document.querySelectorAll('[data-l]').forEach(i=>i.oninput=()=>{D.links[i.dataset.l][i.dataset.k]=i.value;keep()});
+ document.querySelectorAll('[data-p]').forEach(i=>i.oninput=()=>{D.prices[i.dataset.p][i.dataset.k]=i.value;keep()});
+ document.querySelectorAll('[data-rl]').forEach(b=>b.onclick=()=>{D.links.splice(b.dataset.rl,1);keep();render()});
+ document.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{D.prices.splice(b.dataset.rp,1);keep();render()});
+ document.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{D.photos.splice(b.dataset.rf,1);keep();render()});
+ $('al')&&($('al').onclick=()=>{D.links.push({label:'',url:''});keep();render()});
+ $('ap')&&($('ap').onclick=()=>{D.prices=D.prices||[];D.prices.push({item:'',price:''});keep();render()});
+ $('f-booking')&&($('f-booking').onchange=e=>{D.booking=e.target.checked;keep()});
+ $('f-photo')&&($('f-photo').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{
+  let w=img.width,h=img.height,m=600;if(w>h&&w>m){h=h*m/w;w=m}else if(h>m){w=w*m/h;h=m}
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+  let q=.8,u=c.toDataURL('image/jpeg',q);while(u.length>150000&&q>.3){q-=.1;u=c.toDataURL('image/jpeg',q)}
+  if(u.length>150000){$('e').textContent='That photo is too big. Try another.';return}
+  D.photos=D.photos||[];D.photos.push(u);keep();render()};img.onerror=()=>{$('e').textContent='Could not read that photo.'};img.src=URL.createObjectURL(f)});
+ $('cx').onclick=()=>{try{localStorage.removeItem(draftKey())}catch(e){}D=null;tour=false;mode='view';render()};
+ $('sv').onclick=async()=>{const b=$('sv');b.disabled=true;$('e').textContent='';
+  const j=await K3.call('k3pages','/save',{slug:P.slug,data:D});b.disabled=false;
+  if(j.error){$('e').textContent=/sign in|owner/i.test(j.error)?'Sign in again from k3nya.com/join, then come back.':j.error;return}
+  P.data=j.data;try{localStorage.removeItem(draftKey())}catch(e){}D=null;tour=false;mode='view';render()};
+}
+addEventListener('hashchange',()=>{P=null;D=null;mode='view';load()});
+load();
+}
+</script></body></html>
