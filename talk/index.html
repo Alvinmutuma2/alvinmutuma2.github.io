@@ -77,7 +77,7 @@ function signin(){
  shell('The Interpreter',`<div class="center">
   <h1>Sign in with your K3 key</h1><p class="mut">The Interpreter builds things that belong to you, so it needs to know it's you.</p>
   <label class="mut">M-Pesa number</label><input id="ph" inputmode="tel" placeholder="0712345678" value="${esc(S.phone)}">
-  <label class="mut">K3 key</label><input id="ky" placeholder="K3-XXXXXX" autocapitalize="characters">
+  <label class="mut">Your K3 key, or the M-Pesa code from when you paid</label><input id="ky" placeholder="K3-ABC123 or SLK4H7XYZ1" autocapitalize="characters" autocomplete="off">
   <div class="err" id="e"></div><button class="b o" id="si">Sign in</button>
   <a class="b g" href="/join/">No key yet? Join K3 for KSh 1 →</a></div>`);
  document.getElementById('si').onclick=async()=>{const b=document.getElementById('si');b.disabled=true;S.phone=document.getElementById('ph').value.trim();save();

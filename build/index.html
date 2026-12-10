@@ -66,7 +66,7 @@ function render(){
  if(st==='hello') h=k3(`Karibu. Let's get you your own page inside the K3 network.\n\nThree steps:\n1. Pick your name. It's yours alone in the network.\n2. We agree a price, together.\n3. Pay by M-Pesa. Then you edit the page yourself, any time.`)+`<button class="b o" id="n">Let's go</button>`;
  if(st==='signin') h=k3(`First, sign in with your K3 key so the page belongs to you.`)+`
   <label>M-Pesa number</label><input id="ph" inputmode="tel" placeholder="0712345678" value="${esc(S.phone)}">
-  <label>K3 key</label><input id="ky" placeholder="K3-XXXXXX" autocapitalize="characters">
+  <label>Your K3 key, or the M-Pesa code from when you paid</label><input id="ky" placeholder="K3-ABC123 or SLK4H7XYZ1" autocapitalize="characters" autocomplete="off">
   <div class="err" id="e"></div><button class="b o" id="si">Sign in</button>
   <a class="b g" href="/join/">No key yet? Join K3 for KSh 1 →</a>`;
  if(st==='name') h=k3(`What should your page be called? This name is unique in the network. Nobody else can take it.`)+`

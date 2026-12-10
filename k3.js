@@ -4,7 +4,7 @@
      K3.ask(messages, context?)      -> {reply, left, member} | {error}   Claude, as the K3nyan
      K3.pay(phone, product?)         -> {id, message} | {error}           M-Pesa prompt via K3 Pay (Paystack)
      K3.waitPaid(id)                 -> {status, code, receipt}           waits until Paystack confirms
-     K3.login(phone, key)            -> {token, code} | {error}           sign in with a K3 key
+     K3.login(phone, key)            -> {token, code} | {error}           sign in with a K3 key (dash optional) or the M-Pesa receipt of a paid K3 payment
      K3.me()                         -> {signedIn, code}
      K3.logout()
      K3.call(fn, path, body?)        -> any K3 function, signed in (K3 Pages: k3nya.com/build and k3nya.com/p)
@@ -38,7 +38,9 @@
       });
     },
     login: function (phone, key) {
-      return call('k3pay', '/login', { body: { phone: phone, code: key } }).then(function (j) {
+      var raw = String(key || '').toUpperCase().replace(/\s+/g, '');
+      var m = raw.match(/^([A-Z0-9]{2})-?([A-Z0-9]{6})$/); // K3ABC123 -> K3-ABC123
+      return call('k3pay', '/login', { body: { phone: phone, code: m ? m[1] + '-' + m[2] : raw, receipt: raw } }).then(function (j) {
         if (j.token) { var s = load(); s.token = j.token; s.code = j.code; store(s); }
         return j;
       });
