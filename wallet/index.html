@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>K3 · Boma Wallet</title>
+<meta name="description" content="Boma Wallet: your money book on K3. Bring in your M-Pesa messages, see who still owes you, and ask Claude about your money. K3 never holds or moves your money. Only you, with your K3 key, can open it.">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--card:light-dark(#f5f5f3,#1c1c1c);--ink:light-dark(#141414,#f2f2f2);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e6e6e3,#2e2e2e);--or:#f26207;--in:light-dark(#0f7a3e,#3ccf7a);--out:light-dark(#c62828,#ff6b6b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+header b{flex:1;text-align:center;font-size:16px}
+.ib{border:0;background:none;color:var(--ink);font:inherit;font-size:15px;min-width:44px;min-height:44px;border-radius:10px;cursor:pointer;padding:0 8px;text-decoration:none;display:inline-grid;place-items:center}
+main{flex:1;padding:14px 16px 30px}
+h1{font-size:24px;line-height:1.15;margin:6px 0 8px}
+.mut{color:var(--mut);font-size:14px}
+.tot{background:var(--card);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.tot div span{display:block;font-size:13px;color:var(--mut)}.tot div b{font-size:20px;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+.tot .full{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px}
+.g{color:var(--in)}.r{color:var(--out)}
+.acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.act{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:12px 6px;font:inherit;font-size:14px;cursor:pointer;min-height:64px}.act div{font-size:22px}
+.act.o{border-color:var(--or)}
+.b{display:block;width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:500;padding:11px;cursor:pointer;margin:8px 0 0;text-align:center;text-decoration:none}
+.b.o{background:var(--or);border-color:var(--or);color:#fff}.b.q{border:0;color:var(--mut)}
+.b:disabled{opacity:.45}
+input,textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);margin:5px 0}
+textarea{min-height:150px;resize:vertical;font-size:15px}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--or);outline-offset:1px}
+label{display:block;font-size:14px;color:var(--mut);margin-top:10px}
+.err{color:var(--out);font-size:14px;min-height:18px}.ok{color:var(--in);font-size:14px;min-height:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:9px 14px;font:inherit;font-size:15px;cursor:pointer;min-height:44px}.chip.on{border-color:var(--or);box-shadow:0 0 0 1px var(--or)}
+.row{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.row .w{flex:1}.row .w b{display:block;font-weight:500;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .w span{font-size:12px;color:var(--mut)}
+.row .a{font-family:"IBM Plex Mono",monospace;font-size:15px;white-space:nowrap;text-align:right}.row .a small{display:block;font-family:"IBM Plex Sans";font-size:11px}
+.row button{border:0;background:none;color:var(--mut);min-width:36px;min-height:44px;cursor:pointer;font-size:16px}
+.tag{display:inline-block;font-size:11px;border-radius:99px;padding:1px 8px;margin-left:4px;border:1px solid currentColor}
+.sec{font-size:13px;color:var(--mut);margin:18px 0 2px;display:flex;justify-content:space-between}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.links a{font-size:13px;border:1px solid var(--line);border-radius:99px;padding:5px 10px;color:var(--ink);text-decoration:none}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--in)}
+.m{max-width:88%;padding:10px 13px;border-radius:14px;margin:8px 0;white-space:pre-wrap}.m.a{background:var(--card);border-top-left-radius:4px}.m.u{background:var(--ink);color:var(--bg);margin-left:auto;border-top-right-radius:4px}
+.ask{display:flex;gap:8px;margin-top:10px}.ask input{margin:0}.ask .b{width:auto;margin:0;padding:0 18px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:14px 0}.card div{font-size:30px}
+.dots{display:flex;gap:6px;justify-content:center;margin:12px 0}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--or)}
+.spin{width:36px;height:36px;border:4px solid var(--line);border-top-color:var(--or);border-radius:50%;margin:16px auto;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+.lock{font-size:12px;color:var(--mut);text-align:center;margin-top:24px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><div class="app">
+<header><button class="ib" id="back">←</button><b id="ttl">Boma Wallet</b><button class="ib" id="rt"></button></header>
+<main id="main"><div class="spin"></div></main></div>
+<script src="/k3.js"></script>
+<script>
+{
+const API='bomawallet',SK='k3-wallet-v1',$=id=>document.getElementById(id),main=$('main');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ksh=n=>'KSh '+Math.round(Number(n)||0).toLocaleString('en-KE');
+let S={view:'home',tour:0,toured:false,src:'sms',draft:'',chat:[],phone:''};
+try{S={...S,...JSON.parse(localStorage.getItem(SK)||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify({...S,chat:S.chat.slice(-30)}))}catch(e){}};
+let W=null,busy=false,img=null;
+const TOUR=[['📒','Your money book','Bring in your M-Pesa messages. Boma Wallet sorts money in and money out, day by day.'],
+ ['🤝','Who still owes you','Add who owes you. When their money arrives, the wallet ticks it off by itself.'],
+ ['🔑','Only you, with your key','K3 never holds or moves your money. Only you, signed in with your K3 key, can open this wallet. Claude answers questions about it.']];
+const views={home:'Boma Wallet',add:'Add payments',owes:'Who owes me',ask:'Ask Claude'};
+function go(v){S.view=v;save();render();scrollTo(0,0)}
+$('back').onclick=()=>{if(!S.toured&&S.tour>0){S.tour--;save();render();return}if(S.view!=='home'&&K3.me().signedIn)go('home');else location.href='/apps/'};
+
+function render(){
+ if(!K3.me().signedIn)return signin();
+ if(!S.toured)return tour();
+ $('ttl').textContent=views[S.view]||'Boma Wallet';
+ $('rt').innerHTML=S.view==='ask'?'↺':S.view==='home'?'🔒':'';
+ $('rt').onclick=S.view==='ask'?()=>{S.chat=[];save();render()}:S.view==='home'?()=>{K3.logout();W=null;render()}:null;
+ $('rt').title=S.view==='ask'?'New conversation':S.view==='home'?'Lock wallet':'';
+ if(!W){main.innerHTML='<div class="spin"></div>';load();return}
+ ({home,add,owes,ask})[S.view]();
+}
+async function load(){const j=await K3.call(API,'/wallet');if(j.error){if(/sign in/i.test(j.error)){K3.logout();signin();return}main.innerHTML=`<p class="err">${esc(j.error)}</p>`;return}W=j;render()}
+function signin(){
+ $('ttl').textContent='Boma Wallet';$('rt').innerHTML='';
+ main.innerHTML=`<h1>Open your Boma Wallet</h1><p class="mut">Only you can open it, with your number and your K3 key.</p>
+ <label>M-Pesa number</label><input id="ph" inputmode="tel" placeholder="0712345678" value="${esc(S.phone)}">
+ <label>Your K3 key, or the M-Pesa code from when you paid</label><input id="ky" placeholder="K3-ABC123 or SLK4H7XYZ1" autocapitalize="characters" autocomplete="off">
+ <div class="err" id="e"></div><button class="b o" id="si">Open my wallet</button><a class="b q" href="/join/">No key yet? Join K3 for KSh 1 →</a>`;
+ $('si').onclick=async()=>{$('si').disabled=true;S.phone=$('ph').value.trim();save();const j=await K3.login(S.phone,$('ky').value);$('si').disabled=false;if(j.token){W=null;render()}else $('e').textContent=j.error||'Could not open'};
+}
+function tour(){const [ic,t,d]=TOUR[S.tour];$('ttl').textContent='Boma Wallet';$('rt').innerHTML='';
+ main.innerHTML=`<div class="card"><div>${ic}</div><b>${t}</b><p class="mut" style="margin:6px 0 0">${d}</p></div>
+ <div class="dots">${TOUR.map((_,i)=>`<i class="${i===S.tour?'on':''}"></i>`).join('')}</div><button class="b o" id="nx">${S.tour<2?'Next':'Open my wallet'}</button>`;
+ $('nx').onclick=()=>{if(S.tour<2){S.tour++}else S.toured=true;save();render()}}
+
+function home(){const t=W.totals,L=W.links;
+ main.innerHTML=`<div class="tot">
+  <div><span>In today</span><b class="g">${ksh(t.today.in)}</b></div><div><span>Out today</span><b class="r">${ksh(t.today.out)}</b></div>
+  <div><span>In this month</span><b class="g">${ksh(t.month.in)}</b></div><div><span>Out this month</span><b class="r">${ksh(t.month.out)}</b></div>
+  <div class="full"><span>Still owed to you</span><b>${ksh(t.owed)}</b></div></div>
+ <div class="acts"><button class="act o" data-v="add"><div>＋</div>Add payments</button><button class="act" data-v="owes"><div>🤝</div>Who owes me</button><button class="act" data-v="ask"><div>💬</div>Ask Claude</button></div>
+ ${(L.pages.length||L.chamas.length||L.shops.length)?`<div class="sec"><span>Linked to your key</span></div><div class="links">${L.shops.map(s=>`<a href="/Polaris/">🏪 ${esc(s)}</a>`).join('')}${L.pages.map(p=>`<a href="/p/#${encodeURIComponent(p)}">📄 ${esc(p)}</a>`).join('')}${L.chamas.map(c=>`<a href="/talk/">👥 ${esc(c)}</a>`).join('')}</div>`:''}
+ <div class="sec"><span>Payments</span><span>${W.payments.length}</span></div>
+ ${W.payments.length?W.payments.slice(0,80).map(row).join(''):`<p class="mut">Nothing here yet. Tap <b>Add payments</b> and paste your M-Pesa messages.</p>`}
+ <p class="lock">🔑 Only you can see this. K3 never holds or moves your money.</p>`;
+ document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
+ document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{if(b.dataset.s){K3.call(API,'/remove',{id:b.dataset.rm}).then(j=>{if(!j.error){W=j;render()}})}else{b.dataset.s=1;b.textContent='Delete?';setTimeout(()=>{b.textContent='✕';delete b.dataset.s},3000)}});
+}
+function row(x){const ex=x.expect_id&&W.owes.find(o=>o.id===x.expect_id);const d=x.at?new Date(x.at):null;
+ return `<div class="row"><div class="w"><b>${esc(x.party||(x.direction==='in'?'Money in':'Money out'))}${ex?`<span class="tag g">✓ ${esc(ex.party)}</span>`:''}</b>
+ <span>${d?d.toLocaleDateString('en-KE',{day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('en-KE',{hour:'numeric',minute:'2-digit'}):''}${x.code?' · '+esc(x.code):''}${x.source!=='sms'?' · '+esc(x.source):''}</span></div>
+ <div class="a ${x.direction==='in'?'g':'r'}">${x.direction==='in'?'+':'−'}${ksh(x.amount).replace('KSh ','')}<small>${x.direction==='in'?'in':'out'}</small></div><button data-rm="${x.id}" aria-label="Delete">✕</button></div>`}
+
+function add(){const src=S.src;
+ main.innerHTML=`<p class="mut">How do you want to bring them in?</p>
+ <div class="chips">${[['sms','Paste M-Pesa SMS'],['photo','Photo or screenshot'],['typed','Type one in'],['other','Other']].map(([k,l])=>`<button class="chip ${src===k?'on':''}" data-s="${k}">${l}</button>`).join('')}</div>
+ ${src==='sms'?`<label>Copy your M-Pesa messages and paste them here. Many at once is fine.</label><textarea id="tx" placeholder="SLA1B2C3D4 Confirmed. You have received Ksh1,250.00 from …">${esc(S.draft)}</textarea>`:''}
+ ${src==='other'?`<label>Describe the payments in your own words. Claude will read them.</label><textarea id="tx" placeholder="e.g. Wanjiru paid me 500 cash on Monday, I paid the supplier 3,000 by bank">${esc(S.draft)}</textarea>`:''}
+ ${src==='photo'?`<label>A photo of your M-Pesa messages, a statement page, or a receipt. Claude reads it.</label><input type="file" id="f" accept="image/*"><div id="pv" class="mut"></div>`:''}
+ ${src==='typed'?`<div class="chips"><button class="chip on" data-d="in">Money in</button><button class="chip" data-d="out">Money out</button></div>
+  <label>Amount (KSh)</label><input id="am" inputmode="decimal"><label>From / to</label><input id="pt" placeholder="Name"><label>Their phone (optional)</label><input id="pp" inputmode="tel"><label>Date</label><input id="dt" type="date" value="${new Date(Date.now()+3*3600e3).toISOString().slice(0,10)}">`:''}
+ <div class="err" id="e"></div><div class="ok" id="ok"></div><button class="b o" id="sv">Add to my wallet</button><button class="b q" id="bk">← Back to wallet</button>`;
+ document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.src=b.dataset.s;save();img=null;add()});
+ let dir='in';document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{dir=b.dataset.d;document.querySelectorAll('[data-d]').forEach(c=>c.classList.toggle('on',c===b))});
+ $('tx')&&($('tx').oninput=e=>{S.draft=e.target.value;save()});
+ $('f')&&($('f').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{let w=im.width,h=im.height,m=1600;if(w>m||h>m){const s=m/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s)}
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);let q=.85,u=c.toDataURL('image/jpeg',q);while(u.length>1400000&&q>.3){q-=.1;u=c.toDataURL('image/jpeg',q)}img=u;$('pv').textContent='Photo ready.'};im.src=URL.createObjectURL(f)});
+ $('bk').onclick=()=>go('home');
+ $('sv').onclick=async()=>{const b=$('sv');$('e').textContent='';let body;
+  if(src==='sms'||src==='other'){if(!S.draft.trim()){$('e').textContent='Paste or write something first';return}body={text:S.draft}}
+  else if(src==='photo'){if(!img){$('e').textContent='Choose a photo first';return}body={image:img}}
+  else body={manual:{direction:dir,amount:$('am').value,party:$('pt').value,party_phone:$('pp').value,date:$('dt').value}};
+  b.disabled=true;b.textContent=src==='photo'||src==='other'?'Claude is reading…':'Adding…';
+  const j=await K3.call(API,'/add',body);b.disabled=false;b.textContent='Add to my wallet';
+  if(j.error){$('e').textContent=j.error;return}
+  W=j.wallet;S.draft='';img=null;save();
+  $('ok').textContent=j.added?`✓ Added ${j.added} payment${j.added>1?'s':''}${j.dup?` · ${j.dup} already in`:''}.`:j.dup?`Those ${j.dup} are already in your wallet.`:'Nothing readable found. Try another way.';
+  if(j.added)setTimeout(()=>go('home'),1200)};
+}
+function owes(){
+ main.innerHTML=`${W.owes.length?W.owes.map(o=>`<div class="row"><div class="w"><b>${esc(o.party)}${o.status==='paid'?'<span class="tag g">Paid</span>':o.status==='part'?'<span class="tag" style="color:var(--or)">Part</span>':''}</b>
+  <span>${ksh(o.paid)} of ${ksh(o.amount)}${o.note?' · '+esc(o.note):''}</span><div class="bar"><i style="width:${Math.min(100,o.paid/o.amount*100)}%"></i></div></div>
+  <div class="a">${ksh(o.left)}<small>left</small></div><button data-x="${esc(o.id)}" aria-label="Close">✕</button></div>`).join(''):'<p class="mut">Nobody yet. Add who owes you, and the wallet ticks them off when their M-Pesa arrives.</p>'}
+ <div class="sec"><span>Someone owes me</span></div>
+ <label>Name (as it shows on M-Pesa helps)</label><input id="np" placeholder="e.g. John Kamau"><label>Their phone (optional, best match)</label><input id="pp" inputmode="tel" placeholder="0712345678">
+ <label>Amount (KSh)</label><input id="am" inputmode="decimal"><label>Note (optional)</label><input id="nt" placeholder="e.g. 2 bags of cement">
+ <div class="err" id="e"></div><button class="b o" id="sv">Add</button><button class="b q" id="bk">← Back to wallet</button>`;
+ $('bk').onclick=()=>go('home');
+ document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{if(b.dataset.s){K3.call(API,'/unexpect',{id:b.dataset.x}).then(j=>{if(!j.error){W=j;owes()}})}else{b.dataset.s=1;b.textContent='Close?';setTimeout(()=>{b.textContent='✕';delete b.dataset.s},3000)}});
+ $('sv').onclick=async()=>{$('sv').disabled=true;const j=await K3.call(API,'/expect',{party:$('np').value,party_phone:$('pp').value,amount:$('am').value,note:$('nt').value});$('sv').disabled=false;if(j.error){$('e').textContent=j.error;return}W=j;owes()};
+}
+function ask(){
+ const sug=['How much came in this week?','Who still owes me?','What did I spend the most on?'];
+ main.innerHTML=`${S.chat.length?'':`<p class="mut">Ask anything about the money in your wallet. Claude only sees your wallet, and only when you ask.</p><div class="chips">${sug.map(s=>`<button class="chip" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}
+ <div id="log">${S.chat.map(m=>`<div class="m ${m.r}">${esc(m.t)}</div>`).join('')}${busy?'<div class="mut">Claude is reading your wallet…</div>':''}</div>
+ <div class="ask"><input id="q" placeholder="Ask about your money…"><button class="b o" id="go">Ask</button></div><button class="b q" id="bk">← Back to wallet</button>`;
+ $('bk').onclick=()=>go('home');
+ const send=async q=>{q=(q||'').trim();if(!q||busy)return;S.chat.push({r:'u',t:q});busy=true;save();ask();
+  const j=await K3.call(API,'/ask',{q});busy=false;S.chat.push({r:'a',t:j.reply||j.error||'Try again.'});save();ask()};
+ $('go').onclick=()=>send($('q').value);$('q').onkeydown=e=>{if(e.key==='Enter')send($('q').value)};
+ document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>send(b.dataset.q));
+}
+render();
+}
+</script></body></html>
