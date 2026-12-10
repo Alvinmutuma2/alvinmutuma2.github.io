@@ -65,12 +65,13 @@ const views={home:'Boma Wallet',add:'Add payments',owes:'Who owes me',ask:'Ask C
 function go(v){S.view=v;save();render();scrollTo(0,0)}
 $('back').onclick=()=>{if(!S.toured&&S.tour>0){S.tour--;save();render();return}if(S.view!=='home'&&K3.me().signedIn)go('home');else location.href='/apps/'};
 
+let tried=false;
 function render(){
- if(!K3.me().signedIn)return signin();
+ if(!K3.me().signedIn){if(!tried){tried=true;main.innerHTML='<div class="spin"></div>';K3.auto().then(()=>render());return}return signin()}
  if(!S.toured)return tour();
  $('ttl').textContent=views[S.view]||'Boma Wallet';
  $('rt').innerHTML=S.view==='ask'?'↺':S.view==='home'?'🔒':'';
- $('rt').onclick=S.view==='ask'?()=>{S.chat=[];save();render()}:S.view==='home'?()=>{K3.logout();W=null;render()}:null;
+ $('rt').onclick=S.view==='ask'?()=>{S.chat=[];save();render()}:S.view==='home'?()=>{K3.forget();W=null;tried=true;render()}:null;
  $('rt').title=S.view==='ask'?'New conversation':S.view==='home'?'Lock wallet':'';
  if(!W){main.innerHTML='<div class="spin"></div>';load();return}
  ({home,add,owes,ask})[S.view]();
@@ -79,8 +80,8 @@ async function load(){const j=await K3.call(API,'/wallet');if(j.error){if(/sign 
 function signin(){
  $('ttl').textContent='Boma Wallet';$('rt').innerHTML='';
  main.innerHTML=`<h1>Open your Boma Wallet</h1><p class="mut">Only you can open it, with your number and your K3 key.</p>
- <label>M-Pesa number</label><input id="ph" inputmode="tel" placeholder="0712345678" value="${esc(S.phone)}">
- <label>Your K3 key, or the M-Pesa code from when you paid</label><input id="ky" placeholder="K3-ABC123 or SLK4H7XYZ1" autocapitalize="characters" autocomplete="off">
+ <label>M-Pesa number</label><input id="ph" inputmode="tel" placeholder="0712345678" value="${esc(S.phone||K3.savedPhone())}">
+ <label>Your K3 key, or the M-Pesa code from when you paid. You only do this once on this phone.</label><input id="ky" placeholder="K3-ABC123 or SLK4H7XYZ1" autocapitalize="characters" autocomplete="off">
  <div class="err" id="e"></div><button class="b o" id="si">Open my wallet</button><a class="b q" href="/join/">No key yet? Join K3 for KSh 1 →</a>`;
  $('si').onclick=async()=>{$('si').disabled=true;S.phone=$('ph').value.trim();save();const j=await K3.login(S.phone,$('ky').value);$('si').disabled=false;if(j.token){W=null;render()}else $('e').textContent=j.error||'Could not open'};
 }

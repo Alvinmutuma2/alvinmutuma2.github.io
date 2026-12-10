@@ -76,7 +76,7 @@ function shell(title,body,left=`<a class="ib" href="/">← K3</a>`){
 function signin(){
  shell('The Interpreter',`<div class="center">
   <h1>Sign in with your K3 key</h1><p class="mut">The Interpreter builds things that belong to you, so it needs to know it's you.</p>
-  <label class="mut">M-Pesa number</label><input id="ph" inputmode="tel" placeholder="0712345678" value="${esc(S.phone)}">
+  <label class="mut">M-Pesa number</label><input id="ph" inputmode="tel" placeholder="0712345678" value="${esc(S.phone||K3.savedPhone())}">
   <label class="mut">Your K3 key, or the M-Pesa code from when you paid</label><input id="ky" placeholder="K3-ABC123 or SLK4H7XYZ1" autocapitalize="characters" autocomplete="off">
   <div class="err" id="e"></div><button class="b o" id="si">Sign in</button>
   <a class="b g" href="/join/">No key yet? Join K3 for KSh 1 →</a></div>`);
@@ -203,7 +203,7 @@ function listen(){
  mic.classList.add('rec');mic.textContent='■';rec.start();
 }
 async function start(){
- if(!K3.me().signedIn){signin();return}
+ if(!K3.me().signedIn&&!(await K3.auto())){signin();return}
  const j=await K3.call(API,'/order');
  if(j.error&&/sign in/i.test(j.error)){signin();return}
  O=j.order||null;INV=j.invites||[];

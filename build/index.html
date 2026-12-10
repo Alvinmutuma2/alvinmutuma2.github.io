@@ -54,7 +54,7 @@ const k3=t=>`<div class="who">The K3nyan</div><div class="m">${t}</div>`;
 const me=t=>`<div class="m me">${esc(t)}</div>`;
 const err=(id,t)=>{const e=$(id);if(e)e.textContent=t||''};
 function go(n){S.step=Math.max(0,Math.min(STEPS.length-1,n));save();render();scrollTo(0,0)}
-function next(){let n=S.step+1;if(STEPS[n]==='signin'&&K3.me().signedIn)n++;go(n)}
+async function next(){let n=S.step+1;if(STEPS[n]==='signin'&&(K3.me().signedIn||await K3.auto()))n++;go(n)}
 $('back').onclick=()=>{let n=S.step-1;if(STEPS[n]==='signin'&&K3.me().signedIn)n--;if(STEPS[S.step]==='pay'&&S.payId)return;go(n)};
 $('reset').onclick=()=>{const b=$('reset');if(b.dataset.s){S=fresh();save();b.textContent='Start over';delete b.dataset.s;render()}else{b.dataset.s=1;b.textContent='Tap again';setTimeout(()=>{b.textContent='Start over';delete b.dataset.s},3000)}};
 
@@ -65,7 +65,7 @@ function render(){
  let h='';
  if(st==='hello') h=k3(`Karibu. Let's get you your own page inside the K3 network.\n\nThree steps:\n1. Pick your name. It's yours alone in the network.\n2. We agree a price, together.\n3. Pay by M-Pesa. Then you edit the page yourself, any time.`)+`<button class="b o" id="n">Let's go</button>`;
  if(st==='signin') h=k3(`First, sign in with your K3 key so the page belongs to you.`)+`
-  <label>M-Pesa number</label><input id="ph" inputmode="tel" placeholder="0712345678" value="${esc(S.phone)}">
+  <label>M-Pesa number</label><input id="ph" inputmode="tel" placeholder="0712345678" value="${esc(S.phone||K3.savedPhone())}">
   <label>Your K3 key, or the M-Pesa code from when you paid</label><input id="ky" placeholder="K3-ABC123 or SLK4H7XYZ1" autocapitalize="characters" autocomplete="off">
   <div class="err" id="e"></div><button class="b o" id="si">Sign in</button>
   <a class="b g" href="/join/">No key yet? Join K3 for KSh 1 →</a>`;
