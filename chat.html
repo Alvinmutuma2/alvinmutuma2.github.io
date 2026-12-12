@@ -1,187 +1,118 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>k3nya.com/chat</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>k3nya.com/chat</title>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* VOICE: calm and sure; you decide, Claude does the rest. IDEA: a brand card that builds itself while you talk.
-   PICTURE: your live brand card above the conversation. COLOUR: white paper, charcoal ink, one clay accent; your brand colour fills the card.
-   TYPE: Instrument Serif for brand names, Instrument Sans for everything else. LAYOUT: card on top, chat below, one composer. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141413);--soft:light-dark(#f4f3ef,#1f1e1b);--line:light-dark(#e6e4dd,#2e2d29);--ink:light-dark(#1a1915,#f2f0ea);--mut:light-dark(#6b6960,#a3a095);--acc:#d97757}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--card:light-dark(#f3f3f1,#1c1c1c);--ink:light-dark(#141414,#f2f2f2);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e6e6e3,#2e2e2e);--or:#f26207}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow:hidden}
-button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-<script src="/k3.js"></script>
-</head>
-<body>
-<style>
-#app{height:100dvh;display:flex;flex-direction:column;max-width:600px;margin:0 auto}
-.top{display:flex;align-items:center;gap:8px;padding:10px 12px;flex:none}
-.top .t{flex:1;font-size:15px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .t b{color:var(--ink);font-weight:600}
-.ib{min-width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;font-size:17px;padding:0 12px;flex:none}
-.ib:disabled{opacity:.35;cursor:default}
-.btn{min-height:52px;border:0;border-radius:26px;background:var(--ink);color:var(--bg);font-weight:600;font-size:16px;padding:0 24px;width:100%}
-.ghost{min-height:48px;border-radius:24px;border:1px solid var(--line);background:var(--bg);font-weight:500;padding:0 18px;width:100%}
-.mut{color:var(--mut)}.small{font-size:13px}
-</style>
-<div id="app" aria-live="polite"></div>
-
-<style>
-/* the brand card */
-.cardwrap{padding:0 14px;flex:none}
-.bc{position:relative;border-radius:22px;padding:18px 18px 14px;color:#fff;background:var(--b,#d97757);overflow:hidden;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;transition:background .4s}
-.bc::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.12)}
-.bc .mono{grid-row:span 2;width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:34px;line-height:1}
-.bc .nm{font-size:clamp(26px,7vw,34px);line-height:1.05;overflow-wrap:anywhere}
-.bc .tg{font-size:14px;opacity:.9}
-.bc .row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;position:relative;z-index:1}
-.bc .pill{font-size:13px;padding:3px 10px;border-radius:12px;background:rgba(0,0,0,.18);white-space:nowrap}
-.bc .ft{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;font-size:12px;opacity:.85;margin-top:8px;position:relative;z-index:1}
-.bc.big{grid-template-columns:1fr;padding:28px 22px 20px;min-height:340px;align-content:start}
-.bc.big .mono{grid-row:auto;width:84px;height:84px;font-size:52px;border-radius:24px;margin-bottom:14px}
-.bc.big .nm{font-size:clamp(40px,11vw,56px)}.bc.big .tg{font-size:17px}
-.bc.big .ft{margin-top:auto;padding-top:24px}
-.stat{margin-top:14px;display:flex;flex-direction:column;gap:8px}
-.stat div{border:1px solid var(--line);border-radius:14px;padding:10px 14px}
-</style>
-
-<style>
-/* conversation */
-.thread{flex:1;overflow-y:auto;padding:14px 16px 8px;display:flex;flex-direction:column;gap:10px}
-.m{max-width:88%;white-space:pre-wrap;animation:up .2s ease-out}
-.m.c{align-self:flex-start}
-.m.c .who{font-size:12px;color:var(--mut);margin-bottom:2px;display:flex;align-items:center;gap:6px}
-.m.c .who i{width:10px;height:10px;border-radius:50%;background:var(--acc);display:inline-block}
-.m.u{align-self:flex-end;background:var(--soft);border-radius:18px 18px 4px 18px;padding:9px 14px}
-.done{font-size:13px;color:var(--mut);border-left:2px solid var(--acc);padding-left:8px;align-self:flex-start}
-@keyframes up{from{opacity:0;transform:translateY(5px)}}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 8px;flex:none;scrollbar-width:none}
-.chips button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg);font-size:14px;white-space:nowrap}
-.comp{flex:none;padding:6px 12px 14px;display:flex;gap:8px;align-items:flex-end}
-.comp textarea{flex:1;min-height:50px;max-height:140px;border-radius:25px;border:1px solid var(--line);background:var(--soft);padding:13px 18px;font-size:16px;resize:none}
-.send{width:50px;height:50px;border-radius:25px;border:0;background:var(--acc);color:#fff;font-size:20px;flex:none}
-.send:disabled{opacity:.4}
-</style>
-
-<style>
-/* first-run walkthrough */
-.intro{flex:1;display:flex;flex-direction:column;padding:10px 22px 22px;gap:18px;overflow-y:auto}
-.intro h1{font-size:clamp(38px,10vw,54px);line-height:1.02;margin:6px 0 0}
-.steps{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
-.steps li{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
-.steps li b{font-family:"Instrument Serif",serif;font-size:30px;line-height:1;color:var(--acc);width:24px;flex:none}
-.steps li.off{opacity:.35}
-</style>
-
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+header span{flex:1;font-size:16px}header span b{font-weight:600}
+.ib{border:0;background:none;color:var(--ink);font:inherit;font-size:19px;min-width:44px;min-height:44px;border-radius:10px;cursor:pointer}
+.ib:disabled{opacity:.25}
+.th{flex:1;padding:14px 14px 8px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:86%;padding:10px 13px;border-radius:16px;white-space:pre-line}
+.m.k{background:var(--card);align-self:flex-start;border-bottom-left-radius:4px}
+.m.u{background:var(--or);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.who{font-size:12px;color:var(--mut);margin-bottom:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:4px 14px 10px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 14px;font:inherit;font-size:15px;cursor:pointer}
+.pick{display:flex;flex-direction:column;gap:8px;padding:4px 14px 12px}
+.b{display:block;width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:500;padding:11px;cursor:pointer;text-align:left;text-decoration:none}
+.b small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.b.o{background:var(--or);border-color:var(--or);color:#fff}.b.o small{color:#ffe0cc}
+.law{background:var(--card);border-radius:14px;padding:12px 14px;font-size:14px}
+.law li{margin:3px 0}
+form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--bg)}
+input{flex:1;font:inherit;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.send{border:0;background:var(--or);color:#fff;border-radius:12px;min-width:48px;font-size:18px}
+.gd{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:9}.gd[hidden]{display:none}
+.gb{background:var(--bg);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:20px}
+.dots{display:flex;gap:6px;margin:12px 0}.dots i{width:6px;height:6px;border-radius:3px;background:var(--line)}.dots i.on{background:var(--or);width:18px}
+.two{display:flex;gap:8px}.two .b{text-align:center}
+</style></head><body>
+<div class="app">
+<header><button class="ib" id="bk" aria-label="Back">‹</button><span><b>k3nya.com</b>/chat</span><button class="ib" id="hp" aria-label="How it works">?</button><button class="ib" id="rs" aria-label="Start over">↺</button></header>
+<div class="th" id="th"></div>
+<div id="act"></div>
+<form id="f"><input id="tx" placeholder="Type here" autocomplete="off" aria-label="Message"><button class="send" aria-label="Send">↑</button></form>
+</div>
+<div class="gd" id="gd" hidden><div class="gb" id="gb"></div></div>
 <script>
-{
-const KEY='k3chat.v1';
-const fresh=()=>({v:['intro'],introN:0,brand:{name:'',tagline:'',colour:'#d97757',shelf:'',offer:'',price:'',whatsapp:'',statuses:[],links:[]},hist:[],msgs:[],seen:false});
-let S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+const WA='254759610468', KEY='k3chat.v2';
+const C={
+ 'Mama fua chama':['Mama fuas certified in person by the K3nyan.','Jobs are posted in the group: "Nani anataka hii kazi?" You pick the ones you want. You see your pay before you say Nataka, and M-Pesa pays you when the customer confirms.','Customers get a certified mama fua, a photo-matched price, and pay only when the job is done.'],
+ 'Five-a-side team':['Area teams, pitch money pooled, cups with real prizes.','Each player pays their share of the pitch. When the pool is full the pitch is booked. Cup entry, prize split and nduthi rides to the game all run in the group.','Fans and sponsors follow the table and buy tickets for the games.'],
+ 'Nduthi stage':['Riders from one stage, vouched for by the chairman and certified by the K3nyan.','You get rides and deliveries from K3 jobs: taking mama fuas to clients, players to pitches. One passenger, helmet on, fare paid when you arrive.','Riders you can trust, a fare you see before the ride, and your trip shared with a contact.'],
+ 'Car wash':['Car wash crews in your area.','Bookings come to the group with the car, the place and the price. You pick, you wash, M-Pesa pays you.','Book a wash at home or at work, price shown up front.'],
+ 'Medical':['Health workers and caregivers who are certified in person.','Home visits and care jobs come to the group with the price set by area. You choose what fits your skills.','Find a certified caregiver near you, with the price shown before you book.'],
+ 'Club':['Nights out shared: tables, tickets, splitting the bill.','You split a table or a bottle with the group, each paying their share by M-Pesa before the night.','A seat at the table without carrying the whole bill.'],
+ 'Business (shops)':['Shop owners keeping their books and deni on K3.','Record sales and who owes you; the group shares suppliers and deals.','Buy from shops in the network that keep clean books.']
+};
+const AREAS=['Ruiru','Juja','Kasarani','Kilimani','Westlands','Karen'];
+const fresh=()=>({st:0,com:'',area:'',role:'',end:'',msgs:[],seen:false});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!S)S=fresh();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const app=document.getElementById('app'),cur=()=>S.v[S.v.length-1];
-const slug=()=>(S.brand.name||'yourbrand').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,18)||'yourbrand';
-const okHex=h=>/^#[0-9a-f]{6}$/i.test(h||'');
-let AI=null,busy=false;try{window.claude?.use?.('sample').then(x=>{AI=x;render()}).catch(()=>{})}catch(e){}
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hist=[];
+const k=t=>S.msgs.push({r:'k',t}), u=t=>S.msgs.push({r:'u',t});
+const info=()=>C[S.com]||[`A community for ${S.com}.`,'Work and offers come to the group, priced by area, and you pick what fits.','You get people who are certified in person, with the price shown up front.'];
 
-function card(big){const b=S.brand,n=b.name||'Your brand';
- return `<div class="bc ${big?'big':''}" style="--b:${okHex(b.colour)?b.colour:'#d97757'}"><span class="mono serif">${esc(n[0].toUpperCase())}</span>
- <span class="nm serif">${esc(n)}</span><span class="tg">${esc(b.tagline||'Tell Claude what you do. This card fills itself in.')}</span>
- ${b.shelf||b.offer||b.price?`<div class="row">${b.shelf?`<span class="pill">${esc(b.shelf)}</span>`:''}${b.offer?`<span class="pill">${esc(b.offer)}</span>`:''}${b.price?`<span class="pill">${esc(b.price)}</span>`:''}</div>`:''}
- <div class="ft"><span>k3nya.com/@${esc(slug())}</span><span>Made with Claude on K3</span></div></div>`}
-
-/* ---------- first run ---------- */
-const INTRO=[['You decide.','Your name, your colours, what you sell, your price. Say it the way you\'d say it to a friend.'],['Claude does the rest.','It writes your status, sets up your brand card, and makes your pay link. You watch it happen.'],['Share your card.','Post it to your WhatsApp status. Everyone who taps it lands on your K3 page.']];
-function vIntro(){const n=S.introN;
- return `<div class="top"><button class="ib" data-a="ib" aria-label="Back" ${n?'':'disabled'}>←</button><span class="t"><b>k3nya.com</b>/chat</span></div>
- <div class="intro"><h1 class="serif">Your brand, run by one conversation.</h1>${card(false)}
- <ol class="steps">${INTRO.map(([h,p],i)=>`<li class="${i>n?'off':''}"><b>${i+1}</b><span><strong>${h}</strong><br><span class="mut">${p}</span></span></li>`).join('')}</ol>
- <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px"><button class="btn" data-a="in">${n<2?'Next':'Start talking'}</button>${n<2?'<button class="ghost" data-a="skip">Skip</button>':''}</div></div>`}
-
-/* ---------- chat ---------- */
-const CHIPS0=['My shop is called…','Make my colours calmer','Write my first status','Make a pay link for 2,000','Explain how I get paid','Other'];
-function vChat(){
- return `<div class="top"><button class="ib" data-a="back" aria-label="Back">←</button><span class="t"><b>k3nya.com</b>/chat</span>
- <button class="ib" data-a="undo" aria-label="Undo last change" ${S.hist.length?'':'disabled'}>↶</button><button class="ib" data-a="view" aria-label="Open my card">▢</button><button class="ib" data-a="new" aria-label="New chat">＋</button></div>
- <div class="cardwrap">${card(false)}</div>
- <div class="thread" id="th">${S.msgs.length?'':`<div class="m c"><div class="who"><i></i>Claude</div>Hi. I run your brand on K3. Tell me what you do, in your own words, and I'll set everything up. Nothing changes unless you say so.</div>`}
- ${S.msgs.map(m=>m.r==='u'?`<div class="m u">${esc(m.t)}</div>`:m.r==='d'?`<div class="done">${esc(m.t)}</div>`:`<div class="m c"><div class="who"><i></i>Claude</div><span>${esc(m.t)}</span></div>`).join('')}</div>
- <div class="chips">${CHIPS0.map(c=>`<button data-a="chip" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
- <form class="comp" data-a="say"><textarea id="tx" rows="1" placeholder="${busy?'Claude is working…':'Tell Claude what you want'}" aria-label="Message"></textarea><button class="send" aria-label="Send" ${busy?'disabled':''}>↑</button></form>`}
-
-function vCard(){const b=S.brand,link=`https://k3nya.com/@${slug()}`,wa='https://wa.me/?text='+encodeURIComponent(`${b.name||'My brand'}: ${b.tagline||''} ${link}`);
- return `<div class="top"><button class="ib" data-a="back" aria-label="Back">←</button><span class="t"><b>Your card</b></span></div>
- <div class="intro" style="padding-top:4px">${card(true)}
- <a class="btn" style="display:grid;place-items:center;text-decoration:none" href="${wa}" target="_blank" rel="noopener">Share to WhatsApp status</a>
- <button class="ghost" data-a="copy" data-t="${esc(link)}">Copy my link</button>
- ${b.statuses.length?`<div class="stat"><span class="small mut">Your statuses</span>${b.statuses.map(s=>`<div><strong>${esc(s.title)}</strong><br><span class="mut">${esc(s.abstract)}</span></div>`).join('')}</div>`:''}
- ${b.links.length?`<div class="stat"><span class="small mut">Your pay links</span>${b.links.map(l=>`<div><strong>${esc(l.label)}</strong> · KES ${esc(l.amount)}<br><span class="mut small">${esc(l.url)}</span></div>`).join('')}</div>`:''}
- <p class="mut small">Preview. Links and pay links here are examples and don't take real payments yet.</p></div>`}
-
-const V={intro:vIntro,chat:vChat,card:vCard};
-function render(){const keep=document.getElementById('tx')?.value;app.innerHTML=V[cur()]();const th=document.getElementById('th');if(th)th.scrollTop=th.scrollHeight;const tx=document.getElementById('tx');if(tx&&keep)tx.value=keep}
-const go=v=>{S.v.push(v);save();render()},back=()=>{if(S.v.length>1)S.v.pop();else{S.v=['intro'];S.introN=0}save();render()};
-const snap=()=>{S.hist.push(JSON.stringify(S.brand));if(S.hist.length>30)S.hist.shift()};
-
-/* tools Claude can use: the user decides, Claude does */
-const TOOLS=[
- {name:'update_brand',description:'Change the user\'s brand card. Only pass fields the user asked to change or clearly implied.',inputSchema:{type:'object',properties:{name:{type:'string'},tagline:{type:'string',description:'under 70 characters'},colour:{type:'string',description:'hex like #2f6f4e'},shelf:{type:'string',description:'one of Food, Timber, Money, School, Farm, Beauty, Tech, Other'},offer:{type:'string',description:'short, e.g. Wardrobes'},price:{type:'string',description:'e.g. From KES 2,000'},whatsapp:{type:'string'}}},
-  execute(i){snap();const b=S.brand;for(const k of ['name','tagline','shelf','offer','price','whatsapp'])if(typeof i[k]==='string')b[k]=i[k].slice(0,80);if(okHex(i.colour))b.colour=i.colour;S.msgs.push({r:'d',t:'Updated your card: '+Object.keys(i).join(', ')});save();render();return{ok:true,brand:b}}},
- {name:'post_status',description:'Add a status to the user\'s K3 shelf.',inputSchema:{type:'object',properties:{title:{type:'string'},abstract:{type:'string',description:'one line, price and place'}},required:['title','abstract']},
-  execute(i){snap();S.brand.statuses.unshift({title:String(i.title).slice(0,60),abstract:String(i.abstract).slice(0,140)});S.msgs.push({r:'d',t:'Posted a status: '+i.title});save();render();return{ok:true}}},
- {name:'make_pay_link',description:'Create a K3 Pay link. Money goes straight to the user\'s own till; K3 never holds it. Refuse betting, crypto, forex, loans, investment schemes.',inputSchema:{type:'object',properties:{label:{type:'string'},amount:{type:'number'}},required:['label','amount']},
-  execute(i){snap();const url=`https://k3nya.com/pay/${slug()}-${Math.random().toString(36).slice(2,6)}`;S.brand.links.unshift({label:String(i.label).slice(0,50),amount:Number(i.amount).toLocaleString(),url});S.msgs.push({r:'d',t:'Made a pay link: '+i.label});save();render();return{ok:true,url}}}];
-
-async function send(t){t=t.trim();if(!t||busy)return;S.msgs.push({r:'u',t});save();
- if(!AI){busy=true;const reply={r:'c',t:'…'};S.msgs.push(reply);render();
-  const hist=S.msgs.filter(m=>m.r!=='d'&&m!==reply).slice(-12).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t}));
-  try{const r=await K3.ask(hist,'The person is on k3nya.com/chat, building their brand card.');reply.t=r.reply||r.error||'Try again.'}
-  catch(e){reply.t='The K3nyan is offline for a moment. Try again soon.'}
-  S.msgs.splice(S.msgs.indexOf(reply),1);S.msgs.push(reply);busy=false;save();render();return}
- busy=true;const reply={r:'c',t:'…'};S.msgs.push(reply);render();
- const hist=S.msgs.filter(m=>m.r!=='d'&&m!==reply).slice(-12).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t}));
- while(hist.length&&hist[0].role!=='user')hist.shift();
- const last=hist.pop();
- const brief=`You are Claude, running this person's brand on k3nya.com (Kenya). The person decides; you do the work with your tools. Their brand right now: ${JSON.stringify({...S.brand,statuses:S.brand.statuses.length,links:S.brand.links.length})}.
-Rules: act with tools when they ask for a change; never change what they did not ask for. Write warm, plain English (Swahili if they write Swahili), under 70 words, no markdown, no lists. When you talk about money or payments, go slowly: one point per sentence, and only the point they need now. K3 facts: free to post a preprint; KES 5,000 gives a status a Sign up button; rank is earned by joins, never bought; K3 never holds money, payments go straight to their own till or Pochi. Pick colours that suit the trade and read well with white text.
-Their message: ${last.content}`;
- hist.push({role:'user',content:brief});
- try{const r=await AI(hist,{tools:TOOLS,modelTier:'default',cache:false,onText:({text})=>{reply.t=text;const th=document.getElementById('th');const sp=th?.lastElementChild?.querySelector('span');if(sp&&S.msgs[S.msgs.length-1]===reply)sp.textContent=text}});reply.t=r.text||'Done.'}
- catch(e){reply.t=e.code==='rate_limited'?'Lots of requests right now. Try again in a minute.':e.code==='not_granted'?'Claude needs your permission to answer here. Tap send again to allow it.':'Something went wrong. Try again.'}
- S.msgs.splice(S.msgs.indexOf(reply),1);S.msgs.push(reply);busy=false;save();render()}
-
-app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='FORM')return;const a=b.dataset.a;
- if(a==='in'){if(S.introN<2){S.introN++;save();render()}else{S.seen=true;S.v=['chat'];save();render()}}
- else if(a==='skip'){S.seen=true;S.v=['chat'];save();render()}
- else if(a==='ib'){S.introN=Math.max(0,S.introN-1);save();render()}
- else if(a==='back')back();
- else if(a==='view')go('card');
- else if(a==='undo'){const h=S.hist.pop();if(h){S.brand=JSON.parse(h);S.msgs.push({r:'d',t:'Undid the last change.'});save();render()}}
- else if(a==='new'){const n=fresh();n.v=['chat'];n.seen=true;n.introN=2;n.brand=S.brand;n.hist=S.hist;S=n;S.msgs=[];save();render()}
- else if(a==='chip'){const c=b.dataset.c,tx=document.getElementById('tx');if(c==='Other'||c.endsWith('…')){tx.value=c==='Other'?'':c.replace('…',' ');tx.focus()}else send(c)}
- else if(a==='copy'){try{await navigator.clipboard.writeText(b.dataset.t);b.textContent='Copied'}catch(err){b.textContent=b.dataset.t}}
-});
-app.addEventListener('submit',e=>{e.preventDefault();const tx=document.getElementById('tx');const v=tx.value;tx.value='';send(v)});
-app.addEventListener('keydown',e=>{if(e.target.id==='tx'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();const v=e.target.value;e.target.value='';send(v)}});
-const q0=(new URLSearchParams(location.search).get('q')||'').trim().slice(0,500);
-if(q0){S.seen=true;S.v=['chat'];}
-if(S.seen&&cur()==='intro')S.v=['chat'];
-render();
-if(q0){history.replaceState(null,'',location.pathname);send(q0);}
+function start(){S.msgs=[];k('Karibu K3. 👋\nTell me a chama or community you would like to belong to.');S.st=0}
+function step(v){hist.push(JSON.stringify(S));u(v);
+ if(S.st===0){S.com=v;k(`${v}. Good choice.\n${info()[0]}\n\nWhich area are you in?`);S.st=1}
+ else if(S.st===1){S.area=v;k(`${v}, noted. Prices on K3 follow the area.\n\nWould you be in ${S.com} as a member who does the work, or as a customer?`);S.st=2}
+ else if(S.st===2){S.role=v;const i=info(),cust=/custom|client|mteja/i.test(v);
+  k(`Here's how ${S.com} in ${S.area} works for you:\n\n${cust?i[2]:i[1]}\n\nSo, do you want to join?`);S.st=3}
+ save();R()}
+function choose(e){hist.push(JSON.stringify(S));S.end=e;
+ if(e==='pay'){u('Yes, I want to join');k('Karibu. Joining is one payment on K3, and the Alvinian Law applies to everything after:')}
+ if(e==='save'){u('I want to join, but no funds right now');k('No problem. Start your Boma Wallet and save toward it at your own pace.\n\nYour money stays in your own M-Pesa. K3 never holds or moves it. Boma only records every shilling you set aside, so nothing can be lost.')}
+ if(e==='nvm'){u('Never mind');k('Sawa. Nothing lost but 1 bob.\nThe door stays open. Come back any time and tell me which community you want.')}
+ S.st=4;save();R()}
+function waLink(t){return 'https://wa.me/'+WA+'?text='+encodeURIComponent(t)}
+function R(){
+ if(!S.msgs.length)start();
+ $('th').innerHTML=S.msgs.map(m=>`<div class="m ${m.r}">${m.r==='k'?'<div class="who">K3</div>':''}${esc(m.t)}</div>`).join('');
+ let a='';
+ if(S.st===0)a=`<div class="chips">${Object.keys(C).map(c=>`<button class="chip" data-v="${c}">${c}</button>`).join('')}<button class="chip" data-o="Which community? Type it below.">Other</button></div>`;
+ if(S.st===1)a=`<div class="chips">${AREAS.map(c=>`<button class="chip" data-v="${c}">${c}</button>`).join('')}<button class="chip" data-o="Type your area below.">Other</button></div>`;
+ if(S.st===2)a=`<div class="chips"><button class="chip" data-v="A member who does the work">Member who does the work</button><button class="chip" data-v="A customer">Customer</button><button class="chip" data-o="Tell me your role below.">Other</button></div>`;
+ if(S.st===3)a=`<div class="pick">
+  <button class="b o" data-e="pay">Want to join<small>Pay and get in</small></button>
+  <button class="b" data-e="save">Want to join, but no funds yet<small>Save toward it in your Boma Wallet</small></button>
+  <button class="b" data-e="nvm">Never mind<small>Your loss is just 1 bob</small></button>
+  <button class="b" data-o="Tell me what's on your mind below.">Other<small>Ask something first</small></button></div>`;
+ if(S.st===4){const who=`${S.com} · ${S.area} · ${S.role}`;
+  if(S.end==='pay')a=`<div class="pick"><div class="law"><b>The Alvinian Law</b><ol style="margin:6px 0 0;padding-left:18px">
+   <li>Every contract through K3 is split 50/50.</li><li>Price follows the market and the area, never below the worker's floor.</li>
+   <li>Each person sees only their part.</li><li>VAT goes to the nation on every job.</li><li>It all began with one shilling.</li></ol></div>
+   <a class="b o" href="/join">Pay K3 and join<small>M-Pesa · your key arrives in your K3 inbox</small></a>
+   <a class="b" href="${waLink('Joining K3: '+who)}" target="_blank" rel="noopener">Tell the K3nyan I'm joining<small>Opens WhatsApp</small></a></div>`;
+  if(S.end==='save')a=`<div class="pick"><a class="b o" href="/wallet">Open my Boma Wallet<small>Only you can open it</small></a>
+   <a class="b" href="${waLink('Saving to join K3: '+who)}" target="_blank" rel="noopener">Tell the K3nyan I'm saving<small>Opens WhatsApp</small></a></div>`;
+  if(S.end==='nvm')a=`<div class="pick"><button class="b" id="again">Talk about another community</button></div>`;}
+ $('act').innerHTML=a; $('bk').disabled=!hist.length&&S.st===0;
+ $('f').style.display=S.st<4?'flex':'none';
+ const ag=$('again'); if(ag)ag.onclick=()=>{const seen=S.seen;S=fresh();S.seen=seen;hist.length=0;save();R()};
+ window.scrollTo(0,document.body.scrollHeight);
+ if(!S.seen)guide(0);
 }
-</script>
-</body>
-</html>
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v],[data-e],[data-o]');if(!b)return;
+ if(b.dataset.v)step(b.dataset.v); else if(b.dataset.e)choose(b.dataset.e); else {$('tx').placeholder=b.dataset.o;$('tx').focus()}});
+$('f').onsubmit=e=>{e.preventDefault();const v=$('tx').value.trim();if(!v)return;$('tx').value='';$('tx').placeholder='Type here';
+ if(S.st===3){hist.push(JSON.stringify(S));u(v);k('Good question. The K3nyan answers these himself. Tap below to ask him on WhatsApp, or pick one of the options when you are ready.');save();R();
+  $('act').insertAdjacentHTML('afterbegin',`<div class="pick"><a class="b" href="${waLink('Question about '+S.com+': '+v)}" target="_blank" rel="noopener">Ask the K3nyan<small>Opens WhatsApp</small></a></div>`)}
+ else step(v)};
+$('bk').onclick=()=>{if(hist.length){S=JSON.parse(hist.pop());save();R()}else if(S.st>0){const seen=S.seen;S=fresh();S.seen=seen;save();R()}};
+$('rs').onclick=()=>{if(confirm('Start a new chat?')){const seen=S.seen;S=fresh();S.seen=seen;hist.length=0;save();R()}};
+$('hp').onclick=()=>guide(0);
+const G=[['One question to start','Tell K3 a chama or community you would like to belong to. Mama fua, five-a-side, nduthi, anything.'],
+ ['A short conversation','K3 asks your area and your role, then shows you how that community works for you.'],
+ ['Then you choose','Join now. Join later and save toward it. Or never mind, and all you lost is 1 bob.']];
+function guide(i){$('gd').hidden=false;$('gb').innerHTML=`<b style="font-size:18px">${G[i][0]}</b><p style="color:var(--mut);margin:6px 0 0">${G[i][1]}</p><div class="dots">${G.map((_,j)=>`<i class="${i===j?'on':''}"></i>`).join('')}</div><div class="two">${i?`<button class="b" onclick="guide(${i-1})">Back</button>`:''}<button class="b o" onclick="${i<G.length-1?`guide(${i+1})`:'endG()'}">${i<G.length-1?'Next':'Start'}</button></div>`}
+function endG(){S.seen=true;save();$('gd').hidden=true}
+R();
+</script></body></html>
