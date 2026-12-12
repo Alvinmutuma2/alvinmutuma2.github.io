@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>K3 Safi · Book a clean</title>
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--card:light-dark(#f5f5f3,#1c1c1c);--ink:light-dark(#141414,#f2f2f2);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e6e6e3,#2e2e2e);--or:#f26207;--ok:light-dark(#0f7a3e,#3ccf7a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+header b{flex:1;font-size:17px}
+.ib{border:0;background:none;color:var(--ink);font:inherit;font-size:20px;min-width:44px;min-height:44px;border-radius:10px;cursor:pointer}
+.ib:disabled{opacity:.25}
+main{flex:1;padding:0 18px 28px}
+h1{font-size:24px;margin:22px 0 4px;font-weight:600}
+.sub{color:var(--mut);font-size:15px;margin:0 0 6px}
+.lbl{font-size:13px;color:var(--mut);margin:18px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 15px;font:inherit;font-size:15px;cursor:pointer}
+.chip.on{border-color:var(--or);background:var(--or);color:#fff}
+.chip small{opacity:.7;margin-left:4px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:16px 0}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row:last-child{border:0}
+.big{font-size:34px;font-weight:600;letter-spacing:-.02em}
+.b{display:block;width:100%;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:500;padding:12px;cursor:pointer;margin:8px 0;text-align:center;text-decoration:none}
+.b.o{background:var(--or);border-color:var(--or);color:#fff}
+.b:disabled{opacity:.45}
+.shot{width:100%;border-radius:14px;display:block;margin-top:12px;max-height:300px;object-fit:cover}
+.drop{border:1.5px dashed var(--line);border-radius:14px;padding:26px 14px;text-align:center;color:var(--mut);margin-top:14px;cursor:pointer}
+.scale{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.scale i{height:8px;border-radius:4px;background:var(--line)}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:2px 8px;background:var(--card);color:var(--mut);margin-top:6px}
+.guide{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.guide[hidden]{display:none}
+.gb{background:var(--bg);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:20px}
+.dots{display:flex;gap:6px;margin:12px 0}.dots i{width:6px;height:6px;border-radius:3px;background:var(--line)}.dots i.on{background:var(--or);width:18px}
+.two{display:flex;gap:8px}.two .b{margin:0}
+</style></head><body>
+<div class="app">
+<header><button class="ib" id="bk" aria-label="Back">‹</button><b id="tt">K3 Safi</b><button class="ib" id="hp" aria-label="How it works">?</button><button class="ib" id="rs" aria-label="Start over">↺</button></header>
+<main id="m"></main>
+</div>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+<div class="guide" id="gd" hidden><div class="gb" id="gbx"></div></div>
+<script>
+const WA='254759610468', USD=129; // about KSh 129 per US dollar
+const TIERS={std:{n:'Standard',x:1,fare:100},mid:{n:'Mid',x:1.3,fare:150},pre:{n:'Premium',x:1.7,fare:200},eli:{n:'Elite',x:2.5,fare:300},glo:{n:'Global',x:3,fare:0}};
+const AREAS=[['Ruiru','std'],['Juja','std'],['Kahawa','std'],['Kasarani','mid'],['Roysambu','mid'],['South B','mid'],['Kilimani','pre'],['Kileleshwa','pre'],['Westlands','pre'],['Lavington','pre'],['Runda','eli'],['Karen','eli'],['Muthaiga','eli'],['Gigiri','eli'],['Outside Kenya','glo']];
+const JOBS=[['1-bedroom clean',1800],['2-bedroom clean',2600],['Laundry load',900],['Sofa clean',1500],['Office room',2000]];
+const LV=[['Light',.8],['Normal',1],['Dirty',1.3],['Very dirty',1.6]];
+const KEY='k3safi.v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S)S={st:['where'],area:null,tier:null,job:null,base:0,photo:null,lv:null,lvx:1,seen:false,ref:'S'+Math.random().toString(36).slice(2,7).toUpperCase()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){try{const p=S.photo;S.photo=null;localStorage.setItem(KEY,JSON.stringify(S));S.photo=p}catch(_){}}};
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const r50=n=>Math.round(n/50)*50, ksh=n=>'KSh '+Math.round(n).toLocaleString(), usd=n=>'$'+(n/USD).toFixed(2);
+const cur=()=>S.st[S.st.length-1];
+function go(v){S.st.push(v);save();R()} function back(){if(S.st.length>1){S.st.pop();save();R()}}
+
+function quote(){
+  const t=TIERS[S.tier]||TIERS.std, job=r50(S.base*t.x*S.lvx), fare=t.fare, vat=Math.round(job/2*.16), total=job+fare+vat+1;
+  return {t,job,fare,vat,total};
+}
+function money(n,strong){const g=S.tier==='glo';return g?`<span>${strong?'<b>':''}${usd(n)}${strong?'</b>':''}</span>`:`<span>${strong?'<b>':''}${ksh(n)}${strong?'</b>':''}</span>`}
+
+const V={
+ where(){return{t:'Where is it?',h:`<h1>Where is the place?</h1><p class="sub">Price follows the area. Posher areas pay more.</p>`+
+  ['std','mid','pre','eli','glo'].map(k=>`<div class="lbl">${TIERS[k].n}${k==='glo'?' · priced in US dollars':' · ×'+TIERS[k].x}</div><div class="chips">`+
+   AREAS.filter(a=>a[1]===k).map(a=>`<button class="chip ${S.area===a[0]?'on':''}" data-area="${a[0]}" data-tier="${k}">${a[0]}</button>`).join('')+'</div>').join('')+
+  `<div class="lbl">Not listed</div><div class="chips"><button class="chip" data-a="otherArea">Other…</button></div>`}},
+ what(){return{t:'What needs cleaning?',h:`<h1>What needs cleaning?</h1><p class="sub">${esc(S.area)} · ${TIERS[S.tier].n} area</p><div class="chips" style="margin-top:14px">`+
+  JOBS.map(j=>`<button class="chip ${S.job===j[0]?'on':''}" data-job="${j[0]}" data-base="${j[1]}">${j[0]}</button>`).join('')+
+  `<button class="chip" data-a="otherJob">Other…</button></div>`}},
+ photo(){return{t:'Show us',h:`<h1>Show us the place</h1><p class="sub">One photo of what needs cleaning. The mama fua sees it before she says "Nataka", so the price matches the job.</p>`+
+  (S.photo?`<img class="shot" src="${S.photo}" alt="Your photo"><button class="b" data-a="cam">Retake photo</button>`:`<div class="drop" data-a="cam">📷<br>Tap to take a photo</div>`)+
+  (S.photo?`<div class="lbl">Looking at your photo, how dirty is it?</div><div class="chips">`+LV.map((l,i)=>`<button class="chip ${S.lv===l[0]?'on':''}" data-lv="${i}">${l[0]}</button>`).join('')+
+   `<button class="chip" data-a="otherLv">Other…</button></div><div class="scale">${LV.map((l,i)=>`<i style="${LV.findIndex(x=>x[0]===S.lv)>=i?'background:var(--or)':''}"></i>`).join('')}</div>`:'')+
+  `<button class="b o" data-a="toQuote" ${S.photo&&S.lv?'':'disabled'}>See my price</button>`}},
+ quote(){const q=quote(), g=S.tier==='glo';return{t:'Your price',h:`<h1>Your price</h1><p class="sub">${esc(S.job)} · ${esc(S.area)} · ${esc(S.lv)}</p>
+  <div class="card"><div class="sub">You pay</div><div class="big">${g?usd(q.total):ksh(q.total)}</div>${g?'':`<div class="sub">about ${usd(q.total)}</div>`}
+  <span class="tag">${q.t.n} area${S.tier==='glo'?'':' · ×'+q.t.x}</span>
+  <div style="margin-top:10px">
+  <div class="row"><span>The job</span>${money(q.job)}</div>
+  ${q.fare?`<div class="row"><span>Nduthi to your door</span>${money(q.fare)}</div>`:''}
+  <div class="row"><span>VAT 16% on K3's service</span>${money(q.vat)}</div>
+  <div class="row"><span>The first shilling</span>${money(1)}</div>
+  <div class="row"><span>Total</span>${money(q.total,1)}</div></div></div>
+  ${S.photo?`<img class="shot" src="${S.photo}" alt="" style="max-height:140px">`:''}
+  <div class="card" style="font-size:15px"><b>What happens next</b><br>1. The K3nyan checks your photo and approves.<br>2. A certified mama fua near you picks the job.<br>3. You pay by M-Pesa. She is paid only when you confirm it's done.</div>
+  <a class="b o" id="wa" target="_blank" rel="noopener">Book with the K3nyan</a>
+  <p class="sub" style="text-align:center">Opens WhatsApp with your booking. Send your photo in the same chat.</p>`}}
+};
+const TT={where:'K3 Safi',what:'K3 Safi',photo:'K3 Safi',quote:'K3 Safi'};
+function R(){
+  const v=V[cur()]?V[cur()]():V.where(); $('m').innerHTML=v.h; $('bk').disabled=S.st.length<2;
+  const wa=$('wa'); if(wa){const q=quote(),g=S.tier==='glo';
+    wa.href='https://wa.me/'+WA+'?text='+encodeURIComponent(`K3 Safi booking ${S.ref}\n${S.job} · ${S.area} (${q.t.n})\nDirt: ${S.lv}\nTotal: ${g?usd(q.total):ksh(q.total)}\n— job ${g?usd(q.job):ksh(q.job)}, nduthi ${ksh(q.fare)}, VAT ${g?usd(q.vat):ksh(q.vat)}, first shilling 1\nPhoto coming next.`)}
+  if(!S.seen)guide(0);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-area],[data-job],[data-lv],[data-a]');if(!b)return;const d=b.dataset;
+  if(d.area){S.area=d.area;S.tier=d.tier;go('what')}
+  else if(d.job){S.job=d.job;S.base=+d.base;go('photo')}
+  else if(d.lv){S.lv=LV[d.lv][0];S.lvx=LV[d.lv][1];save();R()}
+  else if(d.a==='cam')$('cam').click();
+  else if(d.a==='toQuote')go('quote');
+  else if(d.a==='otherArea'){const a=prompt('Your area');if(!a)return;const t=prompt('Which is closest?\n1 Standard  2 Mid  3 Premium  4 Elite  5 Outside Kenya','1');S.area=a.trim();S.tier=['std','mid','pre','eli','glo'][(+t||1)-1]||'std';go('what')}
+  else if(d.a==='otherJob'){const j=prompt('What needs cleaning?');if(!j)return;S.job=j.trim();S.base=2000;go('photo')}
+  else if(d.a==='otherLv'){const l=prompt('Describe it (e.g. after a party, moving out)');if(!l)return;S.lv=l.trim();S.lvx=1.8;save();R()}
+});
+$('cam').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const s=Math.min(1,480/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);S.photo=c.toDataURL('image/jpeg',.6);save();R();URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f);e.target.value=''};
+$('bk').onclick=back;
+$('rs').onclick=()=>{if(confirm('Start over?')){const seen=S.seen;S={st:['where'],area:null,tier:null,job:null,base:0,photo:null,lv:null,lvx:1,seen,ref:'S'+Math.random().toString(36).slice(2,7).toUpperCase()};save();R()}};
+$('hp').onclick=()=>guide(0);
+const G=[['Book a clean in 4 taps','Pick your area, pick the job, take one photo, see your price. Every shilling is shown.'],
+ ['Your area sets the price','Ruiru is Standard. Kileleshwa is Premium. Runda is Elite. Outside Kenya is priced in dollars.'],
+ ['The photo is the proof','Your photo shows the mama fua exactly what the job is, so nobody argues about the price later.'],
+ ['Approved by the K3nyan','Every job is checked by the K3nyan and done by a mama fua certified in person.']];
+function guide(i){$('gd').hidden=false;$('gbx').innerHTML=`<b style="font-size:18px">${G[i][0]}</b><p class="sub" style="margin-top:6px">${G[i][1]}</p><div class="dots">${G.map((_,j)=>`<i class="${i===j?'on':''}"></i>`).join('')}</div>
+ <div class="two">${i?`<button class="b" onclick="guide(${i-1})">Back</button>`:''}<button class="b o" onclick="${i<G.length-1?`guide(${i+1})`:'endG()'}">${i<G.length-1?'Next':'Start'}</button></div>`}
+function endG(){S.seen=true;save();$('gd').hidden=true}
+R();
+</script></body></html>
