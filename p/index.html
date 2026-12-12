@@ -24,7 +24,7 @@ h1{font-size:26px;text-align:center;margin:0 18px 4px;line-height:1.15}
 .b:disabled{opacity:.5}
 .ph{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.ph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
 .pl{background:var(--card);border-radius:14px;padding:6px 14px;margin:14px 0}.pl div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.pl div:last-child{border:0}.pl b{white-space:nowrap}
-.tick{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#78be20;color:#fff;font-size:13px;vertical-align:4px;margin-left:4px}
+.tick{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#F4F1EA,#E5E4E2 45%,#C9A227);color:#3a2c06;font-size:13px;vertical-align:4px;margin-left:4px}
 .foot{font-size:13px;color:var(--mut);text-align:center;margin-top:22px}.foot a{color:var(--or)}
 label{display:block;font-size:14px;color:var(--mut);margin-top:14px}
 input,textarea{width:100%;font:inherit;font-size:17px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);margin:4px 0}
@@ -65,7 +65,7 @@ function view(d,plan,verified){
  const wa=d.whatsapp?`https://wa.me/${d.whatsapp}`:'';
  return `<div class="hero" style="background:${esc(d.color||'#78be20')}"></div>
  <div class="av">${d.photos&&d.photos[0]?`<img src="${d.photos[0]}" alt="">`:esc((d.name||P.slug)[0].toUpperCase())}</div>
- <h1>${esc(d.name||P.slug)}${verified?'<span class="tick" title="K3 Global verified">✓</span>':''}</h1>
+ <h1>${esc(d.name||P.slug)}${verified?'<span class="tick" title="K3 Global · platinum-gold tick">✓</span>':''}</h1>
  ${d.tagline?`<p class="tag">${esc(d.tagline)}</p>`:''}
  <div class="in">
  ${d.story?`<div class="story">${esc(d.story)}</div>`:''}

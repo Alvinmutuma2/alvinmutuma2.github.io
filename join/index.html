@@ -43,7 +43,7 @@ label{font-size:14px;color:var(--mut)}
 .key .c{font-family:"IBM Plex Mono",monospace;font-size:28px;letter-spacing:1px;margin:4px 0 8px}
 .bar{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--bg)}
 .bar input{margin:0}.bar .b{width:auto;margin:0;padding:0 18px}
-</style></head><body><div class="app" id="app"></div>
+</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F1EA"/><stop offset=".45" stop-color="#E5E4E2"/><stop offset="1" stop-color="#C9A227"/></linearGradient></defs></svg><div class="app" id="app"></div>
 <script>
 {
 const API='https://bnqowljyddlubldxhjgb.supabase.co/functions/v1/k3pay';
@@ -58,7 +58,7 @@ const tm=t=>{try{return new Date(t).toLocaleTimeString('en-KE',{hour:'2-digit',m
 let poll=null,inbox=null;
 const GL_USD=1000000;const usd='$'+GL_USD.toLocaleString('en-US');
 const isGL=()=>S.mode==='global';
-const TICK='<svg class="tick" viewBox="0 0 24 24" aria-label="Verified"><circle cx="12" cy="12" r="11" fill="#1DB954"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const TICK='<svg class="tick" viewBox="0 0 24 24" aria-label="Platinum-gold tick"><circle cx="12" cy="12" r="11" fill="url(#pg)" stroke="#B8902A" stroke-width="1"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#3a2c06" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const CATS=['Fashion','Tech','Real estate','Food & drink','Media','Finance'];
 const err=t=>{const e=$('err');if(e)e.textContent=t};
 async function call(path,opt={}){
@@ -78,7 +78,7 @@ function render(){
   <div style="height:18px"></div><button class="b gl" data-a="gopen">🌍 K3 Global · ${usd}</button><p class="gl-note">Outside Kenya? Pay by card in US dollars.</p>`}
  else if(S.v==='gpay'){back=true;title='K3 Global';body=`<div class="av" style="background:#0C2340;box-shadow:inset 0 -5px 0 #78BE20">🌍</div><h1>K3 Global</h1><p class="sub" id="seatline" style="color:#e8c26a"></p><p class="sub">For brands outside Kenya. One payment by bank wire. Once it lands, your key and green tick are issued.</p>
   <div class="card"><div class="row"><span>One-time key</span><b>${usd}</b></div><div class="sub" style="text-align:left">About KSh 129 million. Paid by bank wire, confirmed by the K3nyan.</div>
-  <ul class="inc"><li>${TICK} Green tick: verified on K3</li><li>🏷️ Your brand listed on k3nya.com/brands</li><li>🔝 Top of every K3 grid and community search</li><li>🔒 Escrow on your deals, no limits</li><li>💬 Direct line to the K3nyan</li></ul></div>
+  <ul class="inc"><li>${TICK} Platinum-gold tick: verified on K3</li><li>🏷️ Your brand listed on k3nya.com/brands</li><li>🔝 Top of every K3 grid and community search</li><li>🔒 Escrow on your deals, no limits</li><li>💬 Direct line to the K3nyan</li></ul></div>
   ${S.greq?`<div class="card" style="border:1.5px solid #78BE20"><b>Request received ✓</b><p class="sub" style="text-align:left;margin-top:6px">The K3nyan will email ${esc(S.email||'you')} with the bank wire details. When the wire lands, your GL- key is issued. Sign in here with your email and that key.</p></div><button class="b" data-a="signin">I have my key · Sign in</button>`:`
   <label for="co">Company or brand</label><input id="co" maxlength="80" autocomplete="organization" placeholder="e.g. Nairobi Threads Ltd" value="${esc(S.company||'')}">
   <label for="em">Your email</label><input id="em" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(S.email||'')}">
@@ -102,7 +102,7 @@ function render(){
    :`<div class="m ${m.from_k3?'k3':'me'}">${esc(m.body)}<small>${tm(m.created_at)}</small></div>`).join('')||'<p class="sub">Loading your inbox…</p>'}</div>`;
   bar=S.joined?`<div class="bar"><input id="tx" placeholder="Message the K3nyan" maxlength="1000"><button class="b o" data-a="send">Send</button></div>`:''}
  if(S.v==='brand'){back=true;title='Your brand';const c=S.bcat||'';const oth=c&&!CATS.includes(c);const br=S.bdraft||{};
-  body=`<p class="sub" style="text-align:left;margin-top:18px">This shows on k3nya.com/brands with your green tick. Your email is never shown.</p>
+  body=`<p class="sub" style="text-align:left;margin-top:18px">This shows on k3nya.com/brands with your platinum-gold tick. Your email is never shown.</p>
   <label for="bn">Brand name</label><input id="bn" maxlength="60" value="${esc(br.name||'')}" placeholder="e.g. Nairobi Threads">
   <label for="bt">One line about you</label><input id="bt" maxlength="140" value="${esc(br.tagline||'')}" placeholder="What you sell, who you serve">
   <label>Category</label><div class="chips">${CATS.map(x=>`<button class="chip ${c===x?'on':''}" data-a="bcat" data-v="${x}">${x}</button>`).join('')}<button class="chip ${oth||c==='__o'?'on':''}" data-a="bcat" data-v="__o">Other</button></div>
@@ -120,7 +120,7 @@ async function stk(){
   if(!ok||!j.id){const m=j.error||'M-Pesa is busy. Try again in a minute.';if(S.v==='pay'){err(m);if(b){b.disabled=false;b.textContent='K3 Pay · KSh 1'}}else{S.v='fail';S.reason=m;render()}return}
   S.id=j.id;S.v='wait';render();watch()}
  catch(e){const m="Can't reach K3 right now. Check your internet.";if(S.v==='pay'){err(m);if(b){b.disabled=false;b.textContent='K3 Pay · KSh 1'}}else{S.v='fail';S.reason=m;render()}}}
-async function seatLine(){fetch(API+'/seats').then(r=>r.json()).then(s=>{const el=$('seatline');if(el)el.innerHTML=s.firstOpen?'🥇 № 001 is still open. <a href="/first/" style="color:inherit">See the first green tick</a>':'You\'ll hold green tick № '+String(s.taken+1).padStart(3,'0')}).catch(()=>{})}
+async function seatLine(){fetch(API+'/seats').then(r=>r.json()).then(s=>{const el=$('seatline');if(el)el.innerHTML=s.firstOpen?'Platinum-gold ticks start at № 002':'You\'ll hold platinum-gold tick № '+String(Math.max(2,s.taken+1)).padStart(3,'0')}).catch(()=>{})}
 async function card(){
  const b=$('go');if(b){b.disabled=true;b.textContent='Opening card checkout…'}
  try{const {ok,j}=await call('/card',{body:{email:S.email}});

@@ -29,10 +29,10 @@ input{width:100%;font:inherit;padding:12px;border:1.5px solid var(--line);border
 .card.gold .seat{color:#e8c26a}
 .empty{background:var(--card);border-radius:16px;padding:22px;text-align:center;margin-top:12px}
 .cta{display:inline-block;margin-top:12px;background:#0C2340;color:#fff;text-decoration:none;padding:12px 18px;border-radius:12px;font-weight:600;box-shadow:inset 0 -4px 0 #78BE20}
-</style></head><body><div class="app">
+</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F1EA"/><stop offset=".45" stop-color="#E5E4E2"/><stop offset="1" stop-color="#C9A227"/></linearGradient></defs></svg><div class="app">
 <header><a href="/join/" aria-label="Back">‹</a><b>Verified brands</b></header>
 <h1>Verified on K3</h1>
-<p class="sub">Every brand here holds a green tick from K3 Global.</p>
+<p class="sub">Every brand here holds a platinum-gold tick from K3 Global.</p>
 <input id="q" placeholder="Search brands, categories, countries" aria-label="Search">
 <div class="chips" id="cats"></div>
 <div id="out"><p class="sub">Loading…</p></div>
@@ -40,7 +40,8 @@ input{width:100%;font:inherit;padding:12px;border:1.5px solid var(--line);border
 <script>
 {
 const API='https://bnqowljyddlubldxhjgb.supabase.co/functions/v1/k3pay';
-const TICK='<svg class="tick" viewBox="0 0 24 24" aria-label="Verified"><circle cx="12" cy="12" r="11" fill="#1DB954"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const GREEN='<svg class="tick" viewBox="0 0 24 24" aria-label="The only green tick"><circle cx="12" cy="12" r="11" fill="#1DB954"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const TICK='<svg class="tick" viewBox="0 0 24 24" aria-label="Platinum-gold tick"><circle cx="12" cy="12" r="11" fill="url(#pg)" stroke="#B8902A" stroke-width="1"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#3a2c06" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let all=[],cat='';
 try{cat=sessionStorage.getItem('k3-brands-cat')||''}catch(e){}
@@ -51,10 +52,10 @@ function draw(){
  document.getElementById('cats').innerHTML=cats.length?['','...'].slice(0,1).concat(cats).map(c=>`<button class="chip ${c===cat?'on':''}" data-c="${esc(c)}">${c?esc(c):'All'}</button>`).join(''):'';
  const list=all.filter(b=>(!cat||b.category===cat)&&(!q||[b.name,b.tagline,b.category,b.country].join(' ').toLowerCase().includes(q)));
  const out=document.getElementById('out');
- if(!all.length){out.innerHTML=`<div class="empty"><div style="font-size:36px">🌍</div><b>No verified brands yet</b><p class="sub">The first brand with a green tick gets this whole page to itself.</p><a class="cta" href="/first/">Claim № 001 · the first green tick</a></div>`;return}
+ if(!all.length){out.innerHTML=`<div class="empty"><div style="font-size:36px">🌍</div><b>No verified brands yet</b><p class="sub">The first brand with a platinum-gold tick gets this whole page to itself.</p><a class="cta" href="/first/">Claim № 001 · the first green tick</a></div>`;return}
  if(!list.length){out.innerHTML=`<p class="sub">Nothing matches. Try another word.</p>`;return}
- out.innerHTML=`<div class="grid">${list.map(b=>`<div class="card ${b.seat===1?'gold':''}"><div class="seat">${b.seat?'№ '+String(b.seat).padStart(3,'0')+(b.seat===1?' · THE FIRST GREEN TICK':''):''}</div><div class="av">${esc((b.name||'?')[0].toUpperCase())}</div>
-  <div class="nm">${esc(b.name)}${TICK}</div>${b.tagline?`<div>${esc(b.tagline)}</div>`:''}
+ out.innerHTML=`<div class="grid">${list.map(b=>`<div class="card ${b.seat===1?'gold':''}"><div class="seat">${b.seat?'№ '+String(b.seat).padStart(3,'0')+(b.seat===1?' · THE K3NYAN · THE ONLY GREEN TICK':''):''}</div><div class="av">${esc((b.name||'?')[0].toUpperCase())}</div>
+  <div class="nm">${esc(b.name)}${b.seat===1?GREEN:TICK}</div>${b.tagline?`<div>${esc(b.tagline)}</div>`:''}
   <div class="meta">${[b.category,b.country].filter(Boolean).map(esc).join(' · ')}</div>
   ${safe(b.link)?`<a class="go" href="${esc(safe(b.link))}" target="_blank" rel="noopener nofollow">Visit</a>`:''}</div>`).join('')}</div>`}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(!c)return;cat=c.dataset.c;try{sessionStorage.setItem('k3-brands-cat',cat)}catch(x){}draw()});

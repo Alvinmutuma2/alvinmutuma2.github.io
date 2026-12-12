@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>№ 001 · The first green tick on K3</title>
+<title>№ 001 · The only green tick on K3</title>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-<meta name="description" content="There is only one first. The first K3 Global green tick: № 001, at the top of K3 for good.">
-<meta property="og:title" content="№ 001 · The first green tick on K3">
+<meta name="description" content="There is only one green tick on K3: № 001, held by the K3nyan. K3 Global brands get the platinum-gold tick.">
+<meta property="og:title" content="№ 001 · The only green tick on K3">
 <meta property="og:description" content="There is only one first. Claim № 001 on K3 Global.">
 <meta property="og:url" content="https://k3nya.com/first/"><meta property="og:type" content="website">
 <link rel="canonical" href="https://k3nya.com/first/">
@@ -49,23 +49,23 @@ h1 em{font-style:normal;color:var(--gold)}
 
 <div class="seal" aria-hidden="true"><div class="in">
  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1DB954"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
- <div class="no"><small>K3 GLOBAL</small>№ 001</div>
+ <div class="no"><small>THE K3NYAN</small>№ 001</div>
 </div></div>
 
 <h1>There is only<br>one <em>first.</em></h1>
-<p class="lead">The first green tick on K3. One brand will hold it, and the number never moves.</p>
+<p class="lead">№ 001 is the K3nyan's green tick. It is the only green tick on K3, and it was never for sale.</p>
 <div class="status" id="st"><i></i><span>Checking…</span></div>
 <div id="own"></div>
 
 <ul class="list">
- <li><span>🥇</span><span><b>№ 001, for good.</b> Every green tick after yours is numbered behind you: 002, 003, and on.</span></li>
- <li><span>👑</span><span><b>№ 001 forever. The top spot, you earn every season.</b> The number is history and never moves. Your place in the league comes from what you do on K3.</span></li>
- <li><span>✅</span><span><b>The green tick.</b> Given only after a real payment clears. It can't be bought any other way.</span></li>
+ <li><span>✅</span><span><b>The only green tick.</b> № 001 belongs to the K3nyan, first on K3. No one else will ever hold one.</span></li>
+ <li><span>🏅</span><span><b>Platinum-gold for K3 Global.</b> Every brand that joins K3 Global gets a platinum-gold tick, numbered from № 002 in the order they arrive.</span></li>
+ <li><span>👑</span><span><b>Your number never moves.</b> Your place in the league comes from what you do on K3.</span></li>
  <li><span>🔝</span><span><b>First in line</b> as K3 grids and communities roll out across Kenya.</span></li>
  <li><span>💬</span><span><b>A direct line to the K3nyan</b>, from day one.</span></li>
 </ul>
 
-<a class="cta" id="cta" href="/join/#global">Claim № 001 · $1,000,000</a>
+<a class="cta" id="cta" href="/join/#global">Get a platinum-gold tick · $1,000,000</a>
 <p class="fine">One payment by bank wire, confirmed by the K3nyan. No subscription, no renewal.</p>
 <div class="share"><button id="cp">Copy link</button><button id="sh">Share</button></div>
 </div>
@@ -76,13 +76,13 @@ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const st=document.getElementById('st'),own=document.getElementById('own'),cta=document.getElementById('cta');
 Promise.all([fetch(API+'/seats').then(r=>r.json()),fetch(API+'/brands').then(r=>r.json()).catch(()=>[])]).then(([s,bs])=>{
  const first=(Array.isArray(bs)?bs:[]).find(b=>b.seat===1);
- if(s&&s.firstOpen){st.querySelector('span').textContent='№ 001 is still open';return}
- st.classList.add('taken');st.querySelector('span').textContent=`№ 001 is taken · ${s.taken} green tick${s.taken===1?'':'s'} so far`;
- own.innerHTML=`<div class="owner"><div style="font:500 12px 'IBM Plex Mono',monospace;letter-spacing:3px;color:var(--gold)">HOLDER OF № 001</div><b>${first?esc(first.name):'Brand listing coming soon'}</b>${first&&first.tagline?`<p style="color:var(--mut);margin-top:4px">${esc(first.tagline)}</p>`:''}</div>`;
- cta.textContent=`Get green tick № ${String((s.taken||0)+1).padStart(3,'0')} · $1,000,000`;cta.classList.add('off');
-}).catch(()=>{st.querySelector('span').textContent='№ 001 · K3 Global'});
+ 
+ st.classList.add('taken');st.querySelector('span').textContent=`№ 001 · held by the K3nyan · ${Math.max(0,(s.taken||1)-1)} platinum-gold so far`;
+ own.innerHTML=`<div class="owner"><div style="font:500 12px 'IBM Plex Mono',monospace;letter-spacing:3px;color:var(--gold)">HOLDER OF № 001</div><b>The K3nyan</b></div>`;
+ cta.textContent=`Get platinum-gold tick № ${String(Math.max(2,(s.taken||0)+1)).padStart(3,'0')} · $1,000,000`;
+}).catch(()=>{st.querySelector('span').textContent='№ 001 · held by the K3nyan'});
 const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)};
 document.getElementById('cp').onclick=()=>{try{navigator.clipboard.writeText('https://k3nya.com/first').then(()=>toast('Link copied'),()=>toast('k3nya.com/first'))}catch(e){toast('k3nya.com/first')}};
-document.getElementById('sh').onclick=()=>{if(navigator.share)navigator.share({title:'№ 001 · The first green tick on K3',url:'https://k3nya.com/first'}).catch(()=>{});else document.getElementById('cp').click()};
+document.getElementById('sh').onclick=()=>{if(navigator.share)navigator.share({title:'№ 001 · The only green tick on K3',url:'https://k3nya.com/first'}).catch(()=>{});else document.getElementById('cp').click()};
 }
 </script></body></html>
