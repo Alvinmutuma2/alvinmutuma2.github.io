@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>K3 Groups · find yours</title>
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--card:light-dark(#f3f3f1,#1c1c1c);--ink:light-dark(#141414,#f2f2f2);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e6e6e3,#2e2e2e);--or:#f26207;--ok:light-dark(#0f7a3e,#3ccf7a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.app{max-width:480px;margin:0 auto;min-height:100vh}
+header{display:flex;align-items:center;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+header span{flex:1}header span b{font-weight:600}
+.ib{border:0;background:none;color:var(--ink);font:inherit;font-size:19px;min-width:44px;min-height:44px;border-radius:10px;cursor:pointer}.ib:disabled{opacity:.25}
+main{padding:12px 14px 30px}
+.search{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:var(--or);border-color:var(--or);color:#fff}
+.g{display:flex;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.ic{width:46px;height:46px;border-radius:12px;background:var(--card);display:grid;place-items:center;font-size:22px;flex:none}
+.g .t{flex:1}.g b{font-weight:600}.mut{color:var(--mut);font-size:14px}
+.pr{font-size:14px;font-weight:600;text-align:right;white-space:nowrap}
+.badge{display:inline-block;font-size:11px;border-radius:6px;padding:1px 7px;margin-top:3px;background:var(--card);color:var(--mut)}
+.badge.v{color:var(--ok)}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:14px 0}
+.row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}.row:last-child{border:0}
+h1{font-size:24px;margin:14px 0 2px;font-weight:600}
+.b{display:block;width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:500;padding:12px;cursor:pointer;margin:8px 0;text-align:center;text-decoration:none}
+.b.o{background:var(--or);border-color:var(--or);color:#fff}
+input.n{width:100%;font:inherit;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gd{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:9}.gd[hidden]{display:none}
+.gb{background:var(--bg);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:20px}
+.dots{display:flex;gap:6px;margin:12px 0}.dots i{width:6px;height:6px;border-radius:3px;background:var(--line)}.dots i.on{background:var(--or);width:18px}
+.two{display:flex;gap:8px}.two .b{margin:0}
+</style></head><body>
+<div class="app">
+<header><button class="ib" id="bk" aria-label="Back">‹</button><span><b>k3nya.com</b>/groups</span><button class="ib" id="hp" aria-label="How it works">?</button><button class="ib" id="rs" aria-label="Start over">↺</button></header>
+<main id="m"></main>
+</div>
+<div class="gd" id="gd" hidden><div class="gb" id="gb"></div></div>
+<script>
+// one thing per group · fee in KSh · per = month/term/game/event · cap = members · v = how it's verified (photo ranks higher)
+const GR=[
+ ['K3 Home Plan','🏠','home','Cleaning, meal prep, diet and gym in one monthly plan.',30000,'month',40,'Photo of every clean and every meal'],
+ ['Campus circle','🎓','learn','40 people learning together, one fee per term.',40000,'term',40,'Attendance photo each session'],
+ ['Golf club','⛳','sport','Tee times, a coach and a group round every weekend.',15000,'month',40,'Scorecard photo each round'],
+ ['Meal prep & diets','🥗','home','Your week of meals cooked to your diet and delivered.',12000,'month',40,'Photo of every meal box'],
+ ['Mama fua chama','🧺','work','Pick cleaning and laundry jobs posted near you. Paid by M-Pesa.',1,'join',200,'Laundry basket photo before and after'],
+ ['Car wash crew','🚗','work','Wash cars at homes and offices. Bookings come to you.',1,'join',100,'Photo of the car before and after'],
+ ['Timber buyers','🪵','trade','Buy timber by the foot with the price worked out for you.',1,'join',500,'Photo of the stock before loading'],
+ ['Gym package','🏋️','sport','A gym, a trainer and a group session every week.',5000,'month',60,'Check-in photo each session'],
+ ['Bachelors\' table','🍽️','social','Men cooking, eating and planning life together, once a week.',4000,'month',30,'Verified in person'],
+ ['Singles 30+','💬','social','Adults 30 and over. Dinners, hikes and events to meet people.',3000,'month',60,'ID check, verified in person'],
+ ['Ballers club','🏀','sport','Pickup basketball and football with a fixed weekly court.',3000,'month',40,'Verified in person'],
+ ['Jogging investors','🏃','sport','Run together on Saturdays, save together into one goal.',2000,'month',40,'Run photo each Saturday'],
+ ['Events crew','🎟️','social','Concerts, shows and nights out, tickets bought as a group.',1500,'event',100,'Ticket on K3'],
+ ['Club table','🥂','social','Split a table or a bottle, each pays their share first.',2000,'night',10,'Paid on K3 before the night'],
+ ['Five-a-side team','⚽','sport','Pool pitch money, play cups, ride to games together.',300,'game',10,'Verified in person'],
+ ['Nduthi stage','🏍️','work','Rides and deliveries for K3 jobs from your stage.',1,'join',50,'Chairman vouches, certified in person'],
+ ['Home caregivers','🩺','work','Home visits and care jobs, priced by area.',1,'join',50,'ID and certificate seen in person'],
+ ['Shop owners','🏪','trade','Keep your books and deni on K3, share suppliers.',1,'join',500,'Daily close on K3']
+];
+const CATS=[['top','Top'],['v','Photo-verified'],['home','Home'],['sport','Sport'],['social','Social'],['work','Work'],['trade','Trade'],['learn','Learn']];
+const PER_MONTH={month:1,term:1/3,game:8,event:1,night:2,join:0};
+const KEY='k3groups.v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!S)S={st:['list'],q:'',cat:'top',open:null,seen:false,tb:{size:'2×4',len:12,pcs:10,ppf:''}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ksh=n=>'KSh '+Math.round(n).toLocaleString();
+const photo=g=>/photo/i.test(g[7]);
+const potential=g=>g[4]*(PER_MONTH[g[5]]||0)*g[6]; // monthly revenue if the group fills
+const score=g=>(photo(g)?2:1)*Math.max(potential(g),g[6]*50);
+const fee=g=>g[5]==='join'?'KSh 1 to join':ksh(g[4])+' / '+g[5];
+function list(){
+ const q=S.q.trim().toLowerCase();
+ let L=GR.filter(g=>!q||(g[0]+' '+g[3]+' '+g[2]).toLowerCase().includes(q));
+ if(S.cat==='v')L=L.filter(photo); else if(S.cat!=='top')L=L.filter(g=>g[2]===S.cat);
+ L.sort((a,b)=>score(b)-score(a));
+ return `<input class="search" id="q" placeholder="Search: cleaning, golf, singles, timber…" value="${esc(S.q)}" aria-label="Search groups">
+ <div class="chips">${CATS.map(c=>`<button class="chip ${S.cat===c[0]?'on':''}" data-cat="${c[0]}">${c[1]}</button>`).join('')}<button class="chip" data-a="other">Other</button></div>
+ <p class="mut" style="margin:8px 0 0">${S.cat==='top'?'Ranked by photo proof and what the group can earn.':''} All groups are new in the Kenya trial. Be among the first members.</p>`+
+ (L.length?L.map(g=>`<div class="g" data-g="${esc(g[0])}"><div class="ic">${g[1]}</div><div class="t"><b>${esc(g[0])}</b><div class="mut">${esc(g[3])}</div>
+  <span class="badge ${photo(g)?'v':''}">${photo(g)?'📷 Photo-verified':'✓ Verified in person'}</span></div><div class="pr">${fee(g)}</div></div>`).join('')
+ :`<div class="card">No group for "${esc(S.q)}" yet.<a class="b o" href="/chat?g=${encodeURIComponent(S.q)}">Ask K3 to start it</a></div>`);
+}
+function timber(){const t=S.tb,ppf=+t.ppf||0,ft=(+t.len||0)*(+t.pcs||0);
+ return `<div class="card"><b>Timber calculator</b>
+ <div class="chips">${['2×2','2×3','2×4','4×4','1×6'].map(s=>`<button class="chip ${t.size===s?'on':''}" data-sz="${s}">${s}</button>`).join('')}<button class="chip" data-a="osz">Other</button></div>
+ <div class="grid2"><label class="mut">Length (ft)<input class="n" id="tl" inputmode="numeric" value="${esc(t.len)}"></label><label class="mut">Pieces<input class="n" id="tp" inputmode="numeric" value="${esc(t.pcs)}"></label></div>
+ <label class="mut">Price per foot (KSh)<input class="n" id="tf" inputmode="numeric" placeholder="Your yard's price" value="${esc(t.ppf)}"></label>
+ <div class="row" style="margin-top:8px"><span>${esc(t.size)} · ${ft.toLocaleString()} running feet</span><b>${ppf?ksh(ft*ppf):'Add price per foot'}</b></div></div>`}
+function detail(){const g=GR.find(x=>x[0]===S.open);if(!g)return list();
+ const pot=potential(g);
+ return `<div style="font-size:40px;margin-top:10px">${g[1]}</div><h1>${esc(g[0])}</h1><p class="mut" style="margin:0">${esc(g[3])}</p>
+ <div class="card"><div class="row"><span>Price</span><b>${fee(g)}</b></div><div class="row"><span>Group size</span><span>up to ${g[6]}</span></div>
+ <div class="row"><span>How members are verified</span><span style="text-align:right">${esc(g[7])}</span></div>
+ ${pot?`<div class="row"><span>When full, the group earns</span><span>${ksh(pot)} / month</span></div>`:`<div class="row"><span>Earnings</span><span>Per job, split 50/50</span></div>`}
+ <div class="row"><span>Members now</span><span>New · open</span></div></div>
+ ${g[0]==='Timber buyers'?timber():''}
+ <a class="b o" href="/chat?g=${encodeURIComponent(g[0])}&d=${encodeURIComponent(g[3])}">Join this group</a>
+ <a class="b" href="https://wa.me/254759610468?text=${encodeURIComponent('Question about '+g[0]+' on K3')}" target="_blank" rel="noopener">Ask the K3nyan first</a>`}
+function R(){const v=S.st[S.st.length-1];$('m').innerHTML=v==='detail'?detail():list();$('bk').disabled=S.st.length<2;
+ const q=$('q');if(q){q.oninput=()=>{S.q=q.value;save();const p=q.selectionStart;R();const n=$('q');n.focus();n.setSelectionRange(p,p)}}
+ ['tl','tp','tf'].forEach(id=>{const e=$(id);if(e)e.onchange=()=>{S.tb[{tl:'len',tp:'pcs',tf:'ppf'}[id]]=e.value;save();R()}});
+ if(!S.seen)guide(0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cat],[data-g],[data-a],[data-sz]');if(!b)return;const d=b.dataset;
+ if(d.cat){S.cat=d.cat;save();R()} else if(d.g){S.open=d.g;S.st.push('detail');save();R();scrollTo(0,0)}
+ else if(d.sz){S.tb.size=d.sz;save();R()}
+ else if(d.a==='osz'){const s=prompt('Timber size (e.g. 3×4)');if(s){S.tb.size=s;save();R()}}
+ else if(d.a==='other'){const s=prompt('What group are you looking for?');if(s){S.q=s;S.cat='top';save();R()}}});
+$('bk').onclick=()=>{if(S.st.length>1){S.st.pop();save();R()}};
+$('rs').onclick=()=>{if(confirm('Start over?')){S={st:['list'],q:'',cat:'top',open:null,seen:true,tb:{size:'2×4',len:12,pcs:10,ppf:''}};save();R()}};
+$('hp').onclick=()=>guide(0);
+const G=[['Find your people','Search for a group or browse by type. Each group does one thing: cleaning, golf, football, timber, meeting people.'],
+ ['Proof ranks first','Groups that verify with photos (a laundry basket, a meal box, a car) rank highest. Trust is what keeps them on top.'],
+ ['Join through K3','Tap Join. K3 asks your area and your role, and the Alvinian Law applies: 50/50, fair prices, nobody below their floor.']];
+function guide(i){$('gd').hidden=false;$('gb').innerHTML=`<b style="font-size:18px">${G[i][0]}</b><p class="mut" style="margin:6px 0 0;font-size:15px">${G[i][1]}</p><div class="dots">${G.map((_,j)=>`<i class="${i===j?'on':''}"></i>`).join('')}</div><div class="two">${i?`<button class="b" onclick="guide(${i-1})">Back</button>`:''}<button class="b o" onclick="${i<G.length-1?`guide(${i+1})`:'endG()'}">${i<G.length-1?'Next':'Start'}</button></div>`}
+function endG(){S.seen=true;save();$('gd').hidden=true}
+R();
+</script></body></html>
