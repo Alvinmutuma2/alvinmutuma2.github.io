@@ -65,7 +65,7 @@ const GR=[
  ['Affiliate sellers','🔗','shop','Sell products above the maker\'s floor price with your own link.',1,'join',1000,'Every sale tracked on K3'],
  ['Group buying','🛒','shop','Buy together, get the bulk price, split the delivery.',1,'join',500,'Order and delivery photo']
 ];
-const CERT=[]; // chamas the K3nyan's green tick has certified in person; until then they are Makers
+const CERT=[]; // chamas claimed by a real owner and ticked by the K3nyan; the rest are run by AI and for sale
 const BS={'K3 Home Plan':['Get a clean home, meals and gym, one fee','Work as a cleaner, cook or trainer'],'Campus circle':['Join a class','Teach a class'],'Golf club':['Play and learn','Coach or caddie'],'Meal prep & diets':['Get your week of meals','Cook for members'],'Mama fua chama':['Book a mama fua','Get cleaning jobs'],'Car wash crew':['Book a wash','Get wash jobs'],'Timber buyers':['Buy timber by the foot','Sell your timber'],'Gym package':['Train with a group','Train members'],"Bachelors' table":['Join the table','Host a dinner'],'Singles 30+':['Meet people','Host an event'],'Ballers club':['Play weekly','Run the court'],'Jogging investors':['Run and save','Lead the runs'],'Events crew':['Get tickets as a group','Sell your event'],'Club table':['Share a table','Host a table'],'Five-a-side team':['Play and pay your share','Run a team or a cup'],'Nduthi stage':['Get a safe ride','Get rides and deliveries'],'Home caregivers':['Book a caregiver','Get care jobs'],'Shop owners':['Buy from clean-book shops','List your shop'],'Software devs':['Hire a developer','Get dev contracts'],'Hackathon crew':['Join a sprint','Sponsor a sprint'],'AI builders':['Get an AI tool built','Sell your AI builds'],'Affiliate sellers':['Buy through a seller','Earn by selling'],'Group buying':['Join a group order','Supply a group order']};
 const CATS=[['top','Top'],['v','Photo-verified'],['home','Home'],['work','Work'],['tech','Tech'],['shop','Shopping'],['sport','Sport'],['social','Social'],['trade','Trade'],['learn','Learn']];
 const PER_MONTH={month:1,term:1/3,game:8,event:1,night:2,join:0};
@@ -87,7 +87,7 @@ function list(){
  <div class="chips">${CATS.map(c=>`<button class="chip ${S.cat===c[0]?'on':''}" data-cat="${c[0]}">${c[1]}</button>`).join('')}<button class="chip" data-a="other">Other</button></div>
  <p class="mut" style="margin:8px 0 0">${S.cat==='top'?'Ranked by photo proof and what the group can earn.':''} All groups are new in the Kenya trial. Be among the first members.</p>`+
  (L.length?L.map(g=>`<div class="g" data-g="${esc(g[0])}"><div class="ic">${g[1]}</div><div class="t"><b>${esc(g[0])}</b><div class="mut">${esc(g[3])}</div>
-  <div style="font-size:14px;font-weight:500;color:var(--or)">${esc((BS[g[0]]||[])[S.mode==='sell'?1:0]||'')}</div><span class="badge ${photo(g)?'v':''}">${photo(g)?'📷 Photo-verified':'✓ Verified in person'}</span> ${CERT.includes(g[0])?'<span class="badge v">✅ K3 Certified</span>':'<span class="badge">Maker · run by owner + agent</span>'}</div><div class="pr">${fee(g)}</div></div>`).join('')
+  <div style="font-size:14px;font-weight:500;color:var(--or)">${esc((BS[g[0]]||[])[S.mode==='sell'?1:0]||'')}</div><span class="badge ${photo(g)?'v':''}">${photo(g)?'📷 Photo-verified':'✓ Verified in person'}</span> ${CERT.includes(g[0])?'<span class="badge v">✅ Claimed · run by its owner</span>':'<span class="badge">🤖 AI-run · for sale</span>'}</div><div class="pr">${fee(g)}</div></div>`).join('')
  :`<div class="card">No group for "${esc(S.q)}" yet.<a class="b o" href="/chat?g=${encodeURIComponent(S.q)}">Ask K3 to start it</a></div>`);
 }
 function timber(){const t=S.tb,ppf=+t.ppf||0,ft=(+t.len||0)*(+t.pcs||0);
@@ -103,8 +103,9 @@ function detail(){const g=GR.find(x=>x[0]===S.open);if(!g)return list();
  <div class="row"><span>How members are verified</span><span style="text-align:right">${esc(g[7])}</span></div>
  ${pot?`<div class="row"><span>When full, the group earns</span><span>${ksh(pot)} / month</span></div>`:`<div class="row"><span>Earnings</span><span>Per job, split 50/50</span></div>`}
  <div class="row"><span>Members now</span><span>New · open</span></div>
- <div class="row"><span>Run by</span><span style="text-align:right">The chama owner + its K3 agent</span></div>
- <div class="row"><span>Status</span><span>${CERT.includes(g[0])?'✅ K3 Certified':'Maker · not yet certified'}</span></div></div>
+ <div class="row"><span>Run by</span><span style="text-align:right">${CERT.includes(g[0])?'Its owner, with a K3 agent':'AI, keeping the seat warm'}</span></div>
+ <div class="row"><span>Status</span><span>${CERT.includes(g[0])?'✅ Claimed':'🤖 For sale'}</span></div></div>
+ ${CERT.includes(g[0])?'':`<a class="b" href="https://wa.me/254759610468?text=${encodeURIComponent('I want to claim the '+g[0]+' chama on K3')}" target="_blank" rel="noopener">Claim this chama<small style="display:block;color:var(--mut);font-size:13px">Run it yourself and earn its 50%. The AI hands over the keys.</small></a>`}
  ${g[0]==='Timber buyers'?timber():''}
  <a class="b o" href="/chat?g=${encodeURIComponent(g[0])}&d=${encodeURIComponent(g[3])}">${esc((BS[g[0]]||[])[S.mode==='sell'?1:0]||'Join this group')}</a>
  <a class="b" href="https://wa.me/254759610468?text=${encodeURIComponent('Question about '+g[0]+' on K3')}" target="_blank" rel="noopener">Ask the K3nyan first</a>`}
