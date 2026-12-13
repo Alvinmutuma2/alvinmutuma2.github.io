@@ -83,7 +83,7 @@ function list(){
  let L=GR.filter(g=>!q||(g[0]+' '+g[3]+' '+g[2]).toLowerCase().includes(q));
  if(S.cat==='v')L=L.filter(photo); else if(S.cat!=='top')L=L.filter(g=>g[2]===S.cat);
  L.sort((a,b)=>score(b)-score(a));
- return `<div class="chips" style="padding-top:0"><button class="chip ${S.mode!=='sell'?'on':''}" data-mode="buy">I want to buy</button><button class="chip ${S.mode==='sell'?'on':''}" data-mode="sell">I want to sell</button><button class="chip" data-a="other">Other</button></div><input class="search" id="q" placeholder="Search: cleaning, golf, singles, timber…" value="${esc(S.q)}" aria-label="Search groups">
+ return `<div class="chips" style="padding-top:0"><button class="chip ${S.mode!=='sell'?'on':''}" data-mode="buy">I want to buy</button><button class="chip ${S.mode==='sell'?'on':''}" data-mode="sell">I want to sell</button><button class="chip" data-a="other">Other</button><a class="chip" href="/rank" style="text-decoration:none">🏆 Rank</a></div><input class="search" id="q" placeholder="Search: cleaning, golf, singles, timber…" value="${esc(S.q)}" aria-label="Search groups">
  <div class="chips">${CATS.map(c=>`<button class="chip ${S.cat===c[0]?'on':''}" data-cat="${c[0]}">${c[1]}</button>`).join('')}<button class="chip" data-a="other">Other</button></div>
  <p class="mut" style="margin:8px 0 0">${S.cat==='top'?'Ranked by photo proof and what the group can earn.':''} All groups are new in the Kenya trial. Be among the first members.</p>`+
  (L.length?L.map(g=>`<div class="g" data-g="${esc(g[0])}"><div class="ic">${g[1]}</div><div class="t"><b>${esc(g[0])}</b><div class="mut">${esc(g[3])}</div>

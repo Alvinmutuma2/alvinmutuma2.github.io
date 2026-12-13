@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>K3 Rank · chamas by money made</title>
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--card:light-dark(#f3f3f1,#1c1c1c);--ink:light-dark(#141414,#f2f2f2);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e6e6e3,#2e2e2e);--or:#f26207;--ok:light-dark(#0f7a3e,#3ccf7a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.app{max-width:480px;margin:0 auto;min-height:100vh}
+header{display:flex;align-items:center;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+header span{flex:1}header span b{font-weight:600}
+.ib{border:0;background:none;color:var(--ink);font:inherit;font-size:19px;min-width:44px;min-height:44px;border-radius:10px;cursor:pointer;text-decoration:none;display:grid;place-items:center}
+main{padding:12px 14px 30px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:4px 0 8px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:var(--or);border-color:var(--or);color:#fff}
+.r{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.no{font:500 15px "IBM Plex Mono",monospace;color:var(--mut);width:52px;flex:none}
+.no.top{color:var(--or)}
+.t{flex:1}.t b{font-weight:600}.mut{color:var(--mut);font-size:13px}
+.m{text-align:right;font-weight:600;white-space:nowrap}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:12px 0;font-size:15px}
+.b{display:block;width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:500;padding:11px;cursor:pointer;margin:8px 0;text-align:center;text-decoration:none}
+</style></head><body>
+<div class="app">
+<header><a class="ib" href="/groups" aria-label="Back to groups">‹</a><span><b>k3nya.com</b>/rank</span><button class="ib" id="hp" aria-label="How ranking works">?</button><button class="ib" id="rs" aria-label="Start over">↺</button></header>
+<main id="m"><p class="mut">Loading the ranks…</p></main>
+</div>
+<script>
+const API='https://bnqowljyddlubldxhjgb.supabase.co/rest/v1/k3_rank_public?select=*', KEY='sb_publishable_iwHN5nCoq8LU9Z20ER8SSw_G5GQ7key';
+const SK='k3rank.v1'; let S;try{S=JSON.parse(localStorage.getItem(SK))}catch(e){} if(!S)S={f:'green',q:'',help:false};
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ksh=n=>'KSh '+Math.round(n||0).toLocaleString();
+let ROWS=null, ERR='';
+async function load(){try{const r=await fetch(API,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});if(!r.ok)throw 0;ROWS=await r.json()}catch(e){ERR='Could not load the ranks. Check your connection and pull to refresh.'}R()}
+function R(){const m=document.getElementById('m');
+ if(ERR){m.innerHTML=`<div class="card">${ERR}</div>`;return} if(!ROWS)return;
+ const all=[...ROWS].sort((a,b)=>b.score-a.score||b.money_30d-a.money_30d||a.name.localeCompare(b.name));
+ all.forEach((r,i)=>r.no=i+1); // the number is the chama's place among ALL chamas
+ const q=S.q.trim().toLowerCase();
+ let L=all.filter(r=>S.f==='all'||(S.f==='green'?r.green_tick:!r.green_tick)).filter(r=>!q||(r.name+' '+r.category).toLowerCase().includes(q));
+ const total=all.reduce((s,r)=>s+r.money_30d,0);
+ m.innerHTML=`<div class="chips"><button class="chip ${S.f==='green'?'on':''}" data-f="green">✅ Green tick</button><button class="chip ${S.f==='sale'?'on':''}" data-f="sale">🤖 For sale</button><button class="chip ${S.f==='all'?'on':''}" data-f="all">All</button><button class="chip" data-f="other">Other</button></div>
+ ${q?`<p class="mut">Showing "${esc(S.q)}" · <a href="#" data-clear>clear</a></p>`:''}
+ <p class="mut" style="margin:4px 0 0">Ranked by money paid through K3 in the last 30 days. Photo proof and the green tick each double a chama's score. All chamas together: ${ksh(total)}.</p>`+
+ (S.help?`<div class="card">№ is each chama's place among all ${all.length}. Money counts only contracts paid on K3, never a typed number. Claim a chama on the groups page to run it and earn its 50%.</div>`:'')+
+ (L.length?L.map(r=>`<div class="r"><div class="no ${r.no<=3&&r.money_30d>0?'top':''}">№ ${r.no}</div><div class="t"><b>${esc(r.name)}</b> ${r.green_tick?'✅':'🤖'}<div class="mut">${r.contracts_30d} contract${r.contracts_30d===1?'':'s'} · ${r.photo?'📷 photo proof':'verified in person'}</div></div><div class="m">${ksh(r.money_30d)}</div></div>`).join('')
+ :`<div class="card">${S.f==='green'?'No green ticks yet. Every chama is still run by AI and for sale.':'Nothing here yet.'}</div><button class="b" data-f="all">Show all ${all.length} chamas</button><a class="b" href="/groups">Claim a chama</a>`);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-f],[data-clear]');if(!b)return;e.preventDefault();
+ if(b.dataset.clear!==undefined){S.q='';save();return R()}
+ const f=b.dataset.f;if(f==='other'){const q=prompt('Search a chama or a field (e.g. medics, tech)');if(q){S.q=q;S.f='all'}}else S.f=f;save();R()});
+document.getElementById('hp').onclick=()=>{S.help=!S.help;save();R()};
+document.getElementById('rs').onclick=()=>{S={f:'green',q:'',help:false};save();R()};
+load();
+</script></body></html>
