@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>K3 Chamas · money and performance</title>
+<meta name="description" content="Every K3 chama: the money it brings in, its contracts, its price to own, and how bids for ownership work in 2027.">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--card:light-dark(#f3f3f1,#1c1c1c);--ink:light-dark(#141414,#f2f2f2);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e6e6e3,#2e2e2e);--or:#1f9d55;--ok:light-dark(#0f7a3e,#3ccf7a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.app{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:40px}
+header{display:flex;align-items:center;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+header b{flex:1;font-weight:600}
+.ib{border:0;background:none;color:var(--ink);font-size:19px;min-width:44px;min-height:44px;border-radius:10px;text-decoration:none;display:grid;place-items:center;cursor:pointer}
+main{padding:14px}
+h1{font-size:30px;line-height:1.1;margin:6px 0 6px}
+.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.row:first-of-type{border-top:0}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px}.steps b{display:block;font-size:20px}
+.steps .on{border-color:var(--or)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:40px}.chip.on{border-color:var(--or);color:var(--or)}
+input{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+label{display:block;font-size:13px;color:var(--mut);margin-top:8px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.big{font:600 26px "IBM Plex Mono",monospace}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div class="app">
+<header><a class="ib" href="/groups" aria-label="Back">‹</a><b>K3 Chamas</b><a class="ib" href="/kitenzi" aria-label="Kitenzi">✅</a></header>
+<main>
+<h1>Chamas: the money they make, and who will own them</h1>
+<p class="mut">Every chama on K3, ranked by real money from contracts. Today K3 agents run them. From 2028, owners do.</p>
+
+<div class="steps">
+ <div class="on"><b>2026</b>K3 agents run every chama. Prices are shown. Money is tracked.</div>
+ <div><b>2027</b>Bids open. A group bids for a chama it wants to own.</div>
+ <div><b>2028</b>Winners own their chama and its 50% of every contract.</div>
+</div>
+
+<div class="card"><b>What wins a bid in 2027</b>
+ <div class="row"><span>Contract money raised in the chama</span><span>most weight</span></div>
+ <div class="row"><span>Savings the group already holds</span><span>strong</span></div>
+ <div class="row"><span>Pledges, paid in once the green tick comes</span><span>strong</span></div>
+ <div class="row"><span>Registered chama (Social Development)</span><span>trusted more</span></div>
+ <div class="row"><span>Members certified in person</span><span>needed</span></div>
+</div>
+
+<div class="card"><b>How a K3 chama works</b>
+ <div class="row"><span>Joining</span><span>KSh 2,000 once</span></div>
+ <div class="row"><span>K3 members (joined with KSh 1)</span><span>pledge it, pay after the green tick</span></div>
+ <div class="row"><span>Contributions</span><span>the members set them, e.g. KSh 500 a week</span></div>
+ <div class="row"><span>Merry-go-round</span><span>each member takes the pot in turn</span></div>
+ <div class="row"><span>Dividends</span><span>the chama's 50% of jobs, shared by its rules</span></div>
+ <div class="row"><span>Pledges</span><span>held, released only after the green tick</span></div>
+ <p class="mut" style="margin:8px 0 0">Like the mama chamas many of us grew up with: money that would sit idle works for the group. K3 records every shilling. The chama decides what to do with it.</p>
+</div>
+
+<div class="card"><b>Work out a chama's money</b>
+ <div class="grid2"><label>Members<input id="m" inputmode="numeric" value="20"></label><label>Contribution per week, KSh<input id="c" inputmode="numeric" value="500"></label></div>
+ <div class="grid2"><label>Jobs a month<input id="j" inputmode="numeric" value="40"></label><label>Average job, KSh<input id="a" inputmode="numeric" value="1800"></label></div>
+ <div class="row" style="margin-top:10px"><span>Saved in a year</span><b id="o1"></b></div>
+ <div class="row"><span>Merry-go-round pot each week</span><b id="o2"></b></div>
+ <div class="row"><span>Chama's 50% of jobs, a year</span><b id="o3"></b></div>
+ <div class="row"><span>Per member, a year (savings + dividends)</span><b id="o4"></b></div>
+</div>
+
+<h2 style="font-size:20px;margin:20px 0 4px">Every chama, by money made</h2>
+<div class="chips" id="cats"></div>
+<div id="list"><div class="card mut">Loading…</div></div>
+<p class="mut">Price to own is K3's starting price before bids. Money and contracts are the last 30 days, from K3 Pay only.</p>
+</main></div>
+<script>
+{
+const API='https://bnqowljyddlubldxhjgb.supabase.co/rest/v1/k3_rank_public?select=*',KEY='sb_publishable_iwHN5nCoq8LU9Z20ER8SSw_G5GQ7key';
+const $=id=>document.getElementById(id),ksh=n=>'KSh '+Math.round(n).toLocaleString('en-KE'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ROWS=[],cat='all';
+function calc(){const m=+$('m').value||0,c=+$('c').value||0,j=+$('j').value||0,a=+$('a').value||0;
+ $('o1').textContent=ksh(m*c*52);$('o2').textContent=ksh(m*c);$('o3').textContent=ksh(j*a*12/2);$('o4').textContent=m?ksh((m*c*52+j*a*6)/m):'—'}
+['m','c','j','a'].forEach(i=>$(i).addEventListener('input',calc));calc();
+const own=r=>Math.max(50000,Math.round((r.money_30d||0)*12*3/1000)*1000);
+function R(){const cats=['all',...new Set(ROWS.map(r=>r.category).filter(Boolean))];
+ $('cats').innerHTML=cats.map(c=>`<button class="chip ${c===cat?'on':''}" data-c="${esc(c)}">${c==='all'?'All':esc(c[0].toUpperCase()+c.slice(1))}</button>`).join('')+'<a class="chip" href="/groups" style="text-decoration:none;display:inline-grid;place-items:center">Other</a>';
+ const L=ROWS.filter(r=>cat==='all'||r.category===cat).sort((a,b)=>(b.money_30d||0)-(a.money_30d||0)||(b.score||0)-(a.score||0));
+ $('list').innerHTML=L.length?L.map((r,i)=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>${i+1}. ${esc(r.name)} ${r.green_tick?'✅':''}</b><span class="tag">${r.green_tick?'Owned':'🤖 Agent-run · for sale'}</span></div>
+  <div class="row"><span>Money in, last 30 days</span><span>${ksh(r.money_30d||0)}</span></div>
+  <div class="row"><span>Contracts, last 30 days</span><span>${r.contracts_30d||0}</span></div>
+  <div class="row"><span>Price to own</span><b>${r.green_tick?'—':ksh(own(r))}</b></div>
+  ${r.green_tick?'':`<div class="row"><span>Bids</span><span>open in 2027 · <a href="https://wa.me/254759610468?text=${encodeURIComponent('I want to bid for the '+r.name+' chama in 2027')}" target="_blank" rel="noopener">register interest</a></span></div>`}</div>`).join(''):'<div class="card mut">No chamas here yet.</div>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;R()}});
+fetch(API,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{ROWS=d;R()}).catch(()=>{$('list').innerHTML='<div class="card mut">Could not load the chamas. Check your connection and refresh.</div>'});
+}
+</script></body></html>

@@ -72,6 +72,12 @@ function choose(e){hist.push(JSON.stringify(S));S.end=e;
  if(e==='save'){u('I want to join, but no funds right now');k('No problem. Start your Boma Wallet and save toward it at your own pace.\n\nYour money stays in your own M-Pesa. K3 never holds or moves it. Boma only records every shilling you set aside, so nothing can be lost.')}
  if(e==='nvm'){u('Never mind');k('Sawa. Nothing lost but 1 bob.\nThe door stays open. Come back any time and tell me which community you want.')}
  S.st=4;save();R()}
+function tok(){try{return (JSON.parse(localStorage.getItem('k3-msg-v1'))||{}).token||null}catch(e){return null}}
+async function seat(){const b=$('cj');if(b){b.disabled=true;b.firstChild.textContent='Taking your seat…'}
+ try{const r=await fetch('https://bnqowljyddlubldxhjgb.supabase.co/functions/v1/k3pay/chama-join',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok()},body:JSON.stringify({chama:S.com})});const j=await r.json().catch(()=>({}));
+  if(r.ok){k(j.already?`You already have a seat in ${S.com}.`:`✓ You're in ${S.com}. Your KSh 2,000 is a pledge, due once the chama earns its green tick. A note is in your K3 inbox.`);S.st=5}
+  else k(j.error||'Could not take the seat. Try again.')}catch(e){k("Can't reach K3 right now. Check your internet.")}
+ save();R()}
 function inv(){return `<button class="b" id="inv">Bring my people<small>Invite contacts to ${esc(S.com)}</small></button>`}
 async function invite(){const link='https://k3nya.com/chat?g='+encodeURIComponent(S.com), msg=`Join me in ${S.com} on K3: ${link}`;
  try{if('contacts' in navigator&&navigator.contacts.select){const c=await navigator.contacts.select(['name','tel'],{multiple:true});
@@ -91,18 +97,19 @@ function R(){
   <button class="b" data-e="save">Want to join, but no funds yet<small>Save toward it in your Boma Wallet</small></button>
   <button class="b" data-e="nvm">Never mind<small>Your loss is just 1 bob</small></button>
   <button class="b" data-o="Tell me what's on your mind below.">Other<small>Ask something first</small></button></div>`;
+ if(S.st===5)a=`<div class="chips"><a class="chip" href="/kitenzi" style="text-decoration:none">Open Kitenzi →</a><a class="chip" href="/groups" style="text-decoration:none">More groups</a><a class="chip" href="/join" style="text-decoration:none">My K3 inbox</a></div>`;
  if(S.st===4){const who=`${S.com} · ${S.area} · ${S.role}`;
   if(S.end==='pay')a=`<div class="pick"><div class="law"><b>The Alvinian Law</b><ol style="margin:6px 0 0;padding-left:18px">
    <li>Every contract through K3 is split 50/50.</li><li>Price follows the market and the area, never below the worker's floor.</li>
    <li>Each person sees only their part.</li><li>VAT goes to the nation on every job.</li><li>It all began with one shilling.</li></ol></div>
-   <a class="b o" href="/join">Pay K3 and join<small>M-Pesa · your key arrives in your K3 inbox</small></a>
+   ${tok()?`<button class="b o" id="cj">Take my seat · pledge KSh 2,000<small>You pay it only once this chama earns its green tick.</small></button>`:`<a class="b o" href="/join?next=${encodeURIComponent('/chat?g='+S.com)}">Join K3 for KSh 1, then take your seat<small>A chama seat is KSh 2,000 once. K3 members pledge it and pay after the green tick.</small></a>`}
    <a class="b" href="${waLink('Joining K3: '+who)}" target="_blank" rel="noopener">Tell the K3nyan I'm joining<small>Opens WhatsApp</small></a>${inv()}</div>`;
   if(S.end==='save')a=`<div class="pick"><a class="b o" href="/wallet">Open my Boma Wallet<small>Only you can open it</small></a>
    <a class="b" href="${waLink('Saving to join K3: '+who)}" target="_blank" rel="noopener">Tell the K3nyan I'm saving<small>Opens WhatsApp</small></a>${inv()}</div>`;
   if(S.end==='nvm')a=`<div class="pick"><button class="b" id="again">Talk about another community</button></div>`;}
  $('act').innerHTML=a; $('bk').disabled=!hist.length&&S.st===0;
  $('f').style.display=S.st<4?'flex':'none';
- const iv=$('inv'); if(iv)iv.onclick=invite;
+ const iv=$('inv'); if(iv)iv.onclick=invite; const cj=$('cj'); if(cj)cj.onclick=seat;
  const ag=$('again'); if(ag)ag.onclick=()=>{const seen=S.seen;S=fresh();S.seen=seen;hist.length=0;save();R()};
  window.scrollTo(0,document.body.scrollHeight);
  if(!S.seen)guide(0);

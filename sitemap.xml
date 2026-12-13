@@ -12,4 +12,6 @@
   <url><loc>https://k3nya.com/talk/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://k3nya.com/apps/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://k3nya.com/wallet/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://k3nya.com/kitenzi/</loc></url>
+  <url><loc>https://k3nya.com/chamas/</loc></url>
 </urlset>

@@ -49,6 +49,7 @@ label{font-size:14px;color:var(--mut)}
 const API='https://bnqowljyddlubldxhjgb.supabase.co/functions/v1/k3pay';
 const KEY='k3-msg-v1';
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+{const q=new URLSearchParams(location.search);if(q.get('i'))S.invite=q.get('i').slice(0,40);if(q.get('next')&&/^\/[a-z0-9\/-]*$/i.test(q.get('next')))S.next=q.get('next')}
 if(!S.v)S.v=S.token?'chat':'pay';
 S.msgs=S.msgs||[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -110,13 +111,13 @@ function render(){
   <label for="bl">Link (website, shop, Instagram)</label><input id="bl" maxlength="200" inputmode="url" value="${esc(br.link||'')}" placeholder="yourbrand.com">
   <label for="bc">Country</label><input id="bc" maxlength="40" value="${esc(br.country||'')}" placeholder="e.g. United Kingdom">
   <div class="err" id="err"></div><button class="b gl" data-a="bsave" id="go">Save listing</button>`}
- $('app').innerHTML=`<header>${back?'<button class="ib" data-a="back" aria-label="Back">‹</button>':'<span style="width:44px"></span>'}<b>${esc(title)}</b><button class="ib" data-a="reset" aria-label="Start over">↺</button></header><main>${body}</main>${bar}`;
+ $('app').innerHTML=`<header>${back?'<button class="ib" data-a="back" aria-label="Back">‹</button>':'<span style="width:44px"></span>'}<b>${esc(title)}</b><button class="ib" data-a="reset" aria-label="Start over">↺</button></header><main>${S.next&&S.token&&S.v==='chat'?`<a class="b o" href="${esc(S.next)}" style="margin-bottom:10px">You're in. Open ${esc(S.next.replace(/^\//,'k3nya.com/'))} →</a>`:''}${body}</main>${bar}`;
  const ms=$('ms');if(ms)window.scrollTo(0,document.body.scrollHeight);
  save()}
 
 async function stk(){
  const b=$('go');if(b){b.disabled=true;b.textContent='Sending…'}
- try{const {ok,j}=await call('/stk',{body:{phone:S.phone}});
+ try{const {ok,j}=await call('/stk',{body:{phone:S.phone,invite:S.invite||null}});
   if(!ok||!j.id){const m=j.error||'M-Pesa is busy. Try again in a minute.';if(S.v==='pay'){err(m);if(b){b.disabled=false;b.textContent='K3 Pay · KSh 1'}}else{S.v='fail';S.reason=m;render()}return}
   S.id=j.id;S.v='wait';render();watch()}
  catch(e){const m="Can't reach K3 right now. Check your internet.";if(S.v==='pay'){err(m);if(b){b.disabled=false;b.textContent='K3 Pay · KSh 1'}}else{S.v='fail';S.reason=m;render()}}}

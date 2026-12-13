@@ -54,8 +54,11 @@ function draw(){
  const out=document.getElementById('out');
  if(!all.length){out.innerHTML=`<div class="empty"><div style="font-size:36px">🌍</div><b>No verified brands yet</b><p class="sub">The first brand with a platinum-gold tick gets this whole page to itself.</p><a class="cta" href="/first/">Claim № 001 · the first green tick</a></div>`;return}
  if(!list.length){out.innerHTML=`<p class="sub">Nothing matches. Try another word.</p>`;return}
- out.innerHTML=`<div class="grid">${list.map(b=>`<div class="card ${b.seat===1?'gold':''}"><div class="seat">${b.seat?'№ '+String(b.seat).padStart(3,'0')+(b.seat===1?' · THE K3NYAN · THE ONLY GREEN TICK':''):''}</div><div class="av">${esc((b.name||'?')[0].toUpperCase())}</div>
-  <div class="nm">${esc(b.name)}${b.seat===1?GREEN:TICK}</div>${b.tagline?`<div>${esc(b.tagline)}</div>`:''}
+ // the green tick sits on one brand at a time; it moves when a better brand comes along
+ const held=all.some(b=>b.tick), G=b=>b.tick||(!held&&b.seat===1);
+ list.sort((a,b)=>G(b)-G(a));
+ out.innerHTML=`<div class="grid">${list.map(b=>`<div class="card ${G(b)?'gold':''}"><div class="seat">${G(b)?'✅ THE GREEN TICK · BEST BRAND ON K3 · IT MOVES WHEN A BETTER ONE COMES':b.seat?'№ '+String(b.seat).padStart(3,'0'):''}</div><div class="av">${esc((b.name||'?')[0].toUpperCase())}</div>
+  <div class="nm">${esc(b.name)}${G(b)?GREEN:TICK}</div>${b.tagline?`<div>${esc(b.tagline)}</div>`:''}
   <div class="meta">${[b.category,b.country].filter(Boolean).map(esc).join(' · ')}</div>
   ${safe(b.link)?`<a class="go" href="${esc(safe(b.link))}" target="_blank" rel="noopener nofollow">Visit</a>`:''}</div>`).join('')}</div>`}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(!c)return;cat=c.dataset.c;try{sessionStorage.setItem('k3-brands-cat',cat)}catch(x){}draw()});
