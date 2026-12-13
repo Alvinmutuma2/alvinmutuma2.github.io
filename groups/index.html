@@ -58,12 +58,18 @@ const GR=[
  ['Five-a-side team','⚽','sport','Pool pitch money, play cups, ride to games together.',300,'game',10,'Verified in person'],
  ['Nduthi stage','🏍️','work','Rides and deliveries for K3 jobs from your stage.',1,'join',50,'Chairman vouches, certified in person'],
  ['Home caregivers','🩺','work','Home visits and care jobs, priced by area.',1,'join',50,'ID and certificate seen in person'],
- ['Shop owners','🏪','trade','Keep your books and deni on K3, share suppliers.',1,'join',500,'Daily close on K3']
+ ['Shop owners','🏪','trade','Keep your books and deni on K3, share suppliers.',1,'join',500,'Daily close on K3'],
+ ['Software devs','💻','tech','Build apps and sites for K3 clients, paid per contract.',1,'join',500,'Code reviewed on delivery'],
+ ['Hackathon crew','🧠','tech','Weekend build sprints with prize pools from sponsors.',1000,'event',100,'Project demo on K3'],
+ ['AI builders','🤖','tech','People building with AI: agents, tools, automations.',2000,'month',100,'Demo of a working build'],
+ ['Affiliate sellers','🔗','shop','Sell products above the maker\'s floor price with your own link.',1,'join',1000,'Every sale tracked on K3'],
+ ['Group buying','🛒','shop','Buy together, get the bulk price, split the delivery.',1,'join',500,'Order and delivery photo']
 ];
-const CATS=[['top','Top'],['v','Photo-verified'],['home','Home'],['sport','Sport'],['social','Social'],['work','Work'],['trade','Trade'],['learn','Learn']];
+const BS={'K3 Home Plan':['Get a clean home, meals and gym, one fee','Work as a cleaner, cook or trainer'],'Campus circle':['Join a class','Teach a class'],'Golf club':['Play and learn','Coach or caddie'],'Meal prep & diets':['Get your week of meals','Cook for members'],'Mama fua chama':['Book a mama fua','Get cleaning jobs'],'Car wash crew':['Book a wash','Get wash jobs'],'Timber buyers':['Buy timber by the foot','Sell your timber'],'Gym package':['Train with a group','Train members'],"Bachelors' table":['Join the table','Host a dinner'],'Singles 30+':['Meet people','Host an event'],'Ballers club':['Play weekly','Run the court'],'Jogging investors':['Run and save','Lead the runs'],'Events crew':['Get tickets as a group','Sell your event'],'Club table':['Share a table','Host a table'],'Five-a-side team':['Play and pay your share','Run a team or a cup'],'Nduthi stage':['Get a safe ride','Get rides and deliveries'],'Home caregivers':['Book a caregiver','Get care jobs'],'Shop owners':['Buy from clean-book shops','List your shop'],'Software devs':['Hire a developer','Get dev contracts'],'Hackathon crew':['Join a sprint','Sponsor a sprint'],'AI builders':['Get an AI tool built','Sell your AI builds'],'Affiliate sellers':['Buy through a seller','Earn by selling'],'Group buying':['Join a group order','Supply a group order']};
+const CATS=[['top','Top'],['v','Photo-verified'],['home','Home'],['work','Work'],['tech','Tech'],['shop','Shopping'],['sport','Sport'],['social','Social'],['trade','Trade'],['learn','Learn']];
 const PER_MONTH={month:1,term:1/3,game:8,event:1,night:2,join:0};
 const KEY='k3groups.v1';
-let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!S)S={st:['list'],q:'',cat:'top',open:null,seen:false,tb:{size:'2×4',len:12,pcs:10,ppf:''}};
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!S)S={st:['list'],q:'',cat:'top',mode:'buy',open:null,seen:false,tb:{size:'2×4',len:12,pcs:10,ppf:''}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ksh=n=>'KSh '+Math.round(n).toLocaleString();
@@ -76,11 +82,11 @@ function list(){
  let L=GR.filter(g=>!q||(g[0]+' '+g[3]+' '+g[2]).toLowerCase().includes(q));
  if(S.cat==='v')L=L.filter(photo); else if(S.cat!=='top')L=L.filter(g=>g[2]===S.cat);
  L.sort((a,b)=>score(b)-score(a));
- return `<input class="search" id="q" placeholder="Search: cleaning, golf, singles, timber…" value="${esc(S.q)}" aria-label="Search groups">
+ return `<div class="chips" style="padding-top:0"><button class="chip ${S.mode!=='sell'?'on':''}" data-mode="buy">I want to buy</button><button class="chip ${S.mode==='sell'?'on':''}" data-mode="sell">I want to sell</button><button class="chip" data-a="other">Other</button></div><input class="search" id="q" placeholder="Search: cleaning, golf, singles, timber…" value="${esc(S.q)}" aria-label="Search groups">
  <div class="chips">${CATS.map(c=>`<button class="chip ${S.cat===c[0]?'on':''}" data-cat="${c[0]}">${c[1]}</button>`).join('')}<button class="chip" data-a="other">Other</button></div>
  <p class="mut" style="margin:8px 0 0">${S.cat==='top'?'Ranked by photo proof and what the group can earn.':''} All groups are new in the Kenya trial. Be among the first members.</p>`+
  (L.length?L.map(g=>`<div class="g" data-g="${esc(g[0])}"><div class="ic">${g[1]}</div><div class="t"><b>${esc(g[0])}</b><div class="mut">${esc(g[3])}</div>
-  <span class="badge ${photo(g)?'v':''}">${photo(g)?'📷 Photo-verified':'✓ Verified in person'}</span></div><div class="pr">${fee(g)}</div></div>`).join('')
+  <div style="font-size:14px;font-weight:500;color:var(--or)">${esc((BS[g[0]]||[])[S.mode==='sell'?1:0]||'')}</div><span class="badge ${photo(g)?'v':''}">${photo(g)?'📷 Photo-verified':'✓ Verified in person'}</span></div><div class="pr">${fee(g)}</div></div>`).join('')
  :`<div class="card">No group for "${esc(S.q)}" yet.<a class="b o" href="/chat?g=${encodeURIComponent(S.q)}">Ask K3 to start it</a></div>`);
 }
 function timber(){const t=S.tb,ppf=+t.ppf||0,ft=(+t.len||0)*(+t.pcs||0);
@@ -97,19 +103,19 @@ function detail(){const g=GR.find(x=>x[0]===S.open);if(!g)return list();
  ${pot?`<div class="row"><span>When full, the group earns</span><span>${ksh(pot)} / month</span></div>`:`<div class="row"><span>Earnings</span><span>Per job, split 50/50</span></div>`}
  <div class="row"><span>Members now</span><span>New · open</span></div></div>
  ${g[0]==='Timber buyers'?timber():''}
- <a class="b o" href="/chat?g=${encodeURIComponent(g[0])}&d=${encodeURIComponent(g[3])}">Join this group</a>
+ <a class="b o" href="/chat?g=${encodeURIComponent(g[0])}&d=${encodeURIComponent(g[3])}">${esc((BS[g[0]]||[])[S.mode==='sell'?1:0]||'Join this group')}</a>
  <a class="b" href="https://wa.me/254759610468?text=${encodeURIComponent('Question about '+g[0]+' on K3')}" target="_blank" rel="noopener">Ask the K3nyan first</a>`}
 function R(){const v=S.st[S.st.length-1];$('m').innerHTML=v==='detail'?detail():list();$('bk').disabled=S.st.length<2;
  const q=$('q');if(q){q.oninput=()=>{S.q=q.value;save();const p=q.selectionStart;R();const n=$('q');n.focus();n.setSelectionRange(p,p)}}
  ['tl','tp','tf'].forEach(id=>{const e=$(id);if(e)e.onchange=()=>{S.tb[{tl:'len',tp:'pcs',tf:'ppf'}[id]]=e.value;save();R()}});
  if(!S.seen)guide(0)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-cat],[data-g],[data-a],[data-sz]');if(!b)return;const d=b.dataset;
- if(d.cat){S.cat=d.cat;save();R()} else if(d.g){S.open=d.g;S.st.push('detail');save();R();scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cat],[data-g],[data-a],[data-sz],[data-mode]');if(!b)return;const d=b.dataset;
+ if(d.mode){S.mode=d.mode;save();R()} else if(d.cat){S.cat=d.cat;save();R()} else if(d.g){S.open=d.g;S.st.push('detail');save();R();scrollTo(0,0)}
  else if(d.sz){S.tb.size=d.sz;save();R()}
  else if(d.a==='osz'){const s=prompt('Timber size (e.g. 3×4)');if(s){S.tb.size=s;save();R()}}
  else if(d.a==='other'){const s=prompt('What group are you looking for?');if(s){S.q=s;S.cat='top';save();R()}}});
 $('bk').onclick=()=>{if(S.st.length>1){S.st.pop();save();R()}};
-$('rs').onclick=()=>{if(confirm('Start over?')){S={st:['list'],q:'',cat:'top',open:null,seen:true,tb:{size:'2×4',len:12,pcs:10,ppf:''}};save();R()}};
+$('rs').onclick=()=>{if(confirm('Start over?')){S={st:['list'],q:'',cat:'top',mode:'buy',open:null,seen:true,tb:{size:'2×4',len:12,pcs:10,ppf:''}};save();R()}};
 $('hp').onclick=()=>guide(0);
 const G=[['Find your people','Search for a group or browse by type. Each group does one thing: cleaning, golf, football, timber, meeting people.'],
  ['Proof ranks first','Groups that verify with photos (a laundry basket, a meal box, a car) rank highest. Trust is what keeps them on top.'],

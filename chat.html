@@ -60,7 +60,7 @@ const hist=[];
 const k=t=>S.msgs.push({r:'k',t}), u=t=>S.msgs.push({r:'u',t});
 const info=()=>C[S.com]||[S.desc||`A community for ${S.com}.`,'Work and offers come to the group, priced by area, and you pick what fits.','You get people who are certified in person, with the price shown up front.'];
 
-function start(){S.msgs=[];k('Karibu K3. 👋\nTell me a chama or community you would like to belong to.');S.st=0}
+function start(){S.msgs=[];k('Karibu K3. 👋\nLooking for a service, or offering one?\nTell me a chama or community you would like to belong to.');S.st=0}
 function step(v){hist.push(JSON.stringify(S));u(v);
  if(S.st===0){S.com=v;k(`${v}. Good choice.\n${info()[0]}\n\nWhich area are you in?`);S.st=1}
  else if(S.st===1){S.area=v;k(`${v}, noted. Prices on K3 follow the area.\n\nWould you be in ${S.com} as a member who does the work, or as a customer?`);S.st=2}
@@ -72,6 +72,12 @@ function choose(e){hist.push(JSON.stringify(S));S.end=e;
  if(e==='save'){u('I want to join, but no funds right now');k('No problem. Start your Boma Wallet and save toward it at your own pace.\n\nYour money stays in your own M-Pesa. K3 never holds or moves it. Boma only records every shilling you set aside, so nothing can be lost.')}
  if(e==='nvm'){u('Never mind');k('Sawa. Nothing lost but 1 bob.\nThe door stays open. Come back any time and tell me which community you want.')}
  S.st=4;save();R()}
+function inv(){return `<button class="b" id="inv">Bring my people<small>Invite contacts to ${esc(S.com)}</small></button>`}
+async function invite(){const link='https://k3nya.com/chat?g='+encodeURIComponent(S.com), msg=`Join me in ${S.com} on K3: ${link}`;
+ try{if('contacts' in navigator&&navigator.contacts.select){const c=await navigator.contacts.select(['name','tel'],{multiple:true});
+   if(c&&c.length){S.invited=(S.invited||0)+c.length;save();k(`${c.length} contact${c.length>1?'s':''} picked. Send them the invite on WhatsApp.`);R()}}}catch(e){}
+ if(navigator.share){try{await navigator.share({text:msg});return}catch(e){}}
+ location.href='https://wa.me/?text='+encodeURIComponent(msg)}
 function waLink(t){return 'https://wa.me/'+WA+'?text='+encodeURIComponent(t)}
 function R(){
  if(!S.msgs.length)start();
@@ -90,12 +96,13 @@ function R(){
    <li>Every contract through K3 is split 50/50.</li><li>Price follows the market and the area, never below the worker's floor.</li>
    <li>Each person sees only their part.</li><li>VAT goes to the nation on every job.</li><li>It all began with one shilling.</li></ol></div>
    <a class="b o" href="/join">Pay K3 and join<small>M-Pesa · your key arrives in your K3 inbox</small></a>
-   <a class="b" href="${waLink('Joining K3: '+who)}" target="_blank" rel="noopener">Tell the K3nyan I'm joining<small>Opens WhatsApp</small></a></div>`;
+   <a class="b" href="${waLink('Joining K3: '+who)}" target="_blank" rel="noopener">Tell the K3nyan I'm joining<small>Opens WhatsApp</small></a>${inv()}</div>`;
   if(S.end==='save')a=`<div class="pick"><a class="b o" href="/wallet">Open my Boma Wallet<small>Only you can open it</small></a>
-   <a class="b" href="${waLink('Saving to join K3: '+who)}" target="_blank" rel="noopener">Tell the K3nyan I'm saving<small>Opens WhatsApp</small></a></div>`;
+   <a class="b" href="${waLink('Saving to join K3: '+who)}" target="_blank" rel="noopener">Tell the K3nyan I'm saving<small>Opens WhatsApp</small></a>${inv()}</div>`;
   if(S.end==='nvm')a=`<div class="pick"><button class="b" id="again">Talk about another community</button></div>`;}
  $('act').innerHTML=a; $('bk').disabled=!hist.length&&S.st===0;
  $('f').style.display=S.st<4?'flex':'none';
+ const iv=$('inv'); if(iv)iv.onclick=invite;
  const ag=$('again'); if(ag)ag.onclick=()=>{const seen=S.seen;S=fresh();S.seen=seen;hist.length=0;save();R()};
  window.scrollTo(0,document.body.scrollHeight);
  if(!S.seen)guide(0);
