@@ -44,7 +44,7 @@ h1{font-size:24px;margin:22px 0 4px;font-weight:600}
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
 <div class="guide" id="gd" hidden><div class="gb" id="gbx"></div></div>
 <script>
-const WA='254759610468', USD=129; // about KSh 129 per US dollar
+const WA='254759610468', USD=129, LAUNCH=0.30; // launch offer: 30% of the job comes off K3's half; the worker's half never changes // about KSh 129 per US dollar
 const TIERS={std:{n:'Standard',x:1,fare:100},mid:{n:'Mid',x:1.3,fare:150},pre:{n:'Premium',x:1.7,fare:200},eli:{n:'Elite',x:2.5,fare:300},glo:{n:'Global',x:3,fare:0}};
 const AREAS=[['Ruiru','std'],['Juja','std'],['Kahawa','std'],['Kasarani','mid'],['Roysambu','mid'],['South B','mid'],['Kilimani','pre'],['Kileleshwa','pre'],['Westlands','pre'],['Lavington','pre'],['Runda','eli'],['Karen','eli'],['Muthaiga','eli'],['Gigiri','eli'],['Outside Kenya','glo']];
 const JOBS=[['1-bedroom clean',1800],['2-bedroom clean',2600],['Laundry load',900],['Sofa clean',1500],['Office room',2000]];
@@ -59,8 +59,8 @@ const cur=()=>S.st[S.st.length-1];
 function go(v){S.st.push(v);save();R()} function back(){if(S.st.length>1){S.st.pop();save();R()}}
 
 function quote(){
-  const t=TIERS[S.tier]||TIERS.std, job=r50(S.base*t.x*S.lvx), fare=t.fare, vat=Math.round(job/2*.16), total=job+fare+vat+1;
-  return {t,job,fare,vat,total};
+  const t=TIERS[S.tier]||TIERS.std, job=r50(S.base*t.x*S.lvx), fare=t.fare, off=Math.round(job*LAUNCH), k3=job/2-off, vat=Math.round(k3*.16), total=job-off+fare+vat+1;
+  return {t,job,off,fare,vat,total};
 }
 function money(n,strong){const g=S.tier==='glo';return g?`<span>${strong?'<b>':''}${usd(n)}${strong?'</b>':''}</span>`:`<span>${strong?'<b>':''}${ksh(n)}${strong?'</b>':''}</span>`}
 
@@ -82,6 +82,7 @@ const V={
   <span class="tag">${q.t.n} area${S.tier==='glo'?'':' · ×'+q.t.x}</span>
   <div style="margin-top:10px">
   <div class="row"><span>The job</span>${money(q.job)}</div>
+  ${q.off?`<div class="row" style="color:var(--ok)"><span>Launch offer −30%</span><span>−${S.tier==='glo'?usd(q.off):ksh(q.off)}</span></div>`:''}
   ${q.fare?`<div class="row"><span>Nduthi to your door</span>${money(q.fare)}</div>`:''}
   <div class="row"><span>VAT 16% on K3's service</span>${money(q.vat)}</div>
   <div class="row"><span>The first shilling</span>${money(1)}</div>
@@ -95,7 +96,7 @@ const TT={where:'K3 Safi',what:'K3 Safi',photo:'K3 Safi',quote:'K3 Safi'};
 function R(){
   const v=V[cur()]?V[cur()]():V.where(); $('m').innerHTML=v.h; $('bk').disabled=S.st.length<2;
   const wa=$('wa'); if(wa){const q=quote(),g=S.tier==='glo';
-    wa.href='https://wa.me/'+WA+'?text='+encodeURIComponent(`K3 Safi booking ${S.ref}\n${S.job} · ${S.area} (${q.t.n})\nDirt: ${S.lv}\nTotal: ${g?usd(q.total):ksh(q.total)}\n— job ${g?usd(q.job):ksh(q.job)}, nduthi ${ksh(q.fare)}, VAT ${g?usd(q.vat):ksh(q.vat)}, first shilling 1\nPhoto coming next.`)}
+    wa.href='https://wa.me/'+WA+'?text='+encodeURIComponent(`K3 Safi booking ${S.ref}\n${S.job} · ${S.area} (${q.t.n})\nDirt: ${S.lv}\nTotal: ${g?usd(q.total):ksh(q.total)}\n— job ${g?usd(q.job):ksh(q.job)}, launch offer −${g?usd(q.off):ksh(q.off)}, nduthi ${ksh(q.fare)}, VAT ${g?usd(q.vat):ksh(q.vat)}, first shilling 1\nPhoto coming next.`)}
   if(!S.seen)guide(0);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-area],[data-job],[data-lv],[data-a]');if(!b)return;const d=b.dataset;
