@@ -36,16 +36,18 @@ let ROWS=null, ERR='';
 async function load(){try{const r=await fetch(API,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});if(!r.ok)throw 0;ROWS=await r.json()}catch(e){ERR='Could not load the ranks. Check your connection and pull to refresh.'}R()}
 function R(){const m=document.getElementById('m');
  if(ERR){m.innerHTML=`<div class="card">${ERR}</div>`;return} if(!ROWS)return;
- const all=[...ROWS].sort((a,b)=>b.score-a.score||b.money_30d-a.money_30d||a.name.localeCompare(b.name));
+ const LENS='confirmed-gigs', lens=ROWS.find(r=>r.id===LENS);
+ const all=ROWS.filter(r=>r.id!==LENS).sort((a,b)=>b.score-a.score||b.money_30d-a.money_30d||a.name.localeCompare(b.name));
+ if(lens){lens.money_30d=all.reduce((s,r)=>s+r.money_30d,0);lens.contracts_30d=all.reduce((s,r)=>s+r.contracts_30d,0);lens.fixed=true;all.splice(Math.min(1,all.length),0,lens)} // № 2 never moves
  all.forEach((r,i)=>r.no=i+1); // the number is the chama's place among ALL chamas
  const q=S.q.trim().toLowerCase();
- let L=all.filter(r=>S.f==='all'||(S.f==='green'?r.green_tick:!r.green_tick)).filter(r=>!q||(r.name+' '+r.category).toLowerCase().includes(q));
- const total=all.reduce((s,r)=>s+r.money_30d,0);
+ let L=all.filter(r=>r.fixed||S.f==='all'||(S.f==='green'?r.green_tick:!r.green_tick)).filter(r=>!q||(r.name+' '+r.category).toLowerCase().includes(q));
+ const total=all.filter(r=>!r.fixed).reduce((s,r)=>s+r.money_30d,0);
  m.innerHTML=`<div class="chips"><button class="chip ${S.f==='green'?'on':''}" data-f="green">✅ Green tick</button><button class="chip ${S.f==='sale'?'on':''}" data-f="sale">🤖 For sale</button><button class="chip ${S.f==='all'?'on':''}" data-f="all">All</button><button class="chip" data-f="other">Other</button></div>
  ${q?`<p class="mut">Showing "${esc(S.q)}" · <a href="#" data-clear>clear</a></p>`:''}
  <p class="mut" style="margin:4px 0 0">Ranked by money paid through K3 in the last 30 days. Photo proof and the green tick each double a chama's score. All chamas together: ${ksh(total)}.</p>`+
- (S.help?`<div class="card">№ is each chama's place among all ${all.length}. Money counts only contracts paid on K3, never a typed number. Claim a chama on the groups page to run it and earn its 50%.</div>`:'')+
- (L.length?L.map(r=>`<div class="r"><div class="no ${r.no<=3&&r.money_30d>0?'top':''}">№ ${r.no}</div><div class="t"><b>${esc(r.name)}</b> ${r.green_tick?'✅':'🤖'}<div class="mut">${r.contracts_30d} contract${r.contracts_30d===1?'':'s'} · ${r.photo?'📷 photo proof':'verified in person'}</div></div><div class="m">${ksh(r.money_30d)}</div></div>`).join('')
+ (S.help?`<div class="card">№ is each chama's place among all ${all.length}. № 2 is fixed: Confirmed gigs, every contract confirmed on K3 with its terms. Every other place moves with how well a chama closes contracts. Money counts only contracts paid on K3, never a typed number. Claim a chama on the groups page to run it and earn its 50%.</div>`:'')+
+ (L.length?L.map(r=>`<div class="r"><div class="no ${r.no<=3&&r.money_30d>0?'top':''}">№ ${r.no}</div><div class="t"><b>${esc(r.name)}</b> ${r.fixed?'🔒':r.green_tick?'✅':'🤖'}<div class="mut">${r.contracts_30d} contract${r.contracts_30d===1?'':'s'} · ${r.fixed?'every confirmed gig and its terms · never moves':r.photo?'📷 photo proof':'verified in person'}</div></div><div class="m">${ksh(r.money_30d)}</div></div>`).join('')
  :`<div class="card">${S.f==='green'?'No green ticks yet. Every chama is still run by AI and for sale.':'Nothing here yet.'}</div><button class="b" data-f="all">Show all ${all.length} chamas</button><a class="b" href="/groups">Claim a chama</a>`);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-f],[data-clear]');if(!b)return;e.preventDefault();
