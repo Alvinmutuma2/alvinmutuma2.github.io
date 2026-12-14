@@ -36,6 +36,7 @@ a.it{display:flex;justify-content:space-between;text-decoration:none;color:inher
 <script>
 const $=id=>document.getElementById(id), m=$('m');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sendFee=c=>c<=1500?20:c<=20000?40:60;
 const ksh=n=>'KSh '+Number(n||0).toLocaleString('en-KE');
 const P=new URLSearchParams(location.search), D=P.get('d'), W=P.get('w');
 const MINE='k3deals.v1'; let mine=[];try{mine=JSON.parse(localStorage.getItem(MINE))||[]}catch(e){}
@@ -53,9 +54,9 @@ function newDeal(){
  <div class="card" id="split" hidden></div>
  <div class="msg err" id="er"></div><button class="b o" id="go">Make the deal</button>
  ${mine.length?`<h1 style="font-size:18px;margin-top:28px">Your deals on this phone</h1>`+mine.map(c=>`<div class="card"><a class="it" href="/deal/?d=${esc(c)}"><b>${esc(c)}</b><span>Open ›</span></a></div>`).join(''):''}
- <p class="note">While this is new, one deal can be up to KSh 50,000.</p>`;
- $('pr').oninput=()=>{const p=Math.round(+$('pr').value.replace(/\D/g,'')||0),f=Math.round(p*2/100),s=$('split');
-  if(p>=50){s.hidden=false;s.innerHTML=`<div class="row"><span>You pay</span><b>${ksh(p)}</b></div><div class="row"><span>K3 keeps 2%</span><b>${ksh(f)}</b></div><div class="row"><span>The worker gets</span><b>${ksh(p-f)}</b></div>`}else s.hidden=true};
+ <p class="note">You also pay the small fee for sending the worker's cut to their M-Pesa, so they get their full share. While this is new, one deal can be up to KSh 50,000.</p>`;
+ $('pr').oninput=()=>{const p=Math.round(+$('pr').value.replace(/\D/g,'')||0),f=Math.round(p*2/100),t=sendFee(p-f),s=$('split');
+  if(p>=50){s.hidden=false;s.innerHTML=`<div class="row"><span>Price</span><b>${ksh(p)}</b></div><div class="row"><span>Sending to the worker's M-Pesa</span><b>+ ${ksh(t)}</b></div><div class="row"><span>You pay</span><b>${ksh(p+t)}</b></div><div class="row"><span>K3 keeps 2% of the price</span><b>${ksh(f)}</b></div><div class="row"><span>The worker gets</span><b>${ksh(p-f)}</b></div>`}else s.hidden=true};
  $('go').onclick=async()=>{const b=$('go');b.disabled=true;$('er').textContent='';
   const j=await K3.call('k3deal','/new',{worker_name:$('wn').value,worker_phone:$('wp').value,what:$('wh').value,price:$('pr').value.replace(/\D/g,''),due:$('du').value});
   b.disabled=false;if(!j.code){$('er').textContent=j.error||'Not saved. Try again.';return}
@@ -77,11 +78,11 @@ async function view(){
  if(j.role==='buyer')keep(j.code);
  const i=STEPS.indexOf(j.status), buyer=j.role==='buyer';
  const bar=`<div class="steps">${STEPS.map((_,k)=>`<i class="${j.status==='disputed'?'':k<i?'ok':k===i?'on':''}"></i>`).join('')}</div><div class="sl">${NAMES.map(n=>`<span>${n}</span>`).join('')}</div>`;
- const money=`<div class="card"><div class="row"><span>${buyer?'You pay':'The buyer pays'}</span><b>${ksh(j.price)}</b></div><div class="row"><span>K3 keeps ${j.fee_pct}%</span><b>${ksh(j.fee)}</b></div><div class="row"><span>${buyer?esc(j.worker_name)+' gets':'You get'}</span><b>${ksh(j.worker_gets)}</b></div></div>`;
+ const money=`<div class="card"><div class="row"><span>Price</span><b>${ksh(j.price)}</b></div>${j.send_fee?`<div class="row"><span>Sending to ${buyer?esc(j.worker_name)+"'s":'your'} M-Pesa</span><b>+ ${ksh(j.send_fee)}</b></div><div class="row"><span>${buyer?'You pay':'The buyer pays'}</span><b>${ksh(j.buyer_pays)}</b></div>`:''}<div class="row"><span>K3 keeps ${j.fee_pct}%</span><b>${ksh(j.fee)}</b></div><div class="row"><span>${buyer?esc(j.worker_name)+' gets':'You get'}</span><b>${ksh(j.worker_gets)}</b></div></div>`;
  let act='', say='';
  if(j.status==='disputed')say='<span class="err">There\'s a problem with this deal. The K3nyan has been told and will call you both.</span>';
  else if(buyer){
-  if(j.status==='agreed'){say='Pay now. The money waits with K3 until you approve the work.';act=`<button class="b o" id="pay">Pay ${ksh(j.price)} by M-Pesa</button>`}
+  if(j.status==='agreed'){say='Pay now. The money waits with K3 until you approve the work.';act=`<button class="b o" id="pay">Pay ${ksh(j.buyer_pays||j.price)} by M-Pesa</button>`}
   else if(j.status==='paid')say=`Paid. Waiting for ${esc(j.worker_name)} to finish.`;
   else if(j.status==='done'){say=`${esc(j.worker_name)} says it's done. Check the work.`;act=`<button class="b g" id="ok">It's good: approve</button><button class="b" id="pb">There's a problem</button>`}
   else if(j.status==='approved')say=`Approved. ${esc(j.worker_name)}'s ${ksh(j.worker_gets)} is being sent.`;
@@ -99,9 +100,9 @@ async function view(){
   <p class="note">Payments go through M-Pesa with a receipt. While K3 Pay is new, the worker's cut is sent by the K3nyan after approval, and its M-Pesa code is recorded here.</p>`;
  const er=t=>{$('er').textContent=t};
  if($('pay'))$('pay').onclick=async()=>{const b=$('pay');b.disabled=true;b.textContent='Check your phone…';const r=await K3.call('k3deal','/pay',{d:j.code});
-  if(!r.id){b.disabled=false;b.textContent='Pay '+ksh(j.price)+' by M-Pesa';return er(r.error||'Try again.')}
+  if(!r.id){b.disabled=false;b.textContent='Pay '+ksh(j.buyer_pays||j.price)+' by M-Pesa';return er(r.error||'Try again.')}
   b.textContent='Enter your M-Pesa PIN on your phone…';const s=await K3.waitPaid(r.id);
-  if(s.status==='paid')view();else{b.disabled=false;b.textContent='Pay '+ksh(j.price)+' by M-Pesa';er(s.reason||'Not paid. Try again.')}};
+  if(s.status==='paid')view();else{b.disabled=false;b.textContent='Pay '+ksh(j.buyer_pays||j.price)+' by M-Pesa';er(s.reason||'Not paid. Try again.')}};
  if($('ok'))$('ok').onclick=async()=>{$('ok').disabled=true;const r=await K3.call('k3deal','/approve',{d:j.code});r.ok?view():(er(r.error||'Try again.'),$('ok').disabled=false)};
  if($('pb'))$('pb').onclick=()=>{$('pb').outerHTML=`<input id="why" placeholder="What's wrong?" style="margin-top:12px"><button class="b" id="pbs">Send to the K3nyan</button>`;
   $('pbs').onclick=async()=>{const r=await K3.call('k3deal','/problem',{d:j.code,why:$('why').value});r.ok?view():er(r.error||'Try again.')}};
