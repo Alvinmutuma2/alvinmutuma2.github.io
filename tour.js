@@ -21,7 +21,14 @@ const T={
   ['#rs','Start over any time with this button.','Anza upya wakati wowote kwa kitufe hiki.']]};
 const page=location.pathname.replace(/\/index\.html$|\.html$|\/$/g,'').split('/').pop()||'home';
 const steps=(T[page]||[]); if(!steps.length)return;
-const K='k3tour.'+page; let S; try{S=JSON.parse(localStorage.getItem(K))}catch(e){} S=S||{i:0,sw:false,mute:false};S.lang=S.lang||(S.sw?'sw':'en');const LN={en:'English',sw:'Kiswahili',so:'Soomaali'},NX={en:'sw',sw:'so',so:'en'};const setLang=()=>{S.lang=NX[S.lang];S.sw=S.lang==='sw';save()};
+const K='k3tour.'+page; let S; try{S=JSON.parse(localStorage.getItem(K))}catch(e){} S=S||{i:0,sw:false,mute:false};S.lang=S.lang||'sw';
+// Kiswahili carries the green tick and comes first. v = the phone voice to look for; mic = phones can listen in it.
+const LANGS=[['sw','Kiswahili ✅','sw-KE',1],['en','English','en-KE',1],['so','Soomaali','so-SO',1],['ki','Gĩkũyũ (Kikuyu)','',0],['mer','Kĩmĩĩrũ (Kimeru)','',0],['luo','Dholuo','',0],['kln','Kalenjin','',0],['kam','Kĩkamba','',0],['luy','Luhya','',0],['mas','Maa (Maasai)','',0],['guz','Ekegusii','',0],['lg','Luganda','lg-UG',0],['rw','Kinyarwanda','rw-RW',0],['am','አማርኛ Amharic','am-ET',1],['om','Afaan Oromoo','om-ET',0],['ti','ትግርኛ Tigrinya','ti-ER',0],['ha','Hausa','ha-NG',0],['yo','Yorùbá','yo-NG',0],['ig','Igbo','ig-NG',0],['zu','isiZulu','zu-ZA',1],['xh','isiXhosa','xh-ZA',0],['af','Afrikaans','af-ZA',1],['sn','chiShona','sn-ZW',0],['ln','Lingala','ln-CD',0],['wo','Wolof','wo-SN',0],['ar','العربية Arabic','ar-EG',1]];
+const L=()=>LANGS.find(x=>x[0]===S.lang)||LANGS[0], LN=()=>L()[1].replace(' ✅','');
+function pickLang(back){card.innerHTML=`<div><div class="tp"><b>Language · Lugha</b><button data-l="x">‹ Back</button></div><div style="max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:6px">${LANGS.map(x=>`<button data-l="${x[0]}" style="text-align:left;${x[0]===S.lang?'border-color:#f26207':''}">${x[1]}</button>`).join('')}<button data-l="other" style="text-align:left">Other · Nyingine</button></div></div>`;
+ card.onclick=e=>{const a=e.target.closest('[data-l]');if(!a)return;const c=a.dataset.l;
+  if(c==='other'){const n=prompt('Which language?');if(n){LANGS.push([n.toLowerCase(),n,'',0]);S.lang=n.toLowerCase()}}else if(c!=='x')S.lang=c;
+  S.sw=S.lang==='sw';save();back()}}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const css=document.createElement('style');css.textContent=`
 #k3tb{position:fixed;right:12px;bottom:150px;z-index:30;border:0;border-radius:999px;padding:10px 14px;font:600 14px "IBM Plex Sans",system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#f26207,#ff9a3c);box-shadow:0 6px 18px rgba(242,98,7,.4);cursor:pointer}
@@ -37,8 +44,8 @@ const css=document.createElement('style');css.textContent=`
 const btn=document.createElement('button');btn.id='k3tb';btn.textContent='🔊 Tour';btn.setAttribute('aria-label','Voice tour of this page');document.body.appendChild(btn);
 let ring,card;
 function say(t){if(S.mute||!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);
- const want=S.lang,vs=speechSynthesis.getVoices();u.lang=S.lang==='so'?'so-SO':S.lang==='sw'?'sw-KE':'en-KE';
- const v=vs.find(x=>x.lang.toLowerCase().startsWith(want+(want==='so'?'-so':'-ke')))||vs.find(x=>x.lang.toLowerCase().startsWith(want));if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)}
+ const want=S.lang,vs=speechSynthesis.getVoices();u.lang=L()[2]||S.lang;
+ const v=vs.find(x=>x.lang.toLowerCase()===(L()[2]||'').toLowerCase())||vs.find(x=>x.lang.toLowerCase().startsWith(want));if(v)u.voice=v;else if(!['sw','en'].includes(want))return;u.rate=.95;speechSynthesis.speak(u)}
 function stop(){if('speechSynthesis' in window)speechSynthesis.cancel();ring&&ring.remove();card&&card.remove();ring=card=null;btn.hidden=false}
 function show(i){S.i=Math.max(0,Math.min(i,steps.length-1));save();btn.hidden=true;
  const [sel,en,sw]=steps[S.i],el=sel[0]==='^'?(document.querySelector(sel.slice(1))||{}).parentElement:document.querySelector(sel);
@@ -46,12 +53,12 @@ function show(i){S.i=Math.max(0,Math.min(i,steps.length-1));save();btn.hidden=tr
  if(el){el.scrollIntoView({block:'center',behavior:'instant'});const r=el.getBoundingClientRect();Object.assign(ring.style,{left:r.left-6+'px',top:r.top-6+'px',width:r.width+12+'px',height:r.height+12+'px',display:'block'})}else ring.style.display='none';
  if(!card){card=document.createElement('div');card.id='k3tc';document.body.appendChild(card)}
  const t=S.sw?sw:en,last=S.i===steps.length-1;
- card.innerHTML=`<div><div class="tp"><b>K3 · ${S.i+1} of ${steps.length}</b><button data-a="lang">${LN[NX[S.lang]]}</button><button data-a="mute" aria-label="Sound">${S.mute?'🔇':'🔊'}</button><button data-a="talk" aria-label="Talk to K3">🎙</button><button data-a="x" aria-label="Close">✕</button></div>${t}<div class="row">${S.i?'<button data-a="b">‹ Back</button>':''}<button class="nx" data-a="n">${last?(S.sw?'Maliza':'Done'):(S.sw?'Endelea ›':'Next ›')}</button></div></div>`;
+ card.innerHTML=`<div><div class="tp"><b>K3 · ${S.i+1} of ${steps.length}</b><button data-a="lang">🌍 ${LN()}</button><button data-a="mute" aria-label="Sound">${S.mute?'🔇':'🔊'}</button><button data-a="talk" aria-label="Talk to K3">🎙</button><button data-a="x" aria-label="Close">✕</button></div>${t}<div class="row">${S.i?'<button data-a="b">‹ Back</button>':''}<button class="nx" data-a="n">${last?(S.sw?'Maliza':'Done'):(S.sw?'Endelea ›':'Next ›')}</button></div></div>`;
  card.onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
   if(k==='n'){if(last){S.i=0;save();stop()}else show(S.i+1)}
   else if(k==='b')show(S.i-1);else if(k==='x')stop();
   else if(k==='mute'){S.mute=!S.mute;save();if(S.mute)speechSynthesis.cancel();show(S.i)}
-  else if(k==='lang'){setLang();show(S.i)}
+  else if(k==='lang'){pickLang(()=>show(S.i))}
   else if(k==='talk')talk()};
  say(t)}
 
@@ -62,25 +69,26 @@ const keep=()=>{try{localStorage.setItem(CK,JSON.stringify({msgs:C.msgs.slice(-2
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const where=document.title;
 const FACTS='K3 facts: joining K3 is KSh 1, once. k3nya.com/kitenzi has four doors: Earn (paid jobs; earners apply step by step; 3 months free, then KSh 3,500 a month, Premium KSh 5,000, or KSh 200 a month upfront with the rest as a loan), Find (food, work, a fundi near you, nearest first), Join (a chama seat: KSh 2,000 once, K3 members pledge it and pay after the chama earns its green tick), Other (your people: private 1-to-1 chats, encrypted). Polaris is a free shop deni book; Polaris Pro is KSh 1,500 a month. k3nya.com/apps is the K3 Store. Payments are M-Pesa through K3 Pay. Money counts only when M-Pesa confirms it.';
-const CTX=()=>`You are K3, the voice guide and sales host inside k3nya.com, on the page "${where}" (${location.pathname}). You talk like a warm Nairobi call-centre host who knows the business: short (one to three spoken sentences), friendly, never pushy. Match the person's language exactly: Sheng, Kiswahili, Somali or English, mixed the way they mix it. ${S.lang==='so'?'They chose Somali: answer in Somali.':''} ${S.name?`Their name is ${S.name}; use it naturally, not every line.`:`You don't know their name yet. Early on, ask what to call them. When they tell you, start that reply with NAME:<their name>| and then carry on.`} Your job: find out what they came for, explain the one feature that fits in plain words, suggest a concrete next step (join a chama, apply to earn, find a fundi, write a contract, open a K3 app), and adjust until they're happy. Offer to remember where they stopped so they can come back to review. When they agree on the final form, start your reply with "AGREED:" and the final form in one line. Never invent prices or features beyond these facts. Never ask for M-Pesa PINs, K3 keys or ID numbers. ${FACTS}`;
+const CTX=()=>`You are K3, the voice guide and sales host inside k3nya.com, on the page "${where}" (${location.pathname}). You talk like a warm Nairobi call-centre host who knows the business: short (one to three spoken sentences), friendly, never pushy. Match the person's language exactly: Sheng, Kiswahili, Somali or English, mixed the way they mix it. They chose ${LN()}: answer in ${LN()}${['sw','en'].includes(S.lang)?' (Sheng is fine if they use it)':''}. If you are unsure of a word in that language, keep it simple rather than guess. ${S.name?`Their name is ${S.name}; use it naturally, not every line.`:`You don't know their name yet. Early on, ask what to call them. When they tell you, start that reply with NAME:<their name>| and then carry on.`} Your job: find out what they came for, explain the one feature that fits in plain words, suggest a concrete next step (join a chama, apply to earn, find a fundi, write a contract, open a K3 app), and adjust until they're happy. Offer to remember where they stopped so they can come back to review. When they agree on the final form, start your reply with "AGREED:" and the final form in one line. Never invent prices or features beyond these facts. Never ask for M-Pesa PINs, K3 keys or ID numbers. ${FACTS}`;
 function talk(){
  if(!S.ok){return consent()}
+ if(!C.msgs.length&&!C.greeted&&!['sw','en','so'].includes(S.lang)){C.greeted=1;C.msgs.push({role:'user',content:'Greet me warmly in my language, introduce yourself as K3 in one line, and ask what I came for.',h:1});C.busy=true;needK3().then(async()=>{const j=window.K3?await K3.ask(C.msgs.slice(-12),CTX()):{};C.busy=false;const r=j.reply||j.error||'…';C.msgs.push({role:'assistant',content:r});talk();say(r)})}
  if(!C.msgs.length&&!C.greeted){C.greeted=1;const g=S.lang==='so'?`Iska warran ${S.name||''}! Aniga waa K3. Wax walba halkan waan kugu hagi doonaa. Maxaad maanta rabtaa: inaad ku biirto chama, shaqo, fundi, mise qandaraas?`:S.sw?`Niaje ${S.name||'boss'}! Mimi ni K3. Nitakuguide kwa kila kitu hapa. Unataka nini leo: kujoin chama, kupata kazi, kupata fundi, au kuandika contract?`:`Hey ${S.name||'there'}! I'm K3. I'll walk you through everything here. What brings you today: joining a chama, getting work, finding a fundi, or writing a contract?`;C.msgs.push({role:'assistant',content:g});setTimeout(()=>say(g),50)}
  keep();
  ring&&(ring.style.display='none');btn.hidden=true;
  if(!card){card=document.createElement('div');card.id='k3tc';document.body.appendChild(card)}
- const L=C.msgs.slice(-4).map(m=>`<div style="margin:4px 0;${m.role==='user'?'text-align:right;color:#ffb98a':''}">${esc(m.content.replace(/^AGREED:\s*/,'✓ '))}</div>`).join('')||`<div style="color:#9a9a9a">${S.sw?'Gusa 🎙 kisha ongea. Niambie unachotaka.':'Tap 🎙 and speak. Tell me what you want.'}</div>`;
- card.innerHTML=`<div><div class="tp"><b>K3 · talking</b><button data-c="forget" aria-label="Forget this talk">🗑</button><button data-c="lang">${LN[NX[S.lang]]}</button><button data-c="mute">${S.mute?'🔇':'🔊'}</button><button data-c="x" aria-label="Close">✕</button></div>
-  <div style="max-height:34vh;overflow:auto">${L}${C.busy?'<div style="color:#9a9a9a">…</div>':''}</div>
+ const Lm=C.msgs.filter(m=>!m.h).slice(-4).map(m=>`<div style="margin:4px 0;${m.role==='user'?'text-align:right;color:#ffb98a':''}">${esc(m.content.replace(/^AGREED:\s*/,'✓ '))}</div>`).join('')||`<div style="color:#9a9a9a">${S.sw?'Gusa 🎙 kisha ongea. Niambie unachotaka.':'Tap 🎙 and speak. Tell me what you want.'}</div>`;
+ card.innerHTML=`<div><div class="tp"><b>K3 · talking</b><button data-c="forget" aria-label="Forget this talk">🗑</button><button data-c="lang">🌍 ${LN()}</button><button data-c="mute">${S.mute?'🔇':'🔊'}</button><button data-c="x" aria-label="Close">✕</button></div>
+  <div style="max-height:34vh;overflow:auto">${Lm}${C.busy?'<div style="color:#9a9a9a">…</div>':''}</div>
   ${C.agreed?`<div style="margin-top:10px;padding:10px;border-radius:12px;background:#10261a;color:#bbf7d0">✓ ${esc(C.agreed)}</div>
    <div class="row"><button data-c="more">‹ ${S.sw?'Endelea kuongea':'Keep talking'}</button></div><div class="row"><button class="nx" data-c="contract">📄 ${S.sw?'Iandike kama contract':'Make it a contract'}</button></div><div class="row"><button data-c="up">👍 Good</button><button data-c="down">👎 Not right</button></div>
    <div class="row"><input id="k3fb" placeholder="${S.sw?'Maoni yako (si lazima)':'Your feedback (optional)'}" style="flex:1;font:inherit;padding:10px;border-radius:12px;border:1px solid #2e2e2e;background:#0d0d0d;color:#f2f2f2"><button class="nx" data-c="send">${S.sw?'Tuma':'Send'}</button></div>`
-  :`<div class="row"><input id="k3ti" placeholder="${S.sw?'Au andika hapa':'Or type here'}" style="flex:2;font:inherit;padding:10px;border-radius:12px;border:1px solid #2e2e2e;background:#0d0d0d;color:#f2f2f2"><button class="nx" data-c="mic" ${SR?'':'disabled title="This browser cannot listen. Type instead."'}>${on?'⏹':'🎙'}</button></div>
+  :`<div class="row"><input id="k3ti" placeholder="${S.sw?'Au andika hapa':'Or type here'}" style="flex:2;font:inherit;padding:10px;border-radius:12px;border:1px solid #2e2e2e;background:#0d0d0d;color:#f2f2f2"><button class="nx" data-c="mic" ${SR&&L()[3]?'':'disabled title="Type for now: phones cannot listen in this language yet."'}>${on?'⏹':'🎙'}</button></div>
    <div class="row"><button data-c="back">‹ ${S.sw?'Rudi kwa ziara':'Back to tour'}</button><button data-c="ok">✓ ${S.sw?'Tumekubaliana':'That\'s it'}</button></div>`}</div>`;
  const ti=document.getElementById('k3ti');if(ti)ti.onkeydown=e=>{if(e.key==='Enter'&&ti.value.trim()){send(ti.value.trim())}};
  card.onclick=e=>{const a=e.target.closest('[data-c]');if(!a)return;const k=a.dataset.c;
   if(k==='x'){stopMic();stop()}else if(k==='back'){stopMic();show(S.i)}
-  else if(k==='lang'){setLang();talk()}else if(k==='mute'){S.mute=!S.mute;save();if(S.mute)speechSynthesis.cancel();talk()}
+  else if(k==='lang'){pickLang(talk)}else if(k==='mute'){S.mute=!S.mute;save();if(S.mute)speechSynthesis.cancel();talk()}
   else if(k==='mic'){on?stopMic():listen()}
   else if(k==='ok'){const last=[...C.msgs].reverse().find(m=>m.role==='assistant');C.agreed=last?last.content.replace(/^AGREED:\s*/,''):(S.sw?'Tumekubaliana':'Agreed');talk()}
   else if(k==='more'){C.agreed='';talk()}
@@ -90,23 +98,23 @@ function talk(){
   else if(k==='send'){feedback()}};
  if(ti)ti.focus&&0}
 
-const CAP=300000000; // a K3 contract can be worth up to KSh 300,000,000
+const USD_KES=130.20, CAP=Math.round(300*USD_KES); // a K3 contract can be worth up to US$300 (KSh 39,060 at CBK's 130.20)
 function contract(){const inp='font:inherit;padding:10px;border-radius:12px;border:1px solid #2e2e2e;background:#0d0d0d;color:#f2f2f2;width:100%;margin-top:6px';
  card.innerHTML=`<div><div class="tp"><b>📄 K3 contract</b><button data-t="back">‹ Back</button></div>
   <input id="cA" style="${inp}" placeholder="Me (name)" value="${esc(S.name||'')}">
   <input id="cB" style="${inp}" placeholder="The other side (name)">
   <input id="cW" style="${inp}" placeholder="What is agreed" value="${esc(C.agreed)}">
-  <input id="cP" style="${inp}" inputmode="numeric" placeholder="Price in KSh (up to 300,000,000)">
+  <input id="cP" style="${inp}" inputmode="numeric" placeholder="Price in KSh (up to KSh 39,060 = US$300)">
   <input id="cD" style="${inp}" placeholder="When it is done (date)">
   <div id="cE" style="color:#f87171;font-size:13px;margin-top:6px"></div>
   <div class="row"><button class="nx" data-t="make">Make the contract</button></div></div>`;
  card.onclick=e=>{const a=e.target.closest('[data-t]');if(!a)return;if(a.dataset.t==='back')return talk();
   const v=id=>document.getElementById(id).value.trim(),P=Number(v('cP').replace(/[^\d]/g,''));
-  const err=!v('cA')||!v('cB')?'Add both names.':!v('cW')?'Say what is agreed.':!(P>0)?'Add the price.':P>CAP?'A K3 contract can be at most KSh 300,000,000.':!v('cD')?'Add when it is done.':'';
+  const err=!v('cA')||!v('cB')?'Add both names.':!v('cW')?'Say what is agreed.':!(P>0)?'Add the price.':P>CAP?'A K3 contract can be at most US$300 (KSh '+CAP.toLocaleString('en-KE')+').':!v('cD')?'Add when it is done.':'';
   if(err){document.getElementById('cE').textContent=err;return}
-  const t=`K3 CONTRACT\n${v('cA')} and ${v('cB')} agree:\n1. ${v('cB')} delivers: ${v('cW')}.\n2. Price: KSh ${P.toLocaleString('en-KE')}, paid by M-Pesa through K3.\n3. The money is released when ${v('cA')} approves the work.\n4. Done by: ${v('cD')}.\n5. If there is a problem, both sides talk to K3 before any money is released.\nMade on k3nya.com · ${new Date().toLocaleDateString('en-KE')}`;
+  const t=`K3 CONTRACT\n${v('cA')} and ${v('cB')} agree:\n1. ${v('cB')} delivers: ${v('cW')}.\n2. Price: KSh ${P.toLocaleString('en-KE')} (about US$${(P/USD_KES).toFixed(0)}), paid by M-Pesa through K3.\n3. The money is released when ${v('cA')} approves the work.\n4. Done by: ${v('cD')}.\n5. If there is a problem, both sides talk to K3 before any money is released.\nMade on k3nya.com · ${new Date().toLocaleDateString('en-KE')}`;
   C.contract=t;keep();
-  card.innerHTML=`<div><div class="tp"><b>📄 K3 contract</b><button data-t2="back">‹ Back</button></div><pre style="white-space:pre-wrap;font:14px/1.5 inherit;background:#0d0d0d;border:1px solid #2e2e2e;border-radius:12px;padding:12px;margin:0">${esc(t)}</pre>${P>=1000000?'<div style="color:#fbbf24;font-size:13px;margin-top:8px">Big amount: have a lawyer read it before anyone pays.</div>':''}<div class="row"><button data-t2="copy">Copy</button><button class="nx" data-t2="wa">Send on WhatsApp</button></div></div>`;
+  card.innerHTML=`<div><div class="tp"><b>📄 K3 contract</b><button data-t2="back">‹ Back</button></div><pre style="white-space:pre-wrap;font:14px/1.5 inherit;background:#0d0d0d;border:1px solid #2e2e2e;border-radius:12px;padding:12px;margin:0">${esc(t)}</pre><div class="row"><button data-t2="copy">Copy</button><button class="nx" data-t2="wa">Send on WhatsApp</button></div></div>`;
   card.onclick=e=>{const b=e.target.closest('[data-t2]');if(!b)return;const k=b.dataset.t2;
    if(k==='back')contract();else if(k==='copy'){navigator.clipboard&&navigator.clipboard.writeText(t);b.textContent='Copied ✓'}
    else open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}}}
@@ -114,7 +122,7 @@ function consent(){if(!card){card=document.createElement('div');card.id='k3tc';d
  card.innerHTML=`<div><div class="tp"><b>K3 · before we talk</b></div>${S.sw?'Ukiongea, simu yako inageuza sauti kuwa maandishi, na maandishi yanatumwa kwa K3 ili ikujibu. K3 inakumbuka jina lako na mazungumzo haya kwenye simu hii tu, ili ukirudi tuendelee. 🗑 inafuta.':'When you speak, your phone turns your voice into text, and the text goes to K3 so it can answer. K3 remembers your name and this talk on this phone only, so you can come back and carry on. 🗑 forgets it.'}<div class="row"><button data-k="no">${S.sw?'Hapana':'No thanks'}</button><button class="nx" data-k="yes">${S.sw?'Sawa, tuongee':'OK, let\'s talk'}</button></div></div>`;
  card.onclick=e=>{const a=e.target.closest('[data-k]');if(!a)return;if(a.dataset.k==='yes'){S.ok=true;save();talk()}else stop()}}
 function esc(x){return String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function listen(){if(!SR)return;if('speechSynthesis' in window)speechSynthesis.cancel();rec=new SR();rec.lang=S.lang==='so'?'so-SO':S.lang==='sw'?'sw-KE':'en-KE';rec.interimResults=false;
+function listen(){if(!SR)return;if('speechSynthesis' in window)speechSynthesis.cancel();rec=new SR();rec.lang=L()[2]||'sw-KE';rec.interimResults=false;
  rec.onresult=e=>{const t=e.results[0][0].transcript.trim();if(t)send(t)};rec.onend=()=>{on=false;talk()};rec.onerror=()=>{on=false;talk()};on=true;rec.start();talk()}
 function stopMic(){try{rec&&rec.stop()}catch(e){}on=false}
 async function send(t){C.msgs.push({role:'user',content:t});C.busy=true;talk();await needK3();
