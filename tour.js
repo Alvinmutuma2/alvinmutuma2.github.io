@@ -98,23 +98,23 @@ function talk(){
   else if(k==='send'){feedback()}};
  if(ti)ti.focus&&0}
 
-const USD_KES=130.20, CAP=Math.round(300*USD_KES); // a K3 contract can be worth up to US$300 (KSh 39,060 at CBK's 130.20)
+const USD_KES=130.20, CAP=Math.round(300000000*USD_KES); // a K3 contract can be worth up to US$300,000,000 (KSh 39,060,000,000 at CBK's 130.20)
 function contract(){const inp='font:inherit;padding:10px;border-radius:12px;border:1px solid #2e2e2e;background:#0d0d0d;color:#f2f2f2;width:100%;margin-top:6px';
  card.innerHTML=`<div><div class="tp"><b>📄 K3 contract</b><button data-t="back">‹ Back</button></div>
   <input id="cA" style="${inp}" placeholder="Me (name)" value="${esc(S.name||'')}">
   <input id="cB" style="${inp}" placeholder="The other side (name)">
   <input id="cW" style="${inp}" placeholder="What is agreed" value="${esc(C.agreed)}">
-  <input id="cP" style="${inp}" inputmode="numeric" placeholder="Price in KSh (up to KSh 39,060 = US$300)">
+  <input id="cP" style="${inp}" inputmode="numeric" placeholder="Price in KSh (up to US$300,000,000)">
   <input id="cD" style="${inp}" placeholder="When it is done (date)">
   <div id="cE" style="color:#f87171;font-size:13px;margin-top:6px"></div>
   <div class="row"><button class="nx" data-t="make">Make the contract</button></div></div>`;
  card.onclick=e=>{const a=e.target.closest('[data-t]');if(!a)return;if(a.dataset.t==='back')return talk();
   const v=id=>document.getElementById(id).value.trim(),P=Number(v('cP').replace(/[^\d]/g,''));
-  const err=!v('cA')||!v('cB')?'Add both names.':!v('cW')?'Say what is agreed.':!(P>0)?'Add the price.':P>CAP?'A K3 contract can be at most US$300 (KSh '+CAP.toLocaleString('en-KE')+').':!v('cD')?'Add when it is done.':'';
+  const err=!v('cA')||!v('cB')?'Add both names.':!v('cW')?'Say what is agreed.':!(P>0)?'Add the price.':P>CAP?'A K3 contract can be at most US$300,000,000 (KSh '+CAP.toLocaleString('en-KE')+').':!v('cD')?'Add when it is done.':'';
   if(err){document.getElementById('cE').textContent=err;return}
-  const t=`K3 CONTRACT\n${v('cA')} and ${v('cB')} agree:\n1. ${v('cB')} delivers: ${v('cW')}.\n2. Price: KSh ${P.toLocaleString('en-KE')} (about US$${(P/USD_KES).toFixed(0)}), paid by M-Pesa through K3.\n3. The money is released when ${v('cA')} approves the work.\n4. Done by: ${v('cD')}.\n5. If there is a problem, both sides talk to K3 before any money is released.\nMade on k3nya.com · ${new Date().toLocaleDateString('en-KE')}`;
+  const t=`K3 CONTRACT\n${v('cA')} and ${v('cB')} agree:\n1. ${v('cB')} delivers: ${v('cW')}.\n2. Price: KSh ${P.toLocaleString('en-KE')} (about US$${Math.round(P/USD_KES).toLocaleString('en-US')}), paid by M-Pesa through K3.\n3. The money is released when ${v('cA')} approves the work.\n4. Done by: ${v('cD')}.\n5. If there is a problem, both sides talk to K3 before any money is released.\nMade on k3nya.com · ${new Date().toLocaleDateString('en-KE')}`;
   C.contract=t;keep();
-  card.innerHTML=`<div><div class="tp"><b>📄 K3 contract</b><button data-t2="back">‹ Back</button></div><pre style="white-space:pre-wrap;font:14px/1.5 inherit;background:#0d0d0d;border:1px solid #2e2e2e;border-radius:12px;padding:12px;margin:0">${esc(t)}</pre><div class="row"><button data-t2="copy">Copy</button><button class="nx" data-t2="wa">Send on WhatsApp</button></div></div>`;
+  card.innerHTML=`<div><div class="tp"><b>📄 K3 contract</b><button data-t2="back">‹ Back</button></div><pre style="white-space:pre-wrap;font:14px/1.5 inherit;background:#0d0d0d;border:1px solid #2e2e2e;border-radius:12px;padding:12px;margin:0">${esc(t)}</pre>${P>=1000000?'<div style="color:#fbbf24;font-size:13px;margin-top:8px">Big amount: have a lawyer read it before anyone pays.</div>':''}<div class="row"><button data-t2="copy">Copy</button><button class="nx" data-t2="wa">Send on WhatsApp</button></div></div>`;
   card.onclick=e=>{const b=e.target.closest('[data-t2]');if(!b)return;const k=b.dataset.t2;
    if(k==='back')contract();else if(k==='copy'){navigator.clipboard&&navigator.clipboard.writeText(t);b.textContent='Copied ✓'}
    else open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}}}
