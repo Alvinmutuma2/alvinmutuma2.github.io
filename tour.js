@@ -65,14 +65,14 @@ function show(i){S.i=Math.max(0,Math.min(i,steps.length-1));save();btn.hidden=tr
 // ---- Talk: K3 listens, answers out loud, suggests on the spot, until you both agree. Then your feedback.
 function needK3(){return window.K3?Promise.resolve():new Promise(r=>{const x=document.createElement('script');x.src='/k3.js';x.onload=r;x.onerror=r;document.head.appendChild(x)})}
 const CK='k3talk.'+page;let C;try{C=JSON.parse(localStorage.getItem(CK))}catch(e){}C=C||{msgs:[],agreed:''};C.busy=false;
-const keep=()=>{try{localStorage.setItem(CK,JSON.stringify({msgs:C.msgs.slice(-20),agreed:C.agreed,rate:C.rate}))}catch(e){}};let rec=null,on=false;
+const keep=()=>{try{localStorage.setItem(CK,JSON.stringify({msgs:C.msgs.slice(-20),agreed:C.agreed,rate:C.rate,deal:C.deal}))}catch(e){}};let rec=null,on=false;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const where=document.title;
 const FACTS='K3 facts: joining K3 is KSh 1, once. k3nya.com/kitenzi has four doors: Earn (paid jobs; earners apply step by step; 3 months free, then KSh 3,500 a month, Premium KSh 5,000, or KSh 200 a month upfront with the rest as a loan), Find (food, work, a fundi near you, nearest first), Join (a chama seat: KSh 2,000 once, K3 members pledge it and pay after the chama earns its green tick), Other (your people: private 1-to-1 chats, encrypted). Polaris is a free shop deni book; Polaris Pro is KSh 1,500 a month. k3nya.com/apps is the K3 Store. Payments are M-Pesa through K3 Pay. Money counts only when M-Pesa confirms it.';
-const CTX=()=>`You are K3, the voice guide and sales host inside k3nya.com, on the page "${where}" (${location.pathname}). You talk like a warm Nairobi call-centre host who knows the business: short (one to three spoken sentences), friendly, never pushy. Match the person's language exactly: Sheng, Kiswahili, Somali or English, mixed the way they mix it. They chose ${LN()}: answer in ${LN()}${['sw','en'].includes(S.lang)?' (Sheng is fine if they use it)':''}. If you are unsure of a word in that language, keep it simple rather than guess. ${S.name?`Their name is ${S.name}; use it naturally, not every line.`:`You don't know their name yet. Early on, ask what to call them. When they tell you, start that reply with NAME:<their name>| and then carry on.`} Your job: find out what they came for, explain the one feature that fits in plain words, suggest a concrete next step (join a chama, apply to earn, find a fundi, write a contract, open a K3 app), and adjust until they're happy. Offer to remember where they stopped so they can come back to review. When they agree on the final form, start your reply with "AGREED:" and the final form in one line. Never invent prices or features beyond these facts. Never ask for M-Pesa PINs, K3 keys or ID numbers. ${FACTS}`;
+const CTX=()=>`You are K3, the voice guide and sales host inside k3nya.com, on the page "${where}" (${location.pathname}). You talk like a warm Nairobi call-centre host who knows the business: short (one to three spoken sentences), friendly, never pushy. Match the person's language exactly: Sheng, Kiswahili, Somali or English, mixed the way they mix it. They chose ${LN()}: answer in ${LN()}${['sw','en'].includes(S.lang)?' (Sheng is fine if they use it)':''}. If you are unsure of a word in that language, keep it simple rather than guess. ${S.name?`Their name is ${S.name}; use it naturally, not every line.`:`You don't know their name yet. Early on, ask what to call them. When they tell you, start that reply with NAME:<their name>| and then carry on.`} Your job: find out what they came for, explain the one feature that fits in plain words, suggest a concrete next step (join a chama, apply to earn, find a fundi, write a contract, open a K3 app), and adjust until they're happy. Offer to remember where they stopped so they can come back to review. Talk like a good Gikomba trader: warm banter, quick back-and-forth, name a fair price, take their counter-offer seriously, meet them somewhere fair, and say clearly when it is your last price (bei ya mwisho). Never push a worker's pay below a fair floor for the area. One question at a time; never send them to a form. Gather what the deal needs as you talk: who, what, how much, by when (for a job role also how long; for raising money also what backers get, which must be thanks or repayment, never shares or profits). When they agree, start your reply with "AGREED:" and the deal in one line, then on a new line write DEAL: and one line of JSON {"type":"work|role|raise","a":"buyer, employer or business","b":"worker, person hired or owner","what":"...","price_kes":number,"when":"...","extra":"how long, or what backers get"}. Leave out any field you don't know. Never invent prices or features beyond these facts. Never ask for M-Pesa PINs, K3 keys or ID numbers. ${FACTS}`;
 function talk(){
  if(!S.ok){return consent()}
- if(!C.msgs.length&&!C.greeted&&!['sw','en','so'].includes(S.lang)){C.greeted=1;C.msgs.push({role:'user',content:'Greet me warmly in my language, introduce yourself as K3 in one line, and ask what I came for.',h:1});C.busy=true;needK3().then(async()=>{const j=window.K3?await K3.ask(C.msgs.slice(-12),CTX()):{};C.busy=false;const r=j.reply||j.error||'…';C.msgs.push({role:'assistant',content:r});talk();say(r)})}
+ if(!C.msgs.length&&!C.greeted&&!['sw','en','so'].includes(S.lang)){C.greeted=1;C.msgs.push({role:'user',content:'Greet me warmly in my language, introduce yourself as K3 in one line, and ask what I came for.',h:1});C.busy=true;needK3().then(async()=>{const j=window.K3?await K3.ask(clean(C.msgs),CTX()):{};C.busy=false;const r=j.reply||j.error||'…';C.msgs.push({role:'assistant',content:r});talk();say(r)})}
  if(!C.msgs.length&&!C.greeted){C.greeted=1;const g=S.lang==='so'?`Iska warran ${S.name||''}! Aniga waa K3. Wax walba halkan waan kugu hagi doonaa. Maxaad maanta rabtaa: inaad ku biirto chama, shaqo, fundi, mise qandaraas?`:S.sw?`Niaje ${S.name||'boss'}! Mimi ni K3. Nitakuguide kwa kila kitu hapa. Unataka nini leo: kujoin chama, kupata kazi, kupata fundi, au kuandika contract?`:`Hey ${S.name||'there'}! I'm K3. I'll walk you through everything here. What brings you today: joining a chama, getting work, finding a fundi, or writing a contract?`;C.msgs.push({role:'assistant',content:g});setTimeout(()=>say(g),50)}
  keep();
  ring&&(ring.style.display='none');btn.hidden=true;
@@ -91,15 +91,15 @@ function talk(){
   else if(k==='lang'){pickLang(talk)}else if(k==='mute'){S.mute=!S.mute;save();if(S.mute)speechSynthesis.cancel();talk()}
   else if(k==='mic'){on?stopMic():listen()}
   else if(k==='ok'){const last=[...C.msgs].reverse().find(m=>m.role==='assistant');C.agreed=last?last.content.replace(/^AGREED:\s*/,''):(S.sw?'Tumekubaliana':'Agreed');talk()}
-  else if(k==='more'){C.agreed='';talk()}
-  else if(k==='forget'){C.msgs=[];C.agreed='';C.rate='';C.greeted=0;delete S.name;save();keep();talk()}
-  else if(k==='contract'){contract()}
+  else if(k==='more'){C.agreed='';C.deal=null;talk()}
+  else if(k==='forget'){C.msgs=[];C.agreed='';C.rate='';C.deal=null;C.greeted=0;delete S.name;save();keep();talk()}
+  else if(k==='contract'){C.deal&&C.deal.type?contract(C.deal.type,C.deal):contract()}
   else if(k==='up'||k==='down'){C.rate=k;a.style.borderColor='#f26207'}
   else if(k==='send'){feedback()}};
  if(ti)ti.focus&&0}
 
 const USD_KES=130.20, CAP=Math.round(300000000*USD_KES); // a K3 contract can be worth up to US$300,000,000 (KSh 39,060,000,000 at CBK's 130.20)
-function contract(type){const inp='font:inherit;padding:10px;border-radius:12px;border:1px solid #2e2e2e;background:#0d0d0d;color:#f2f2f2;width:100%;margin-top:6px';
+function contract(type,deal){const inp='font:inherit;padding:10px;border-radius:12px;border:1px solid #2e2e2e;background:#0d0d0d;color:#f2f2f2;width:100%;margin-top:6px';
  if(!type){card.innerHTML=`<div><div class="tp"><b>📄 What kind of contract?</b><button data-y="back">‹ Back</button></div>
   <div style="display:flex;flex-direction:column;gap:6px">
   <button data-y="work" style="text-align:left">🛠 A job done<br><small style="color:#9a9a9a">One piece of work, one price</small></button>
@@ -110,6 +110,7 @@ function contract(type){const inp='font:inherit;padding:10px;border-radius:12px;
  const F={work:[['cA','Me (name)',S.name||''],['cB','Who does the work',''],['cW','What is agreed',C.agreed],['cP','Price in KSh (up to US$300,000,000)',''],['cD','Done by (date)','']],
   role:[['cA','Employer (e.g. a university, shop, company)',''],['cB','Person hired',S.name||''],['cW','Job role and duties',C.agreed],['cP','Pay per month in KSh',''],['cD','Start date',''],['cL','How long (e.g. 6 months)','']],
   raise:[['cA','Business',''],['cB','Owner (name)',S.name||''],['cW','What the money is for',C.agreed],['cP','Amount to raise in KSh (up to US$300,000,000)',''],['cD','Raise by (date)',''],['cG','What backers get: thanks only, or repaid by a date','thanks only']]}[type];
+ if(deal){const m={cA:deal.a,cB:deal.b,cW:deal.what||C.agreed,cP:deal.price_kes?String(deal.price_kes):'',cD:deal.when,cL:deal.extra,cG:deal.extra};F.forEach(f=>{if(m[f[0]])f[2]=m[f[0]]})}
  card.innerHTML=`<div><div class="tp"><b>📄 ${type==='role'?'Job role':type==='raise'?'Raise money':'A job done'}</b><button data-t="back">‹ Back</button></div>${F.map(f=>`<input id="${f[0]}" style="${inp}" placeholder="${esc(f[1])}" value="${esc(f[2])}" ${f[0]==='cP'?'inputmode="numeric"':''}>`).join('')}
   ${type==='raise'?'<div style="color:#9a9a9a;font-size:12px;margin-top:6px">Selling shares or promising profits to the public needs CMA approval. This form is for pledges and simple repayments between people who know you.</div>':''}
   <div id="cE" style="color:#f87171;font-size:13px;margin-top:6px"></div><div class="row"><button class="nx" data-t="make">Make the contract</button></div></div>`;
@@ -125,7 +126,8 @@ function contract(type){const inp='font:inherit;padding:10px;border-radius:12px;
   card.innerHTML=`<div><div class="tp"><b>📄 Your contract</b><button data-t2="back">‹ Back</button></div><pre style="white-space:pre-wrap;font:14px/1.5 inherit;background:#0d0d0d;border:1px solid #2e2e2e;border-radius:12px;padding:12px;margin:0;max-height:44vh;overflow:auto">${esc(t)}</pre>${tot>=1000000?'<div style="color:#fbbf24;font-size:13px;margin-top:8px">Big amount: have a lawyer read it before anyone pays.</div>':''}<div class="row"><button data-t2="copy">Copy</button><button class="nx" data-t2="wa">Send on WhatsApp</button></div></div>`;
   card.onclick=e=>{const b=e.target.closest('[data-t2]');if(!b)return;const k=b.dataset.t2;
    if(k==='back')contract(type);else if(k==='copy'){navigator.clipboard&&navigator.clipboard.writeText(t);b.textContent='Copied ✓'}
-   else open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}}}
+   else open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}};
+ if(deal&&F.every(f=>f[2]))card.querySelector('[data-t=make]').click()}
 function consent(){if(!card){card=document.createElement('div');card.id='k3tc';document.body.appendChild(card)}btn.hidden=true;
  card.innerHTML=`<div><div class="tp"><b>K3 · before we talk</b></div>${S.sw?'Ukiongea, simu yako inageuza sauti kuwa maandishi, na maandishi yanatumwa kwa K3 ili ikujibu. K3 inakumbuka jina lako na mazungumzo haya kwenye simu hii tu, ili ukirudi tuendelee. 🗑 inafuta.':'When you speak, your phone turns your voice into text, and the text goes to K3 so it can answer. K3 remembers your name and this talk on this phone only, so you can come back and carry on. 🗑 forgets it.'}<div class="row"><button data-k="no">${S.sw?'Hapana':'No thanks'}</button><button class="nx" data-k="yes">${S.sw?'Sawa, tuongee':'OK, let\'s talk'}</button></div></div>`;
  card.onclick=e=>{const a=e.target.closest('[data-k]');if(!a)return;if(a.dataset.k==='yes'){S.ok=true;save();talk()}else stop()}}
@@ -133,10 +135,13 @@ function esc(x){return String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','
 function listen(){if(!SR)return;if('speechSynthesis' in window)speechSynthesis.cancel();rec=new SR();rec.lang=L()[2]||'sw-KE';rec.interimResults=false;
  rec.onresult=e=>{const t=e.results[0][0].transcript.trim();if(t)send(t)};rec.onend=()=>{on=false;talk()};rec.onerror=()=>{on=false;talk()};on=true;rec.start();talk()}
 function stopMic(){try{rec&&rec.stop()}catch(e){}on=false}
+function clean(ms){let m=ms.slice(-12).map(x=>({role:x.role,content:x.content}));while(m.length&&m[0].role!=='user')m.shift();return m}
 async function send(t){C.msgs.push({role:'user',content:t});C.busy=true;talk();await needK3();
- let j=window.K3?await K3.ask(C.msgs.slice(-12),CTX()):{error:'K3 is not reachable.'};
+ let j=window.K3?await K3.ask(clean(C.msgs),CTX()):{error:'K3 is not reachable.'};
  C.busy=false;let r=j.reply||j.error||'…';
- const nm=r.match(/^\s*NAME:\s*([^|\n]{1,40})\|\s*/i);if(nm){S.name=nm[1].trim();save();r=r.slice(nm[0].length)}C.msgs.push({role:'assistant',content:r});
+ const nm=r.match(/^\s*NAME:\s*([^|\n]{1,40})\|\s*/i);if(nm){S.name=nm[1].trim();save();r=r.slice(nm[0].length)}
+ const dm=r.match(/\n?\s*DEAL:\s*(\{[\s\S]*\})\s*$/i);if(dm){try{C.deal=JSON.parse(dm[1])}catch(e){}r=r.slice(0,dm.index).trim()}
+ C.msgs.push({role:'assistant',content:r});
  if(/^AGREED:/i.test(r))C.agreed=r.replace(/^AGREED:\s*/i,'');
  talk();say(r.replace(/^AGREED:\s*/i,''))}
 async function feedback(){const f=(document.getElementById('k3fb')||{}).value||'';await needK3();
