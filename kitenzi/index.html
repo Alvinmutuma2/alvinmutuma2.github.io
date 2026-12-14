@@ -9,7 +9,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,system-u
 header{display:flex;align-items:center;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
 header b{flex:1;font-weight:600}
 .ib{border:0;background:none;color:var(--ink);font:inherit;font-size:18px;min-width:42px;min-height:42px;border-radius:10px;cursor:pointer}.ib:disabled{opacity:.25}
-main{flex:1;padding:14px 14px 110px}
+main{flex:1;padding:14px 14px 180px}
 .logo{font-size:40px;font-weight:700;letter-spacing:-.03em;text-align:center;margin:26px 0 4px}.logo span{color:var(--or)}
 .sub{color:var(--mut);font-size:13px;text-align:center;margin-bottom:16px}
 .lbl{font-size:12px;color:var(--mut);margin:18px 0 8px;letter-spacing:.04em;text-transform:uppercase}
@@ -29,7 +29,7 @@ main{flex:1;padding:14px 14px 110px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .btn{border:0;background:var(--or);color:#fff;border-radius:10px;padding:9px 13px;font:inherit;font-weight:600;cursor:pointer}
 .btn.g{background:none;border:1px solid var(--line);color:var(--ink)}
-form.bar{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;display:flex;gap:8px;padding:10px 12px 14px;background:var(--bg);border-top:1px solid var(--line)}
+form.bar{position:fixed;bottom:calc(62px + env(safe-area-inset-bottom));left:0;right:0;max-width:480px;margin:0 auto;display:flex;gap:8px;padding:10px 12px 14px;background:var(--bg);border-top:1px solid var(--line)}
 form.bar input{flex:1;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#141414;color:var(--ink)}
 form.bar button{border:0;background:var(--or);color:#fff;border-radius:14px;min-width:48px;font-size:18px}
 .doors{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 4px}.door{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink);font:inherit;cursor:pointer}.door b{display:block;font-weight:600}.door span{color:var(--mut);font-size:13px}
@@ -41,13 +41,19 @@ form.bar input:focus{outline:2px solid #1f9d55}
 .gd{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center;z-index:9}.gd[hidden]{display:none}
 .gb{background:#151515;width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:20px}
 .dots{display:flex;gap:6px;margin:12px 0}.dots i{width:6px;height:6px;border-radius:3px;background:var(--line)}.dots i.on{background:var(--or);width:18px}
+.nv{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;display:flex;gap:8px;padding:4px 12px calc(6px + env(safe-area-inset-bottom));background:var(--bg);z-index:5}
+.nv a{flex:1;text-align:center;text-decoration:none;color:#9a9a9a;font-size:13px;font-weight:500;padding:6px 4px;border-radius:14px}
+.nv a i{display:block;font-style:normal;font-size:21px}
+.nv a.on{color:#fff;background:linear-gradient(135deg,#f26207,#ff9a3c);box-shadow:0 4px 14px rgba(242,98,7,.35)}
 </style></head><body>
 <div class="app">
-<header><button class="ib" id="bk" aria-label="Back">‹</button><b id="tt">K3</b><button class="ib" id="hp" aria-label="Guide">?</button><button class="ib" id="nw" aria-label="New search">＋</button><button class="ib" id="rs" aria-label="Start over">↺</button></header>
+<header><button class="ib" id="bk" aria-label="Back">‹</button><b id="tt">K3</b><button class="ib" id="hp" aria-label="Msaidizi: explain this screen" title="Msaidizi">🗣</button><button class="ib" id="nw" aria-label="New search">＋</button><button class="ib" id="rs" aria-label="Start over">↺</button></header>
 <main id="m"></main>
 <form class="bar" id="f"><input id="tx" autocomplete="off" placeholder="Ask K3 anything: a fundi, food, a ride, a chama…"><button aria-label="Search">↑</button></form>
 </div>
+<div id="ms" hidden style="position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center"><div id="mb" style="background:#161616;border:1px solid #2b2b2b;border-radius:14px;padding:8px 8px 8px 12px;max-width:460px;width:calc(100% - 16px);margin-bottom:146px;box-shadow:0 6px 20px #0008"></div></div>
 <div class="gd" id="gd" hidden><div class="gb" id="gb"></div></div>
+<nav class="nv"><a href="/chat"><i>💬</i>Chat</a><a href="/apps#groups"><i>👥</i>Groups</a><a href="/apps"><i>🛍</i>Store</a></nav>
 <script>
 const KEY='k3search.v1';
 const AREAS={nairobi:1.2,cbd:1.3,thika:1,kiambu:1.1,kikuyu:1,rongai:1,kitengela:1,syokimau:1.1,'mlolongo':1,machakos:.9,nakuru:.9,naivasha:1,mombasa:1.1,nyali:1.6,kisumu:.9,eldoret:.9,meru:.8,maua:.8,nyeri:.8,embu:.8,kakamega:.8,kitale:.8,malindi:1,kilifi:.9,kajiado:.9,ruiru:1,juja:1,kahawa:1,kasarani:1.3,roysambu:1.3,'south b':1.3,kilimani:1.7,kileleshwa:1.7,westlands:1.7,lavington:1.7,runda:2.5,karen:2.5,muthaiga:2.5,gigiri:2.5};
@@ -430,10 +436,10 @@ function vHome(){const c=S.ctx, uses=Object.entries(c.uses).sort((a,b)=>b[1]-a[1
 function vThread(){const th=T();if(!th)return vHome();
  return th.msgs.map((m,i)=>m.r==='u'?`<div class="m u">${esc(m.t)}</div>`:`<div class="m k">${esc(m.t)}</div>${m.card?contract(m.card,i,m.done):''}${m.flow?flowCard(m.flow,i):''}${m.more?moreChips(i):''}${m.plan?planCard(m.plan,i):''}${m.act==='earn'?`<div class="btns"><button class="btn g" data-say="I do this work in ${esc(S.ctx.area?cap(S.ctx.area):'Ruiru')}">Tell K3 my skill</button></div>`:''}${m.act==='join'?`<div class="btns"><a class="btn g" style="text-decoration:none" href="https://k3nya.com/groups" target="_blank" rel="noopener">Open groups</a></div>`:''}`).join('')}
 function R(){if(LIVE&&(!TOK()||INV&&!TOK())){gate();return}document.body.classList.toggle('find',S.view==='find');$('m').innerHTML=S.view==='circles'?vCircles():S.view==='apply'?vApply():S.view==='favs'?vFavs():S.view==='find'?vFind():S.view==='earn'?vEarn():S.cur?vThread():vHome();$('bk').disabled=!S.cur&&!S.view;$('tt').textContent=S.view==='circles'?'Your people':S.view==='apply'?'Apply to earn':S.view==='favs'?'My favourites':S.view==='find'?'Find · set up a contract':S.view==='earn'?'Earn · paid jobs':S.cur?(T()?.intent||'K3'):'K3';
- if(S.cur)scrollTo(0,document.body.scrollHeight);if(!S.seen)guide(0)}
+ if(S.cur)scrollTo(0,document.body.scrollHeight);S.seen=1;hAuto();if(H.on&&H.k!==hKey())help()}
 function newThread(){const id='t'+Date.now();S.threads.push({id,title:'',intent:'',msgs:[],outcome:null});S.cur=id;save()}
 function ask(text){if(read(text).door==='earn'){S.view='earn';S.cur=null;const a=read(text).area;if(a)S.ctx.area=a;save();return R()}if(read(text).door==='find'&&!S.cur){return fstart(text)}S.view=null;if(!S.cur)newThread();reply(text)}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-flow],[data-rate],[data-friend],[data-dm],[data-dmnew],[data-circexp],[data-eplan],[data-circ],[data-circnew],[data-circfind],[data-circinv],[data-apply],[data-apset],[data-apgo],[data-live],[data-chloc],[data-ivall],[data-mode],[data-mkchama],[data-buyat],[data-usedef],[data-gsub],[data-glob],[data-plan],[data-pick],[data-planpay],[data-x],[data-favs],[data-popx],[data-rebook],[data-prem],[data-f],[data-fo],[data-fpay],[data-fno],[data-fother],[data-hand],[data-drop],[data-skip],[data-door],[data-say],[data-open],[data-pay],[data-no],[data-other],[data-o],[data-forget]');if(!b)return;const d=b.dataset;
+document.addEventListener('click',async e=>{const hk=e.target.closest('[data-hk]');if(hk){hKey2(hk.dataset.hk);return}const b=e.target.closest('[data-flow],[data-rate],[data-friend],[data-dm],[data-dmnew],[data-circexp],[data-eplan],[data-circ],[data-circnew],[data-circfind],[data-circinv],[data-apply],[data-apset],[data-apgo],[data-live],[data-chloc],[data-ivall],[data-mode],[data-mkchama],[data-buyat],[data-usedef],[data-gsub],[data-glob],[data-plan],[data-pick],[data-planpay],[data-x],[data-favs],[data-popx],[data-rebook],[data-prem],[data-f],[data-fo],[data-fpay],[data-fno],[data-fother],[data-hand],[data-drop],[data-skip],[data-door],[data-say],[data-open],[data-pay],[data-no],[data-other],[data-o],[data-forget]');if(!b)return;const d=b.dataset;
  if(d.circ!==undefined){S.circ=S.circ||{open:null,list:{}};S.circ.open=d.circ||null;S.view='circles';save();R();scrollTo(0,0)}
  else if(d.flow!==undefined){const fl=T().msgs[+d.flow].flow;fl.i=Math.min(6,fl.i+1);if(fl.i===5){const th=T();th.msgs.push({r:'k',t:`✅ Approved. ${ksh(fl.price)} released: ${fl.who} gets ${ksh(r50(fl.price/2))} on M-Pesa.`})}save();R()}
  else if(d.rate!==undefined){T().msgs[+d.rate].flow.stars=+d.v;save();R()}
@@ -530,7 +536,111 @@ $('f').onsubmit=e=>{e.preventDefault();const v=$('tx').value.trim();if(!v)return
 $('bk').onclick=()=>{if(S.view==='circles'&&S.dm&&S.dm.open){S.dm.open=null;save();R();return}if(S.view==='circles'&&S.circ&&S.circ.open){S.circ.open=null;save();R();return}if(S.view==='apply'){apSave();S.view='earn';save();R();return}S.cur=null;S.view=null;S.fs=null;save();R()};
 $('nw').onclick=()=>{S.cur=null;S.view=null;save();R();$('tx').focus()};
 $('rs').onclick=async()=>{if(await OK('Start over? This clears all searches and memory.')){S=fresh();S.seen=true;save();R()}};
-$('hp').onclick=()=>guide(0);
+$('hp').onclick=()=>help();
+document.addEventListener('keydown',e=>{if(!H.on||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;if(/^[01239]$/.test(e.key))hKey2(e.key)});
+// ---- Msaidizi: K3's own helper, like a call-centre line. One step at a time, never skipping. Say or press: 1 endelea, 2 rudia, 3 mfano, 0 funga. ----
+const HX={
+ home:{en:['This is Kitenzi. You type one sentence and K3 turns it into a contract.','There are four doors. Earn is for paid jobs. Find is to get something done. Join is for groups. Other is your own people.','Try it: type "Nataka mama fua kesho Ruiru" and press the green arrow.'],
+  sw:['Hii ni Kitenzi. Unaandika sentensi moja, K3 inaigeuza kuwa mkataba.','Kuna milango minne. Earn ni ya kazi zilizolipwa. Find ni ya kupata huduma. Join ni ya vikundi. Other ni ya watu wako.','Jaribu: andika "Nataka mama fua kesho Ruiru" kisha bonyeza mshale wa kijani.'],
+  ex:{en:'Like sending one SMS to a friend who knows every fundi in Kenya.',sw:'Ni kama kutuma SMS moja kwa rafiki anayejua kila fundi Kenya.'}},
+ 'find:job':{en:['You are setting up a job. First, say what you need.','Tap one of the buttons, or type it in your own words.','Nothing is paid yet. You only pay at the end, after you see the price.'],
+  sw:['Unaweka kazi. Kwanza, sema unahitaji nini.','Bonyeza kimoja cha vitufe, au andika kwa maneno yako.','Bado hujalipa chochote. Unalipa mwisho tu, baada ya kuona bei.'],
+  ex:{en:'Type "plumber" or "someone to cook for a party". Both work.',sw:'Andika "fundi wa maji" au "mtu wa kupika sherehe". Zote zinafanya kazi.'}},
+ 'find:area':{en:['Now say where the job is.','Pick an area, type any place, or paste your Google Maps pin.','The place decides the price, and who nearby sees your job first.'],
+  sw:['Sasa sema kazi iko wapi.','Chagua eneo, andika mahali popote, au weka pin yako ya Google Maps.','Mahali ndipo huamua bei, na nani karibu ataona kazi yako kwanza.'],
+  ex:{en:'"Kahawa Sukari, near the stage" is enough.',sw:'"Kahawa Sukari, karibu na stage" inatosha.'}},
+ 'find:tm':{en:['When do you need it?','Pick Today, Tomorrow morning or Saturday, or type a time.'],sw:['Unaihitaji lini?','Chagua Leo, Kesho asubuhi au Jumamosi, au andika saa.'],ex:{en:'"Friday at 4pm" works.',sw:'"Ijumaa saa kumi" inafanya kazi.'}},
+ 'find:iv':{en:['K3 asks a few short questions about the job, like a good fundi would.','The green ✅ answer is the usual one. Tap it if it fits you.','Each answer moves the price a little, so it stays fair to both of you.'],
+  sw:['K3 inauliza maswali machache mafupi kuhusu kazi, kama fundi mzuri angeuliza.','Jibu la kijani ✅ ndilo la kawaida. Libonyeze kama linakufaa.','Kila jibu hubadilisha bei kidogo, ili iwe ya haki kwenu wote wawili.'],
+  ex:{en:'Cooking for 6 costs more than cooking for 2. That is all this does.',sw:'Kupikia watu 6 ni ghali kuliko kupikia 2. Hiyo tu ndiyo kazi ya maswali haya.'}},
+ 'find:photo':{en:['Show the job with one photo, so the earner knows what is waiting.','No camera? Tap "No photo, describe it".'],sw:['Onyesha kazi kwa picha moja, ili mfanyakazi ajue kinachomsubiri.','Huna kamera? Bonyeza "No photo, describe it".'],ex:{en:'A photo of the leaking pipe is enough.',sw:'Picha ya bomba linalovuja inatosha.'}},
+ 'find:dirt':{en:['How big or dirty is the job? Pick the one closest to what you see.'],sw:['Kazi ni kubwa au chafu kiasi gani? Chagua inayofanana na unachokiona.'],ex:{en:'"Normal" is a regular weekly clean.',sw:'"Normal" ni usafi wa kawaida wa kila wiki.'}},
+ 'find:done':{en:['This is your contract: what, where, when, and the price.','Want a different price? Type a number, like 1500. K3 checks it is fair to the worker.','"Agree & pay" puts your money in escrow. Escrow means K3 holds it. Nobody gets it until you say the work is done.'],
+  sw:['Huu ndio mkataba wako: nini, wapi, lini, na bei.','Unataka bei tofauti? Andika nambari, kama 1500. K3 inaangalia kama ni haki kwa mfanyakazi.','"Agree & pay" inaweka pesa yako kwenye escrow. Escrow maana yake K3 inashikilia pesa. Hakuna anayeipata mpaka useme kazi imefanyika.'],
+  ex:{en:'Like giving the money to a trusted elder, who hands it over only when you nod.',sw:'Ni kama kumpa mzee unayemwamini pesa, naye anaitoa tu ukikubali.'}},
+ earn:{en:['Earn shows jobs that are already paid for. The money is held, waiting for someone to do the work.','Tap "Nataka" to raise your hand. The agent picks by distance, fair price, and taking turns.','Your first 3 months are free. After that, you pay, pledge, or keep the small jobs.'],
+  sw:['Earn inaonyesha kazi ambazo tayari zimelipiwa. Pesa imeshikiliwa, inasubiri mtu wa kufanya kazi.','Bonyeza "Nataka" kuinua mkono. Wakala huchagua kwa umbali, bei ya haki, na zamu.','Miezi yako 3 ya kwanza ni bure. Baada ya hapo, unalipa, unaahidi, au unaendelea na kazi ndogo.'],
+  ex:{en:'"Kwako KSh 900" means 900 goes to you when the client approves.',sw:'"Kwako KSh 900" maana yake 900 ni yako mteja akikubali kazi.'}},
+ apply:{en:['This is your application to earn on K3. One step at a time.','Fill this step, then tap Next. Back takes you to the step before.','K3 checks your ID and calls your references. Then a chama near you takes you in.'],
+  sw:['Hii ni maombi yako ya kufanya kazi kwenye K3. Hatua moja moja.','Jaza hatua hii, kisha bonyeza Next. Back inakurudisha hatua iliyopita.','K3 inaangalia kitambulisho chako na kupigia wanaokujua. Kisha chama karibu nawe kinakupokea.'],
+  ex:{en:'Like a job interview, but on your phone.',sw:'Ni kama interview ya kazi, lakini kwenye simu yako.'}},
+ circles:{en:['This is your people: family, friends, colleagues.','It is private. No agents read it, and K3 does not sell anything here.','A chat with one person is locked, so only the two of you can read it.'],
+  sw:['Hawa ni watu wako: familia, marafiki, wenzako kazini.','Ni siri. Hakuna wakala anayesoma, na K3 haiuzi chochote hapa.','Mazungumzo na mtu mmoja yamefungwa, ili ni ninyi wawili tu mnaoweza kusoma.'],
+  ex:{en:'Like WhatsApp, but your mama fua can be your friend here too.',sw:'Ni kama WhatsApp, lakini mama fua wako anaweza kuwa rafiki yako hapa pia.'}},
+ chama:{en:['A chama is a group that saves and earns together, like the mama chamas we grew up with.','Joining costs KSh 2,000, once. If you joined K3 with KSh 1, you can pledge it and pay later.','Members put in a set amount, say KSh 500 a week. Each week one member takes the whole pot, in turn.','When the chama does jobs on K3, half the money is the chama\'s. That is your dividend.','Pledges are held until the chama earns its green tick. Then they are paid in.','In 2027 groups bid to own a chama. From 2028 the winners run it.'],
+  sw:['Chama ni kikundi kinachoweka akiba na kupata pesa pamoja, kama chama za akina mama tulizokua nazo.','Kujiunga ni KSh 2,000, mara moja. Kama ulijiunga na K3 kwa KSh 1, unaweza kuahidi na kulipa baadaye.','Wanachama wanaweka kiasi fulani, tuseme KSh 500 kwa wiki. Kila wiki mwanachama mmoja anachukua pesa zote, kwa zamu.','Chama kikifanya kazi kwenye K3, nusu ya pesa ni ya chama. Hiyo ndiyo faida yako.','Ahadi zinashikiliwa mpaka chama kipate tiki ya kijani. Kisha zinalipwa.','Mwaka 2027 vikundi vinashindania kumiliki chama. Kuanzia 2028 washindi wanakiendesha.'],
+  ex:{en:'20 members × KSh 500 a week = KSh 10,000 pot each week. Each member gets it once every 20 weeks.',sw:'Wanachama 20 × KSh 500 kwa wiki = KSh 10,000 kila wiki. Kila mwanachama anaipata mara moja kila wiki 20.'}},
+ thread:{en:['This is one of your searches, kept in your history.','If you paid, the steps show where your job is. Only you can release the money.'],
+  sw:['Hii ni moja ya utafutaji wako, imehifadhiwa kwenye historia yako.','Kama ulilipa, hatua zinaonyesha kazi yako iko wapi. Ni wewe tu unayeweza kuachilia pesa.'],
+  ex:{en:'Like a receipt that keeps telling you what happens next.',sw:'Ni kama risiti inayokuambia kinachofuata.'}}};
+function hKey(){if(S.view==='find'&&S.fs)return 'find:'+fstep(S.fs);if(S.view==='earn')return 'earn';if(S.view==='apply')return 'apply';if(S.view==='circles')return 'circles';if(S.cur)return 'thread';return 'home'}
+const H={on:false,i:0,k:'home',ex:false,check:false};
+function say(t){if(S.hSound===false)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[✅"]/g,''));u.lang=S.hLang==='sw'?'sw-KE':'en-KE';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function help(k){S.hSeen=1;H.on=true;H.more=false;H.said=null;H.acts=null;H.k=k||hKey();H.i=0;H.ex=false;H.check=false;hR()}
+function hR(){const L=S.hLang||'sw', X=HX[H.k]||HX.home, lines=X[L], sw=L==='sw';
+ if(!H.on){$('ms').hidden=true;return}$('ms').hidden=false;
+ let line=H.said?H.said:H.check?(sw?'Umeelewa?':'Did that make sense?'):H.ex?X.ex[L]:lines[H.i];
+ const keys=H.check?[[1,sw?'Ndiyo, nimeelewa':'Yes, I understand'],[2,sw?'Rudia tangu mwanzo':'Repeat from the start'],[9,sw?'Ongea na mtu':'Talk to a person']]
+  :[[1,H.i<lines.length-1||H.ex?(sw?'Endelea':'Next'):(sw?'Maliza':'Finish')],[2,sw?'Rudia':'Repeat'],[3,sw?'Nipe mfano':'Give me an example'],[0,sw?'Funga':'Close']];
+ const ib='border:0;background:none;color:var(--ink);min-width:36px;min-height:36px;border-radius:8px;font-size:15px;cursor:pointer';
+ $('mb').innerHTML=`<div style="display:flex;align-items:center;gap:6px"><span style="flex:1;font-size:15px;line-height:1.35">${esc(line)}</span>
+ ${H.check?`<button style="${ib}" data-hk="1" title="${sw?'Ndiyo':'Yes'}">👍</button><button style="${ib}" data-hk="2" title="${sw?'Rudia':'Repeat'}">↻</button>`
+  :`<button style="${ib}" data-hk="2" title="${sw?'Rudia':'Repeat'}">↻</button><button style="${ib}" data-hk="1" title="${sw?'Endelea':'Next'}">›</button>`}
+ <button style="${ib}" data-hk="more" title="More">⋯</button><button style="${ib}" data-hk="0" title="${sw?'Funga':'Close'}">✕</button></div>
+ ${H.acts&&H.acts.length?`<div class="chips" style="margin-top:6px">${H.acts.map((a,i)=>`<button class="chip" data-hk="act${i}"${i?'':' style="border-color:var(--or);color:var(--or)"'}>${esc(a[0])}</button>`).join('')}</div>`:''}
+ ${S.hChama?`<div class="mut" style="margin-top:6px;font-size:13px">🔒 ${sw?'Mazungumzo: Machi 2027 · tunafunza AI kwa Kiswahili':'Talking: March 2027 · training AI in Kiswahili'}</div>`:`<form id="hf" style="display:flex;gap:6px;margin-top:6px"><input id="hi" autocomplete="off" placeholder="${sw?'Uliza Msaidizi chochote…':'Ask Msaidizi anything…'}" style="flex:1;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid #333;background:transparent;color:inherit"><button style="${ib}" title="Send">↑</button></form><div class="mut" style="font-size:11px;margin-top:2px">${sw?'Toleo la majaribio':'Preview'}</div>`}
+ ${H.more?`<div class="chips" style="margin-top:6px"><button class="chip" data-hk="3">${sw?'Mfano':'Example'}</button><button class="chip" data-hk="chama">🔊 Chama</button><button class="chip" data-hk="lang">${sw?'English':'Kiswahili'}</button><button class="chip" data-hk="snd">${S.hSound!==false?'🔊':'🔇'}</button>${MIC?`<button class="chip" data-hk="mic">🎙</button>`:''}<button class="chip" data-hk="9">${sw?'Ongea na mtu':'Talk to a person'}</button></div>`:''}`;
+ say(line);const f=$('hf');if(f&&f.addEventListener)f.onsubmit=e=>{e.preventDefault();const v=$('hi').value.trim();if(v)talk(v)}}
+function hKey2(n){const L=S.hLang||'sw', lines=(HX[H.k]||HX.home)[L], log=(S.hLog=S.hLog||{});
+ if(n==='chama'){H.k='chama';H.i=0;H.ex=false;H.check=false;H.said=null;H.acts=null;H.more=false;return hR()}
+ if(String(n).startsWith('act')){const a=H.acts[+n.slice(3)];H.acts=null;H.said=null;return a[1]()}
+ if(n==='more'){H.more=!H.more;return hR()}
+ if(n==='lang'){S.hLang=L==='sw'?'en':'sw';save();return hR()}
+ if(n==='snd'){S.hSound=S.hSound===false;save();if(S.hSound===false)try{speechSynthesis.cancel()}catch(e){}return hR()}
+ if(n==='mic')return listen();
+ if(n==='9'){window.open('https://wa.me/254759610468?text='+encodeURIComponent('Msaidizi: I need help with '+H.k),'_blank');return}
+ if(n==='0'){H.on=false;try{speechSynthesis.cancel()}catch(e){}return hR()}
+ if(H.check){if(n==='1'){log[H.k]=Object.assign(log[H.k]||{},{ok:1});if(H.k==='chama'){S.hChama=1;save();return reply(L==='sw'?'Umeelewa chama. Msaidizi kamili wa mazungumzo anakuja Machi 2027: tunafunza AI kwa Kiswahili.':'You have the chama idea. The full talking Msaidizi comes in March 2027: we are training AI in Kiswahili.',[[L==='sw'?'Nijulishe ukiwa tayari':'Tell me when it is ready',()=>{S.hWait=1;save();reply(L==='sw'?'Sawa. Tutakujulisha kwenye inbox yako ya K3.':'Done. We will tell you in your K3 inbox.')}],['Other',()=>{H.on=false;hR()}]])}if(H.k==='home'){H.k='chama';H.i=0;H.check=false;save();return hR()}H.on=false;save();return hR()}if(n==='2'){(log[H.k]=log[H.k]||{}).rep=((log[H.k]||{}).rep||0)+1;H.check=false;H.i=0;save();return hR()}return}
+ if(H.said&&n==='1'){H.said=null;H.acts=null;return hR()}
+ if(n==='2'){(log[H.k]=log[H.k]||{}).rep=((log[H.k]||{}).rep||0)+1;save();H.ex=false;return hR()}
+ if(n==='3'){H.ex=true;return hR()}
+ if(n==='1'){if(H.ex){H.ex=false;return hR()}if(H.i<lines.length-1){H.i++;return hR()}H.check=true;return hR()}}
+const MIC=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+function listen(){try{const r=new (window.SpeechRecognition||window.webkitSpeechRecognition)();r.lang=S.hLang==='en'?'en-KE':'sw-KE';
+ r.onresult=e=>{const t=e.results[0][0].transcript.toLowerCase();if(H.said||t.split(' ').length>3)return talk(t);const n=/rudia|repeat|tena|again/.test(t)?'2':/mfano|example|sijaelewa|don.?t understand/.test(t)?'3':/funga|close|stop|acha/.test(t)?'0':/mtu|person|agent|binadamu/.test(t)?'9':/ndiyo|endelea|next|yes|sawa|moja|one/.test(t)?'1':null;if(n)hKey2(n)};r.start()}catch(e){}}
+// ---- Msaidizi talks. Every answer leads to one thing: a contract, or the next easy step. ----
+// The door sets the mood: Find = a buyer (the helper sells), Earn = a seller (it coaches), Join = belonging, Other = private (it never reads chats).
+const FAQ=[[/escrow|held|shikiliw/i,{sw:'Escrow ni K3 kushikilia pesa. Mfanyakazi anaipata tu ukikubali kazi imefanyika.',en:'Escrow means K3 holds the money. The worker gets it only when you approve the work.'}],
+ [/nataka|hand|mkono/i,{sw:'"Nataka" ni kuinua mkono kwa kazi iliyolipwa. Wakala anachagua kwa umbali, bei ya haki na zamu.',en:'"Nataka" raises your hand for a paid job. The agent picks by distance, fair price and turns.'}],
+ [/pledge|ahadi|ahidi/i,{sw:'Ahadi ni kusema utalipa baadaye. Inahesabika kama kulipa, na inalipwa kutoka kazi zako za kwanza.',en:'A pledge is a promise to pay later. It counts as paying and comes from your first jobs.'}],
+ [/green tick|tick|✅/i,{sw:'Tiki ya kijani inamaanisha K3 imethibitisha kwa macho. Ni ya mwenye chama aliyethibitishwa.',en:'The green tick means K3 checked it in person.'}],
+ [/bei|price|cost|ngapi|how much/i,{sw:'Bei inafuata kazi, mahali na majibu yako. Haiwezi kushuka chini ya kiwango cha haki cha mfanyakazi.',en:'The price follows the job, the place and your answers. It never drops below the worker\'s fair floor.'}],
+ [/premium|3,?500|5,?000|plan|mpango/i,{sw:'Miezi 3 ya kwanza ni bure. Kisha KSh 3,500 kwa mwezi, au Premium KSh 5,000. Huna pesa? Lipa KSh 200 au ahidi.',en:'First 3 months free. Then KSh 3,500 a month, or Premium KSh 5,000. No money? Pay KSh 200 or pledge.'}],
+ [/safe|salama|trust|amini|scam|wizi/i,{sw:'Pesa haitoki mpaka ukubali. Unaona jina na sura ya anayekuja, na unaweza kumshirikisha mtu safari.',en:'Money doesn\'t move until you approve. You see who is coming, and can share the visit with someone.'}]];
+const PERSONAL=/\b(i feel|i like|i love|i hate|my (wife|husband|kid|child|mum|mom|dad|family|budget|salary)|i am (sick|broke|tired|single)|suggest|recommend|nipendekez|napenda|sipendi|nahisi|mimi ni|bajeti yangu|mshahara)\b/i;
+function known(sw){const c=S.ctx, last=S.threads.filter(t=>t.outcome&&t.outcome.kind==='booked').slice(-1)[0];
+ return [c.area?(sw?`uko ${cap(c.area)}`:`you're in ${cap(c.area)}`):'',last?(sw?`mara ya mwisho ulibook ${last.outcome.who}`:`last time you booked ${last.outcome.who}`):''].filter(Boolean).join(sw?', na ':', and ')}
+function reply(t,acts){H.said=t;H.acts=acts||null;H.check=false;hR()}
+function talk(v){if(S.hChama)return;const sw=(S.hLang||'sw')==='sw', r=read(v), k=known(sw);
+ (H.chat=H.chat||[]).push({u:v,at:Date.now()});
+ // something personal: ask before keeping it
+ if(PERSONAL.test(v)&&!H.ok){H.pend=v;return reply(sw?'Naweza kukumbuka hili ili nikusaidie vizuri baadaye? Litarekodiwa na kuhifadhiwa kwenye simu yako.':'May I remember this to help you better next time? It will be recorded and saved on your phone.',
+  [[sw?'Ndiyo, kumbuka':'Yes, remember it',()=>{(S.ctx.notes=S.ctx.notes||[]).push({t:H.pend,at:Date.now()});save();H.ok=1;talk(H.pend)}],[sw?'Hapana, usihifadhi':'No, don\'t save',()=>{H.ok=1;talk(H.pend);H.ok=0}],['Other',()=>reply(sw?'Sawa. Niambie kwa maneno yako.':'Okay. Tell me in your own words.')]])}
+ // a need: lead straight to a contract
+ if(r.door==='find'&&r.job){const j=r.job.split(' · ')[0];return reply(sw?`Sawa${k?', '+k:''}. Nikutengenezee mkataba wa ${j}${r.area?' '+cap(r.area):''}? Hujalipa chochote bado.`:`Got it${k?', '+k:''}. Shall I set up a ${j} contract${r.area?' in '+cap(r.area):''}? Nothing is paid yet.`,
+  [[sw?'Ndiyo, anza':'Yes, start',()=>{H.on=false;hR();fstart(v)}],[sw?'Bei kwanza':'Price first',()=>reply(sw?`${j} huanza karibu ${ksh(r.price||fjob(j).base)}${r.area?' '+cap(r.area):''}. Unataka niendelee?`:`${j} starts around ${ksh(r.price||fjob(j).base)}${r.area?' in '+cap(r.area):''}. Shall I go on?`,[[sw?'Endelea':'Go on',()=>{H.on=false;hR();fstart(v)}],['Other',()=>reply(sw?'Niambie zaidi.':'Tell me more.')]])],['Other',()=>reply(sw?'Niambie zaidi.':'Tell me more.')]])}
+ if(r.door==='earn')return reply(sw?`Unataka kupata pesa. Kuna kazi zilizolipwa tayari${k?', na '+k:''}. Bonyeza "Nataka" kwenye inayokufaa.`:`You want to earn. There are jobs already paid for${k?', and '+k:''}. Tap "Nataka" on one that fits.`,[[sw?'Nionyeshe kazi':'Show me jobs',()=>{H.on=false;hR();S.view='earn';S.cur=null;save();R();scrollTo(0,0)}],['Other',()=>reply(sw?'Unafanya kazi gani? Niambie.':'What work do you do? Tell me.')]]);
+ if(r.door==='join')return reply(sw?'Unataka kuwa sehemu ya kikundi. Chama ni KSh 2,000 mara moja, na wanachama wa K3 wanaweza kuahidi.':'You want to belong to a group. A chama is KSh 2,000 once, and K3 members can pledge it.',[[sw?'🔊 Sikiliza: chama ni nini':'🔊 Listen: what is a chama',()=>{H.said=null;H.acts=null;H.k='chama';H.i=0;hR()}],[sw?'Fungua vikundi':'Open groups',()=>window.open('https://k3nya.com/groups','_blank')],['Other',()=>reply(sw?'Kikundi cha aina gani?':'What kind of group?')]]);
+ // a question about how K3 works
+ const f=FAQ.find(x=>x[0].test(v));if(f)return reply(f[1][sw?'sw':'en'],[[sw?'Sawa, nimeelewa':'Got it',()=>{H.said=null;hR()}],[sw?'Tengeneza mkataba':'Make a contract',()=>{H.on=false;hR();fstart()}],['Other',()=>reply(sw?'Uliza tena kwa njia nyingine.':'Ask it another way.')]]);
+ // after a personal note, suggest from what K3 knows, then steer to a contract
+ if(H.ok&&PERSONAL.test(v)){H.ok=0;const top=Object.entries(S.ctx.uses||{}).sort((a,b)=>b[1]-a[1])[0];
+  return reply(sw?`Asante kwa kuniambia. ${top?'Kwa kawaida unatumia '+top[0]+'.':''} Nikutafutie mtu wa kusaidia na hili?`:`Thanks for telling me. ${top?'You usually use '+top[0]+'.':''} Shall I find someone to help with this?`,[[sw?'Ndiyo, tafuta':'Yes, find someone',()=>{H.on=false;hR();fstart(v)}],['Other',()=>reply(sw?'Niambie zaidi.':'Tell me more.')]])}
+ if(/^(hi|hello|habari|mambo|niaje|sasa|hey)\b/i.test(v))return reply(sw?`Poa! ${k?'Najua '+k+'. ':''}Leo unataka kupata huduma, kupata kazi, au kujiunga na kikundi?`:`Hi! ${k?'I know '+k+'. ':''}Today, do you want to get something done, earn, or join a group?`,acts3(sw));
+ return reply(sw?'Sijakuelewa vizuri bado. Unataka nini leo?':'I didn\'t quite get that yet. What do you want today?',acts3(sw))}
+function acts3(sw){return [[sw?'Kupata huduma':'Get something done',()=>{H.on=false;hR();fstart()}],[sw?'Kupata kazi':'Earn',()=>{H.on=false;hR();S.view='earn';S.cur=null;save();R()}],[sw?'Kikundi':'Join a group',()=>window.open('https://k3nya.com/groups','_blank')],['Other',()=>reply(sw?'Andika kwa maneno yako hapo chini.':'Type it in your own words below.')]]}
+// a screen someone needed repeated twice gets the helper by itself next time
+function hAuto(){const k=hKey(), l=(S.hLog||{})[k], b=$('hp');if(b&&b.style)b.style.opacity=(!S.hSeen||(l&&l.rep>=2&&!l.ok))?'1':'.55'}
 const G=[['K3 is one search box','Say what you need in Kiswahili or English. K3 answers with a contract, not a list of links.'],
  ['It remembers you','Your area, the people who did good work, and what you use K3 for. Next time, "Ruiru, like last time" and "Book Wanjiku again?".'],
  ['Every search is kept','Open, booked or declined, each search stays in your list. Tap one to pick it up again. "Forget this" clears the memory.']];
