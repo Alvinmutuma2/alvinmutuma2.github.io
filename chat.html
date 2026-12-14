@@ -37,12 +37,16 @@ input{flex:1;font:inherit;padding:12px;border:1.5px solid var(--line);border-rad
 .gb{background:var(--bg);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:20px}
 .dots{display:flex;gap:6px;margin:12px 0}.dots i{width:6px;height:6px;border-radius:3px;background:var(--line)}.dots i.on{background:var(--or);width:18px}
 .two{display:flex;gap:8px}.two .b{text-align:center}
+.sl{position:absolute;left:12px;right:12px;bottom:100%;margin-bottom:8px;background:var(--card,#1c1c1e);border:1px solid var(--line);border-radius:18px;padding:6px;box-shadow:0 10px 30px #0008;z-index:20}
+.sl a,.sl button{display:flex;gap:12px;align-items:center;width:100%;padding:13px 12px;border:0;background:none;color:inherit;font:inherit;text-decoration:none;border-radius:12px;cursor:pointer;text-align:left}
+.sl a:hover,.sl button:hover{background:#ffffff10}.sl i{font-style:normal;width:22px;text-align:center}.sl small{display:block;opacity:.6;font-size:12px}.sl hr{border:0;border-top:1px solid var(--line);margin:4px 8px}
+.ft{position:sticky}
 </style></head><body>
 <div class="app">
 <header><button class="ib" id="bk" aria-label="Back">‹</button><span><b>k3nya.com</b>/chat</span><button class="ib" id="hp" aria-label="How it works">?</button><button class="ib" id="rs" aria-label="Start over">↺</button></header>
 <div class="th" id="th"></div>
 <div id="act"></div>
-<div class="ft"><form id="f"><input id="tx" placeholder="Type here" autocomplete="off" aria-label="Message"><button class="send" aria-label="Send">↑</button></form><nav class="nv"><a class="on" href="/chat"><i>💬</i>Chat</a><a href="/apps#groups"><i>👥</i>Groups</a><a href="/apps"><i>🛍</i>Store</a></nav></div>
+<div class="ft" style="position:sticky"><div class="sl" id="sl" hidden></div><form id="f"><input id="tx" placeholder="Type here" autocomplete="off" aria-label="Message"><button class="send" aria-label="Send">↑</button></form><nav class="nv"><a class="on" href="/chat"><i>💬</i>Chat</a><a href="/apps#groups"><i>👥</i>Groups</a><a href="/apps"><i>🛍</i>Store</a></nav></div>
 </div>
 <div class="gd" id="gd" hidden><div class="gb" id="gb"></div></div>
 <script>
@@ -121,6 +125,13 @@ function R(){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v],[data-e],[data-o]');if(!b)return;
  if(b.dataset.v)step(b.dataset.v); else if(b.dataset.e)choose(b.dataset.e); else {$('tx').placeholder=b.dataset.o;$('tx').focus()}});
+// "/" is the inside of K3: building native k3nya.com
+const SL=[['🛠','Jobs that finish K3','What still needs building, and what each pays in builder coins','/inside/#jobs'],['✋','Join the builders','Volunteer, part time, full time or other','/inside/#join'],['🔑','Enter my LC key','For the 100 builder seats','/inside/#key'],['📒','My work and coins','Your seat, your jobs, your coins','/inside/#me']];
+$('tx').addEventListener('input',()=>{const v=$('tx').value,sl=$('sl');
+ if(v.startsWith('/')){const f=v.slice(1).toLowerCase();const L=SL.filter(x=>!f||(x[1]+' '+x[2]).toLowerCase().includes(f));
+  sl.innerHTML=(L.length?L:SL).map(x=>`<a href="${x[3]}"><i>${x[0]}</i><span>${x[1]}<small>${x[2]}</small></span></a>`).join('')+`<hr><button type="button" id="slx"><i>✕</i><span>Other: just send my message<small>Close this menu</small></span></button>`;
+  sl.hidden=false;$('slx').onclick=()=>{sl.hidden=true;$('tx').focus()}}
+ else sl.hidden=true});
 $('f').onsubmit=e=>{e.preventDefault();const v=$('tx').value.trim();if(!v)return;$('tx').value='';$('tx').placeholder='Type here';
  if(S.st===3){hist.push(JSON.stringify(S));u(v);k('Good question. The K3nyan answers these himself. Tap below to ask him on WhatsApp, or pick one of the options when you are ready.');save();R();
   $('act').insertAdjacentHTML('afterbegin',`<div class="pick"><a class="b" href="${waLink('Question about '+S.com+': '+v)}" target="_blank" rel="noopener">Ask the K3nyan<small>Opens WhatsApp</small></a></div>`)}
