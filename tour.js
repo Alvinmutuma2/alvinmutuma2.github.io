@@ -99,24 +99,32 @@ function talk(){
  if(ti)ti.focus&&0}
 
 const USD_KES=130.20, CAP=Math.round(300000000*USD_KES); // a K3 contract can be worth up to US$300,000,000 (KSh 39,060,000,000 at CBK's 130.20)
-function contract(){const inp='font:inherit;padding:10px;border-radius:12px;border:1px solid #2e2e2e;background:#0d0d0d;color:#f2f2f2;width:100%;margin-top:6px';
- card.innerHTML=`<div><div class="tp"><b>📄 K3 contract</b><button data-t="back">‹ Back</button></div>
-  <input id="cA" style="${inp}" placeholder="Me (name)" value="${esc(S.name||'')}">
-  <input id="cB" style="${inp}" placeholder="The other side (name)">
-  <input id="cW" style="${inp}" placeholder="What is agreed" value="${esc(C.agreed)}">
-  <input id="cP" style="${inp}" inputmode="numeric" placeholder="Price in KSh (up to US$300,000,000)">
-  <input id="cD" style="${inp}" placeholder="When it is done (date)">
-  <div id="cE" style="color:#f87171;font-size:13px;margin-top:6px"></div>
-  <div class="row"><button class="nx" data-t="make">Make the contract</button></div></div>`;
- card.onclick=e=>{const a=e.target.closest('[data-t]');if(!a)return;if(a.dataset.t==='back')return talk();
-  const v=id=>document.getElementById(id).value.trim(),P=Number(v('cP').replace(/[^\d]/g,''));
-  const err=!v('cA')||!v('cB')?'Add both names.':!v('cW')?'Say what is agreed.':!(P>0)?'Add the price.':P>CAP?'A K3 contract can be at most US$300,000,000 (KSh '+CAP.toLocaleString('en-KE')+').':!v('cD')?'Add when it is done.':'';
+function contract(type){const inp='font:inherit;padding:10px;border-radius:12px;border:1px solid #2e2e2e;background:#0d0d0d;color:#f2f2f2;width:100%;margin-top:6px';
+ if(!type){card.innerHTML=`<div><div class="tp"><b>📄 What kind of contract?</b><button data-y="back">‹ Back</button></div>
+  <div style="display:flex;flex-direction:column;gap:6px">
+  <button data-y="work" style="text-align:left">🛠 A job done<br><small style="color:#9a9a9a">One piece of work, one price</small></button>
+  <button data-y="role" style="text-align:left">🎓 A job role<br><small style="color:#9a9a9a">An employer hires someone: a university, shop, firm</small></button>
+  <button data-y="raise" style="text-align:left">💰 Raise money for a business<br><small style="color:#9a9a9a">People pledge toward your business</small></button>
+  <button data-y="other" style="text-align:left">✍️ Other<br><small style="color:#9a9a9a">Tell K3 in your words</small></button></div></div>`;
+  card.onclick=e=>{const a=e.target.closest('[data-y]');if(!a)return;const y=a.dataset.y;if(y==='back')return talk();if(y==='other'){C.agreed='';keep();return talk()}contract(y)};return}
+ const F={work:[['cA','Me (name)',S.name||''],['cB','Who does the work',''],['cW','What is agreed',C.agreed],['cP','Price in KSh (up to US$300,000,000)',''],['cD','Done by (date)','']],
+  role:[['cA','Employer (e.g. a university, shop, company)',''],['cB','Person hired',S.name||''],['cW','Job role and duties',C.agreed],['cP','Pay per month in KSh',''],['cD','Start date',''],['cL','How long (e.g. 6 months)','']],
+  raise:[['cA','Business',''],['cB','Owner (name)',S.name||''],['cW','What the money is for',C.agreed],['cP','Amount to raise in KSh (up to US$300,000,000)',''],['cD','Raise by (date)',''],['cG','What backers get: thanks only, or repaid by a date','thanks only']]}[type];
+ card.innerHTML=`<div><div class="tp"><b>📄 ${type==='role'?'Job role':type==='raise'?'Raise money':'A job done'}</b><button data-t="back">‹ Back</button></div>${F.map(f=>`<input id="${f[0]}" style="${inp}" placeholder="${esc(f[1])}" value="${esc(f[2])}" ${f[0]==='cP'?'inputmode="numeric"':''}>`).join('')}
+  ${type==='raise'?'<div style="color:#9a9a9a;font-size:12px;margin-top:6px">Selling shares or promising profits to the public needs CMA approval. This form is for pledges and simple repayments between people who know you.</div>':''}
+  <div id="cE" style="color:#f87171;font-size:13px;margin-top:6px"></div><div class="row"><button class="nx" data-t="make">Make the contract</button></div></div>`;
+ card.onclick=e=>{const a=e.target.closest('[data-t]');if(!a)return;if(a.dataset.t==='back')return contract();
+  const v=id=>(document.getElementById(id)||{value:''}).value.trim(),P=Number(v('cP').replace(/[^\d]/g,'')),tot=type==='role'?P*(parseInt(v('cL'))||1):P;
+  const miss=F.find(f=>!v(f[0]));const err=miss?'Fill in: '+miss[1].replace(/ \(.*/,'')+'.':!(P>0)?'Add the amount.':tot>CAP?'A K3 contract can be at most US$300,000,000 (KSh '+CAP.toLocaleString('en-KE')+').':/share|profit|dividend|equity|hisa/i.test(v('cG'))?'Shares or profits for backers need CMA approval first. Use "thanks only" or "repaid by a date".':'';
   if(err){document.getElementById('cE').textContent=err;return}
-  const t=`K3 CONTRACT\n${v('cA')} and ${v('cB')} agree:\n1. ${v('cB')} delivers: ${v('cW')}.\n2. Price: KSh ${P.toLocaleString('en-KE')} (about US$${Math.round(P/USD_KES).toLocaleString('en-US')}), paid by M-Pesa through K3.\n3. The money is released when ${v('cA')} approves the work.\n4. Done by: ${v('cD')}.\n5. If there is a problem, both sides talk to K3 before any money is released.\nMade on k3nya.com · ${new Date().toLocaleDateString('en-KE')}`;
+  const K=n=>`KSh ${n.toLocaleString('en-KE')} (about US$${Math.round(n/USD_KES).toLocaleString('en-US')})`, d=new Date().toLocaleDateString('en-KE');
+  const t=type==='role'?`K3 JOB CONTRACT\n${v('cA')} hires ${v('cB')}.\n1. Role: ${v('cW')}.\n2. Pay: ${K(P)} a month, paid by M-Pesa through K3.\n3. Starts: ${v('cD')}. Runs for: ${v('cL')}.\n4. Either side can end it with 30 days' notice in writing.\n5. If there is a problem, both sides talk to K3 before any pay is held back.\nMade on k3nya.com · ${d}`
+   :type==='raise'?`K3 FUNDRAISE\n${v('cB')} raises money for ${v('cA')}.\n1. For: ${v('cW')}.\n2. Goal: ${K(P)} by ${v('cD')}.\n3. Backers get: ${v('cG')}.\n4. A pledge is a promise, not money. It counts only once M-Pesa confirms it.\n5. Every shilling raised and spent is shown to backers on K3.\nMade on k3nya.com · ${d}`
+   :`K3 CONTRACT\n${v('cA')} and ${v('cB')} agree:\n1. ${v('cB')} delivers: ${v('cW')}.\n2. Price: ${K(P)}, paid by M-Pesa through K3.\n3. The money is released when ${v('cA')} approves the work.\n4. Done by: ${v('cD')}.\n5. If there is a problem, both sides talk to K3 before any money is released.\nMade on k3nya.com · ${d}`;
   C.contract=t;keep();
-  card.innerHTML=`<div><div class="tp"><b>📄 K3 contract</b><button data-t2="back">‹ Back</button></div><pre style="white-space:pre-wrap;font:14px/1.5 inherit;background:#0d0d0d;border:1px solid #2e2e2e;border-radius:12px;padding:12px;margin:0">${esc(t)}</pre>${P>=1000000?'<div style="color:#fbbf24;font-size:13px;margin-top:8px">Big amount: have a lawyer read it before anyone pays.</div>':''}<div class="row"><button data-t2="copy">Copy</button><button class="nx" data-t2="wa">Send on WhatsApp</button></div></div>`;
+  card.innerHTML=`<div><div class="tp"><b>📄 Your contract</b><button data-t2="back">‹ Back</button></div><pre style="white-space:pre-wrap;font:14px/1.5 inherit;background:#0d0d0d;border:1px solid #2e2e2e;border-radius:12px;padding:12px;margin:0;max-height:44vh;overflow:auto">${esc(t)}</pre>${tot>=1000000?'<div style="color:#fbbf24;font-size:13px;margin-top:8px">Big amount: have a lawyer read it before anyone pays.</div>':''}<div class="row"><button data-t2="copy">Copy</button><button class="nx" data-t2="wa">Send on WhatsApp</button></div></div>`;
   card.onclick=e=>{const b=e.target.closest('[data-t2]');if(!b)return;const k=b.dataset.t2;
-   if(k==='back')contract();else if(k==='copy'){navigator.clipboard&&navigator.clipboard.writeText(t);b.textContent='Copied ✓'}
+   if(k==='back')contract(type);else if(k==='copy'){navigator.clipboard&&navigator.clipboard.writeText(t);b.textContent='Copied ✓'}
    else open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}}}
 function consent(){if(!card){card=document.createElement('div');card.id='k3tc';document.body.appendChild(card)}btn.hidden=true;
  card.innerHTML=`<div><div class="tp"><b>K3 · before we talk</b></div>${S.sw?'Ukiongea, simu yako inageuza sauti kuwa maandishi, na maandishi yanatumwa kwa K3 ili ikujibu. K3 inakumbuka jina lako na mazungumzo haya kwenye simu hii tu, ili ukirudi tuendelee. 🗑 inafuta.':'When you speak, your phone turns your voice into text, and the text goes to K3 so it can answer. K3 remembers your name and this talk on this phone only, so you can come back and carry on. 🗑 forgets it.'}<div class="row"><button data-k="no">${S.sw?'Hapana':'No thanks'}</button><button class="nx" data-k="yes">${S.sw?'Sawa, tuongee':'OK, let\'s talk'}</button></div></div>`;
