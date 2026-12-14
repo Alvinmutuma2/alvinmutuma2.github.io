@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>K3 Pay</title>
+<meta name="description" content="K3 Pay: M-Pesa the way you know it, with a ✓✓ on every payment that really arrived.">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#1c1c1e;--ink:#f2f2f2;--mut:#8e8e93;--line:#2c2c2e;--grn:#1db954;--or:#f26207;--rd:#ef4444}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding:0 16px 40px}
+header{display:flex;align-items:center;gap:6px;padding:14px 0 18px}
+header h1{font-size:24px;font-weight:600;margin:0;flex:1}
+.ib{border:0;background:none;color:var(--ink);font:inherit;font-size:26px;min-width:44px;min-height:44px;border-radius:10px;cursor:pointer;padding:0}
+.ib:disabled{opacity:.2}
+.list{background:var(--card);border-radius:16px;overflow:hidden}
+.li{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:var(--ink);font:inherit;padding:17px 18px;cursor:pointer;text-decoration:none}
+.li+.li{border-top:1px solid var(--line)}
+.li span{flex:1}.li small{display:block;color:var(--mut);font-size:13px}
+.li i{font-style:normal;color:var(--mut);font-size:20px}
+.li em{font-style:normal;font-size:12px;color:var(--grn);font-weight:700;letter-spacing:-.5px}
+.box{background:var(--card);border-radius:16px;padding:18px}
+.box p{margin:0 0 12px;color:var(--mut);font-size:15px}
+input{width:100%;font:inherit;font-size:18px;padding:14px;border-radius:12px;border:1px solid var(--line);background:#000;color:var(--ink);margin:4px 0 12px}
+.row{display:flex;gap:10px}.row button{flex:1}
+.btn{min-height:50px;border-radius:12px;border:0;font:inherit;font-weight:600;cursor:pointer;background:#2c2c2e;color:var(--ink);padding:10px}
+.btn.ok{background:var(--grn);color:#000}
+.btn:disabled{opacity:.5}
+.big{font-size:30px;font-weight:700;margin:2px 0 4px}
+.tick{color:var(--grn);font-size:28px;font-weight:800;letter-spacing:-6px}
+.err{color:var(--rd);font-size:14px;min-height:20px}
+.foot{color:var(--mut);font-size:12px;text-align:center;margin-top:22px}
+.foot a{color:var(--mut)}
+</style></head><body><div class="app">
+<header><button class="ib" id="bk" aria-label="Back">‹</button><h1 id="ttl">K3 Pay</h1><button class="ib" id="home" aria-label="Start over" style="font-size:20px">↺</button></header>
+<main id="m"></main>
+<div class="foot">Payments run on M-Pesa through Paystack. <a href="/apps">All K3 apps</a></div>
+</div>
+<script src="/k3.js"></script>
+<script>
+// K3 Pay: a SIM-toolkit simple menu. Every tap is recorded for Volt; payments go through K3 Pay's own server.
+// Screens live in the address (#/business/bc) so a refresh keeps your place.
+const ksh=n=>'KSh '+Number(n).toLocaleString('en-KE');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// kinds: menu · go (open a K3 page) · pay (M-Pesa prompt for a K3 product) · want (tell me when) · check (green tick) · info
+const MENU={t:'K3 Pay',items:[
+ ['personal',{t:'Personal',items:[
+  ['join',{t:'Join K3',sub:'KSh 1, once',go:'/join/'}],
+  ['deal',{t:'Pay for a job',sub:'Paid to the worker after you approve',go:'/deal/'}],
+  ['book',{t:'My money book',sub:'Who still owes you',go:'/wallet/'}],
+  ['rent',{t:'Pay rent',sub:'Straight to your landlord',go:'/rent/'}]]}],
+ ['community',{t:'Community',items:[
+  ['chama',{t:'Take a chama seat',sub:'KSh 2,000 once',go:'/chamas/'}],
+  ['groups',{t:'K3 groups',sub:'Mama fua, five-a-side, nduthi and more',go:'/groups/'}]]}],
+ ['business',{t:'Business',items:[
+  ['bc',{t:'K3 Business Club',sub:'KSh 6,000 a month',pay:'bc',amt:6000,what:'K3 Business Club, one month'}],
+  ['pro',{t:'Polaris Pro',sub:'KSh 1,500 a month',pay:'polaris_pro',amt:1500,what:'Polaris Pro, one month'}],
+  ['branches',{t:'Branches ✓✓',sub:'Every branch sees its own payments',want:'branches',say:'Customers pay your paybill. The owner and the branch it was paid to both get the ✓✓. Not open yet.'}]]}],
+ ['loans',{t:'Loans',items:[
+  ['cash',{t:'Borrow money',sub:'Not open yet',want:'loans',say:'K3 doesn\'t lend money yet: lending needs a licence from the Central Bank. Leave your number and K3 will tell you when it opens.'}],
+  ['later',{t:'Premium, pay later',sub:'For K3 earners',go:'/chat?q='+encodeURIComponent('How does Premium pay-later work for K3 earners?')}]]}],
+ ['global',{t:'Global',items:[
+  ['abroad',{t:'Join K3 from abroad',sub:'By card, in dollars',go:'/#global'}],
+  ['receive',{t:'Get paid from abroad',sub:'Straight to M-Pesa · not open yet',want:'global_receive',say:'A client abroad pays by card, and it lands on your M-Pesa. Not open yet. Leave your number and K3 will tell you when it opens.'}]]}],
+ ['ticks',{t:'Green ticks',em:'✓✓',items:[
+  ['check',{t:'Check a payment',sub:'Did it really reach K3?',check:1}],
+  ['brands',{t:'Verified brands',sub:'Brands with a K3 tick',go:'/brands/'}]]}]
+]};
+const find=p=>{let n=MENU;for(const k of p){const it=(n.items||[]).find(x=>x[0]===k);if(!it)return null;n=it[1]}return n};
+const path=()=>location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
+const safe=(f,path,b)=>K3.call(f,path,b).catch(()=>({error:'No connection. Try again.'}));
+const tap=p=>{try{K3.call('k3payapp','/tap',{path:p.join('/')}).catch(()=>{})}catch(e){}};
+function go(p){location.hash='#/'+p.join('/')}
+document.getElementById('bk').onclick=()=>{const p=path();if(p.length){p.pop();go(p)}};
+document.getElementById('home').onclick=()=>go([]);
+window.addEventListener('hashchange',R);
+
+function R(){
+ const p=path(),n=find(p),m=document.getElementById('m');
+ if(!n){go([]);return}
+ document.getElementById('bk').disabled=!p.length;
+ document.getElementById('ttl').textContent=n.t;
+ scrollTo(0,0);
+ if(n.items){m.innerHTML=`<div class="list">${n.items.map(([k,x])=>`<${x.go?'a':'button'} class="li" ${x.go?`href="${x.go}"`:''} data-k="${k}"><span>${esc(x.t)}${x.sub?`<small>${esc(x.sub)}</small>`:''}</span>${x.em?`<em>${x.em}</em>`:''}<i>›</i></${x.go?'a':'button'}>`).join('')}</div>`;
+  m.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',e=>{const q=[...p,b.dataset.k];tap(q);const x=find(q);if(x.go)return;e.preventDefault();go(q)}));return}
+ if(n.pay)return payScreen(n,m);
+ if(n.want)return wantScreen(n,m);
+ if(n.check)return checkScreen(m);
+}
+function phoneBox(id){return `<input id="${id}" inputmode="tel" placeholder="07…" value="${esc(K3.savedPhone()||'')}">`}
+function payScreen(n,m){
+ m.innerHTML=`<div class="box"><p>Pay</p><div class="big">${ksh(n.amt)}</div><p>${esc(n.what)}</p><p style="margin-bottom:0">Your M-Pesa number</p>${phoneBox('ph')}<div class="err" id="er"></div><div class="row"><button class="btn" id="no">Cancel</button><button class="btn ok" id="ok">Pay</button></div></div>`;
+ document.getElementById('no').onclick=()=>history.back();
+ document.getElementById('ok').onclick=async()=>{const b=document.getElementById('ok'),er=document.getElementById('er');er.textContent='';b.disabled=true;b.textContent='Sending…';
+  const j=await K3.pay(document.getElementById('ph').value,n.pay).catch(()=>({error:'No connection. Try again.'}));
+  if(!j.id){b.disabled=false;b.textContent='Pay';er.textContent=j.error||'Try again.';return}
+  m.innerHTML=`<div class="box"><p>Check your phone</p><div class="big" style="font-size:22px">Enter your M-Pesa PIN</div><p>${esc(j.message||'')}</p><p style="margin:0">Waiting for M-Pesa…</p></div>`;
+  const s=await K3.waitPaid(j.id);
+  m.innerHTML=s.status==='paid'
+   ?`<div class="box" style="text-align:center"><div class="tick">✓✓</div><div class="big">${ksh(n.amt)}</div><p>Paid and confirmed${s.receipt?` · M-Pesa ${esc(s.receipt)}`:''}</p><button class="btn" style="width:100%" onclick="location.hash='#/'">Done</button></div>`
+   :`<div class="box"><p>Not paid</p><div class="err">${esc(s.reason||'M-Pesa did not confirm it. Nothing was taken.')}</div><button class="btn" style="width:100%" onclick="history.back()">Back</button></div>`};
+}
+function wantScreen(n,m){
+ m.innerHTML=`<div class="box"><p>${esc(n.say)}</p><p style="margin-bottom:0">Your number</p>${phoneBox('ph')}<div class="err" id="er"></div><button class="btn ok" style="width:100%" id="ok">Tell me when it opens</button></div>`;
+ document.getElementById('ok').onclick=async()=>{const b=document.getElementById('ok');b.disabled=true;const j=await safe('k3payapp','/want',{what:n.want,phone:document.getElementById('ph').value});
+  if(!j.ok){b.disabled=false;document.getElementById('er').textContent=j.error||'Try again.';return}
+  m.innerHTML=`<div class="box" style="text-align:center"><div class="tick">✓</div><p>Noted. K3 will tell you when it opens.</p><button class="btn" style="width:100%" onclick="history.back()">Back</button></div>`};
+}
+function checkScreen(m){
+ m.innerHTML=`<div class="box"><p>Type the M-Pesa code from the payment message. K3 checks it against what really arrived.</p><input id="cd" placeholder="e.g. UL4XK7P2QA" autocapitalize="characters" style="text-transform:uppercase"><div class="err" id="er"></div><button class="btn ok" style="width:100%" id="ok">Check</button><div id="out"></div></div>`;
+ const run=async()=>{const er=document.getElementById('er'),o=document.getElementById('out');er.textContent='';o.innerHTML='';
+  const j=await safe('k3payapp','/check?code='+encodeURIComponent(document.getElementById('cd').value.trim()));
+  if(j.error){er.textContent=j.error;return}
+  o.innerHTML=j.found&&j.paid
+   ?`<div style="text-align:center;margin-top:16px"><div class="tick">✓✓</div><div class="big">${ksh(j.amount)}</div><p style="margin:0">${esc(j.what)} · from ${esc(j.from)}<br>${new Date(j.at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'})}</p></div>`
+   :j.found?`<p style="margin-top:14px;text-align:center"><b>✓ Not confirmed.</b> K3 asked for this payment, but M-Pesa never confirmed it.</p>`
+   :`<p style="margin-top:14px;text-align:center"><b>No ✓✓.</b> This code never reached K3. If someone showed it to you as proof, it isn't proof.</p>`};
+ document.getElementById('ok').onclick=run;document.getElementById('cd').onkeydown=e=>{if(e.key==='Enter')run()};
+}
+R();
+</script></body></html>
