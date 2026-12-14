@@ -25,7 +25,12 @@ header span{flex:1;font-size:16px}header span b{font-weight:600}
 .b.o{background:var(--or);border-color:var(--or);color:#fff}.b.o small{color:#ffe0cc}
 .law{background:var(--card);border-radius:14px;padding:12px 14px;font-size:14px}
 .law li{margin:3px 0}
-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--bg)}
+.ft{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+form{display:flex;gap:8px;padding:10px 12px}
+.nv{display:flex;gap:8px;padding:2px 12px 8px}
+.nv a{flex:1;text-align:center;text-decoration:none;color:var(--mut);font-size:13px;font-weight:500;padding:7px 4px;border-radius:14px}
+.nv a i{display:block;font-style:normal;font-size:21px}
+.nv a.on{color:#fff;background:linear-gradient(135deg,#f26207,#ff9a3c);box-shadow:0 4px 14px rgba(242,98,7,.35)}
 input{flex:1;font:inherit;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 .send{border:0;background:var(--or);color:#fff;border-radius:12px;min-width:48px;font-size:18px}
 .gd{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:9}.gd[hidden]{display:none}
@@ -37,7 +42,7 @@ input{flex:1;font:inherit;padding:12px;border:1.5px solid var(--line);border-rad
 <header><button class="ib" id="bk" aria-label="Back">‹</button><span><b>k3nya.com</b>/chat</span><button class="ib" id="hp" aria-label="How it works">?</button><button class="ib" id="rs" aria-label="Start over">↺</button></header>
 <div class="th" id="th"></div>
 <div id="act"></div>
-<form id="f"><input id="tx" placeholder="Type here" autocomplete="off" aria-label="Message"><button class="send" aria-label="Send">↑</button></form>
+<div class="ft"><form id="f"><input id="tx" placeholder="Type here" autocomplete="off" aria-label="Message"><button class="send" aria-label="Send">↑</button></form><nav class="nv"><a class="on" href="/chat"><i>💬</i>Chat</a><a href="/apps#groups"><i>👥</i>Groups</a><a href="/apps"><i>🛍</i>Store</a></nav></div>
 </div>
 <div class="gd" id="gd" hidden><div class="gb" id="gb"></div></div>
 <script>
