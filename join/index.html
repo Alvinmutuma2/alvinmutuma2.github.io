@@ -91,7 +91,7 @@ function render(){
  else if(S.v==='key'){body=`<div style="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:5"><div style="background:var(--bg);border-radius:18px;padding:20px;width:100%;max-width:420px">
   <div class="av" style="background:var(--ok);margin-top:0">✓</div><h1>Payment confirmed</h1><p class="sub">${isGL()?usd+' received · K3 Global '+TICK:'KSh 1 received'}${S.receipt&&!isGL()?' · M-Pesa '+esc(S.receipt):''}</p>
   <div class="key" style="text-align:center"><div class="sub">Your K3 key</div><div class="c">${esc(S.newkey)}</div><button class="b" data-a="copy">Copy key</button></div>
-  <label for="kc">Enter your key</label><input id="kc" autocapitalize="characters" autocomplete="off" placeholder="${isGL()?'GL':'K3'}-XXXXXX">
+  <label for="kc">Enter your key</label><input id="kc" autocapitalize="characters" autocomplete="off" placeholder="${isGL()?'GL':'K3'}-XXXXXX" value="${esc(S.newkey||'')}">
   <div class="err" id="err"></div><button class="b o" data-a="enter" id="go">Enter K3</button></div></div>`}
  else if(S.v==='signin'){back=true;title='Sign in';body=`<p class="sub" style="text-align:left;margin-top:18px">Paid on this page before? Use your K3 key. Paid from the M-Pesa menu? Use the M-Pesa receipt from Safaricom's SMS.</p>
   <label for="ph">Your M-Pesa number (or K3 Global email)</label><input id="ph" placeholder="07XX XXX XXX or you@example.com" value="${esc(isGL()?S.email||'':S.phone||'')}">
@@ -118,6 +118,7 @@ function render(){
 async function stk(){
  const b=$('go');if(b){b.disabled=true;b.textContent='Sending…'}
  try{const {ok,j}=await call('/stk',{body:{phone:S.phone,invite:S.invite||null}});
+  if(j&&j.already){S.v='signin';render();const ph=$('ph');if(ph)ph.value=S.phone||'';err(j.error);return}
   if(!ok||!j.id){const m=j.error||'M-Pesa is busy. Try again in a minute.';if(S.v==='pay'){err(m);if(b){b.disabled=false;b.textContent='K3 Pay · KSh 1'}}else{S.v='fail';S.reason=m;render()}return}
   S.id=j.id;S.v='wait';render();watch()}
  catch(e){const m="Can't reach K3 right now. Check your internet.";if(S.v==='pay'){err(m);if(b){b.disabled=false;b.textContent='K3 Pay · KSh 1'}}else{S.v='fail';S.reason=m;render()}}}
