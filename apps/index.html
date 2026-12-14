@@ -43,7 +43,7 @@ nav a.on{color:#fff;background:linear-gradient(135deg,#f26207,#ff9a3c);box-shado
 .b.o{background:var(--or);border-color:var(--or);color:#fff}
 .two{display:flex;gap:8px;margin-top:14px}
 .dots{display:flex;gap:6px;margin:12px 0 0}.dots i{width:6px;height:6px;border-radius:3px;background:var(--line)}.dots i.on{background:var(--or);width:18px}
-</style></head><body>
+.fav{border:0;background:none;color:#9aa1ad;font-size:22px;min-width:44px;min-height:44px;cursor:pointer;flex:none}.fav.on{color:#f5c518}</style></head><body>
 <div class="app">
 <header><a class="ib" href="/chat" aria-label="Back">‹</a><span><b>K3</b> Store</span><button class="ib" id="hp" aria-label="How it works">?</button><button class="ib" id="rs" aria-label="Start over">↺</button></header>
 <h1 id="ttl">Apps</h1>
@@ -88,7 +88,7 @@ function rank(list){ // highest score first; paid boosts (ad) add to score, alwa
  const i=r.findIndex(g=>g.keep); if(i>9){const [k]=r.splice(i,1);r.splice(9,0,k)} // Kitenzi stays in the top 10
  return r}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!S)S={t:'apps',seen:false};
-if(location.hash==='#groups')S.t='groups';if(location.hash==='#brands')S.t='brands';S.recent=S.recent||[];
+if(location.hash==='#groups')S.t='groups';if(location.hash==='#brands')S.t='brands';S.recent=S.recent||[];S.fav=S.fav||[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const card=(a,i)=>`<a class="card${a.top||(S.t==='groups'&&i<3)?' top':''}" href="${a.u}">${S.t==='groups'?`<span class="rk">#${i+1}</span>`:''}<span class="ic" style="background:linear-gradient(145deg,${a.c},${a.c}cc)">${esc(a.e)}</span><span class="tx"><b>${esc(a.n)}${a.ad?'<span class="ad">Ad</span>':''}</b><small>${esc(a.d)}</small></span><span class="go">Open</span></a>`;
@@ -103,8 +103,11 @@ function R(){
  N.textContent=t==='groups'?'Paid places are always marked "Ad". Kitenzi always stays in the top 10.':'';
  if(t==='groups'){L.innerHTML=rank(GROUPS).map(card).join('');return save()}
  if(t==='apps'){const rec=S.recent.map(n=>APPS.find(a=>a.n===n)).filter(Boolean);
-  L.innerHTML=(rec.length?`<div class="sec">Recently used on this phone</div>`+rec.map(card).join(''):'')+`<div class="sec">K3 apps · made by K3, open to anyone</div>`+APPS.map(card).join('')
+  const favs=S.fav.map(n=>APPS.find(a=>a.n===n)).filter(Boolean);
+  const fc=(a,i)=>card(a,i).replace('<span class="go">',`<button class="fav${S.fav.includes(a.n)?' on':''}" data-fav="${esc(a.n)}" aria-label="${S.fav.includes(a.n)?'Remove from':'Add to'} favourites">${S.fav.includes(a.n)?'★':'☆'}</button><span class="go">`);
+  L.innerHTML=(favs.length?`<div class="sec">★ Your favourites</div>`+favs.map(fc).join(''):`<div class="sec">★ Tap the star on any app to keep it here</div>`)+(rec.length?`<div class="sec">Recently used on this phone</div>`+rec.map(fc).join(''):'')+`<div class="sec">K3 apps · made by K3, open to anyone</div>`+APPS.map(fc).join('')
    +`<a class="card" href="https://wa.me/254759610468?text=${encodeURIComponent('An app idea for the K3 Store: ')}"><span class="ic" style="background:#6b7280">＋</span><span class="tx"><b>Other</b><small>Need an app that isn't here? Tell the K3nyan.</small></span><span class="go">Ask</span></a>`;
+  L.querySelectorAll('[data-fav]').forEach(x=>x.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();const n=x.dataset.fav;S.fav=S.fav.includes(n)?S.fav.filter(y=>y!==n):[n,...S.fav];save();R()}));
   L.querySelectorAll('a.card[href^="/"]').forEach(x=>x.addEventListener('click',()=>{const n=x.querySelector('b').firstChild.textContent;S.recent=[n,...S.recent.filter(y=>y!==n)].slice(0,3);save()}));return save()}
  // brands
  L.innerHTML='<div class="sec">Verified brands on K3</div><div class="note" style="margin:4px 0">Loading…</div>'+join();
@@ -121,7 +124,7 @@ function join(){return `<div class="sec">Your own space inside K3</div><a class=
  <a class="go" style="display:inline-block;margin-top:8px;text-decoration:none" href="https://wa.me/254759610468?text=${encodeURIComponent('I want to bring my brand to K3: ')}">Talk to the K3nyan</a></div>`}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.t=b.dataset.t;history.replaceState(null,'',S.t==='apps'?location.pathname:'#'+S.t);R()});
 document.querySelectorAll('nav a[data-t]').forEach(b=>b.onclick=e=>{e.preventDefault();S.t=b.dataset.t;history.replaceState(null,'',S.t==='apps'?location.pathname:'#'+S.t);R();scrollTo(0,0)});
-document.getElementById('rs').onclick=()=>{S={t:'apps',seen:true,recent:[]};history.replaceState(null,'',location.pathname);R();scrollTo(0,0)};
+document.getElementById('rs').onclick=()=>{S={t:'apps',seen:true,recent:[],fav:S.fav||[]};history.replaceState(null,'',location.pathname);R();scrollTo(0,0)};
 const G=[['The K3 Store','Every K3 app in one place. Tap Open to use one.'],['Groups','The top K3 groups, ranked. Paid places say "Ad".'],['Brands','Verified brands, your own space, and how a brand joins K3.'],['Three buttons','Chat, Groups and Store sit at the bottom of every K3 page.']];
 function guide(i){const d=document.getElementById('gd');d.hidden=false;document.getElementById('gb').innerHTML=`<b style="font-size:18px">${G[i][0]}</b><p style="color:var(--mut);margin:6px 0 0">${G[i][1]}</p><div class="dots">${G.map((_,j)=>`<i class="${i===j?'on':''}"></i>`).join('')}</div><div class="two">${i?`<button class="b" onclick="guide(${i-1})">Back</button>`:''}<button class="b o" onclick="${i<G.length-1?`guide(${i+1})`:'endG()'}">${i<G.length-1?'Next':'Start'}</button></div>`}
 function endG(){S.seen=true;save();document.getElementById('gd').hidden=true}

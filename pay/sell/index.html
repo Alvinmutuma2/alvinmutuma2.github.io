@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>K3 Pay · Sell in your app</title>
+<meta name="description" content="Put a K3 Pay button in your app on k3nya.com: four settings, no Daraja.">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#1c1c1e;--ink:#f2f2f2;--mut:#8e8e93;--line:#2c2c2e;--grn:#1db954;--rd:#ef4444}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding:0 16px 40px}
+header{display:flex;align-items:center;gap:6px;padding:14px 0 18px}header h1{font-size:22px;font-weight:600;margin:0;flex:1}
+.ib{border:0;background:none;color:var(--ink);font:inherit;font-size:26px;min-width:44px;min-height:44px;border-radius:10px;cursor:pointer;text-decoration:none;display:grid;place-items:center}
+.box{background:var(--card);border-radius:16px;padding:18px;margin-bottom:14px}
+.box p{margin:0 0 12px;color:var(--mut);font-size:15px}
+label{display:block;color:var(--mut);font-size:13px;margin:4px 0}
+input{width:100%;font:inherit;font-size:17px;padding:13px;border-radius:12px;border:1px solid var(--line);background:#000;color:var(--ink);margin:0 0 12px}
+.btn{width:100%;min-height:50px;border-radius:12px;border:0;font:inherit;font-weight:600;cursor:pointer;background:var(--grn);color:#000}
+.btn.g{background:#2c2c2e;color:var(--ink)}.btn:disabled{opacity:.5}
+.err{color:var(--rd);font-size:14px;min-height:20px}
+pre{background:#000;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12.5px;white-space:pre-wrap;word-break:break-all;margin:8px 0}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:4px 0}.row span{color:var(--mut)}
+h2{font-size:17px;margin:0 0 4px}
+.n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--grn);color:#000;font-size:12px;font-weight:700;margin-right:6px}
+</style></head><body><div class="app">
+<header><a class="ib" href="/pay/#/business" aria-label="Back">‹</a><h1>Sell in your app</h1><a class="ib" href="/pay/" aria-label="K3 Pay home" style="font-size:20px">↺</a></header>
+<main id="m"><div class="box"><p>Loading…</p></div></main>
+</div>
+<script src="/k3.js"></script>
+<script src="/k3pay.js"></script>
+<script>
+const $=id=>document.getElementById(id),m=$('m');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ksh=n=>'KSh '+Number(n).toLocaleString('en-KE');
+const snip=id=>`<div data-k3pay="${id}"></div>\n<script src="https://k3nya.com/k3pay.js"><\/script>`;
+async function list(){
+ const P=await K3.call('k3payapp','/app-products').catch(()=>[]);
+ if(!Array.isArray(P)||!P.length)return '';
+ return `<h2 style="margin:22px 0 8px">Your buttons</h2>`+P.map(a=>`<div class="box"><h2>${esc(a.name)}</h2><p style="margin:0 0 8px">${esc(a.app)} · ${ksh(a.price)}</p>
+  <div data-k3pay="${a.id}" style="margin:6px 0 10px"></div>
+  <div class="row"><span>Sales</span><b>${a.sales}</b></div><div class="row"><span>Paid in</span><b>${ksh(a.sold)}</b></div><div class="row"><span>Yours, after K3's 2%</span><b>${ksh(a.yours)}</b></div>
+  <label style="margin-top:10px">Paste this into your page</label><pre>${esc(snip(a.id))}</pre><button class="btn g" data-copy="${a.id}">Copy</button></div>`).join('')}
+async function R(){
+ const ok=await K3.auto();
+ if(!ok){m.innerHTML=`<div class="box"><h2>Sell inside your app, no Daraja</h2><p>K3 members put a K3 Pay button on any page on k3nya.com. Join once with KSh 1, then come back.</p><a class="btn" style="display:grid;place-items:center;text-decoration:none" href="/join/?next=/pay/sell/">Join K3 · KSh 1</a></div>`;return}
+ m.innerHTML=`<div class="box"><p>Four settings. K3 keeps the price on its server, takes the M-Pesa payment, and gives the buyer a ✓✓ receipt.</p>
+  <label for="ap"><span class="n">1</span>Your app's name</label><input id="ap" placeholder="e.g. Mama Fua Laundry">
+  <label for="nm"><span class="n">2</span>What you sell</label><input id="nm" placeholder="e.g. Wash and fold, 5 kg">
+  <label for="pr"><span class="n">3</span>Price, KSh</label><input id="pr" inputmode="numeric" placeholder="e.g. 500">
+  <label for="nx"><span class="n">4</span>Page after payment (optional)</label><input id="nx" placeholder="https://k3nya.com/your-page">
+  <div class="err" id="er"></div><button class="btn" id="go">Make my K3 Pay button</button></div>${await list()}
+  <div class="box"><h2>Checking a payment yourself</h2><p style="margin:0">After payment, the buyer lands on your page with <b>?k3ref=</b>. Ask K3 if it's real:</p><pre>GET https://bnqowljyddlubldxhjgb.supabase.co/functions/v1/k3payapp/verify?ref=REF</pre><p style="margin:0">The answer comes from what M-Pesa confirmed, with its proof-chain link.</p></div>
+  <div class="box"><h2>Getting your money</h2><p style="margin:0">While K3 Pay for apps is new, the K3nyan sends what's yours (after K3's 2%) to your M-Pesa from Volt, with the M-Pesa code on record.</p></div>`;
+ $('go').onclick=async()=>{const b=$('go');b.disabled=true;$('er').textContent='';
+  const j=await K3.call('k3payapp','/app-product',{app:$('ap').value,name:$('nm').value,price:$('pr').value.replace(/\D/g,''),next:$('nx').value.trim()}).catch(()=>({error:'No connection. Try again.'}));
+  b.disabled=false;if(!j.id){$('er').textContent=j.error||'Try again.';return}R()};
+ m.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(snip(b.dataset.copy));b.textContent='Copied ✓'});
+ window.K3Pay&&K3Pay.scan();
+}
+R();
+</script></body></html>
