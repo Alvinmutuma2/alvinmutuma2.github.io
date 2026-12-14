@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>K3 · Deal</title>
+<meta name="description" content="A K3 deal: agree, pay by M-Pesa, the work gets done, you approve, the worker gets paid. Every step on record.">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--card:light-dark(#f5f5f3,#171717);--ink:light-dark(#141414,#f2f2f2);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e6e6e3,#2a2a2a);--or:#f26207;--gr:#16a34a;--rd:#dc2626}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding:0 16px 40px}
+header{display:flex;align-items:center;gap:4px;padding:8px 0;position:sticky;top:0;background:var(--bg);z-index:3;border-bottom:1px solid var(--line);margin:0 -16px 0;padding:8px 10px}
+header span{flex:1}header b{font-weight:600}
+.ib{border:0;background:none;color:var(--ink);font:inherit;font-size:19px;min-width:44px;min-height:44px;border-radius:10px;cursor:pointer;text-decoration:none;display:grid;place-items:center}
+h1{font-size:26px;margin:18px 0 4px;letter-spacing:-.4px}
+.sub{color:var(--mut);margin:0 0 16px;font-size:14px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+input{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+input:focus{outline:2px solid var(--or);border-color:transparent}
+.b{display:block;width:100%;min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:600;padding:12px;cursor:pointer;text-align:center;text-decoration:none;margin-top:12px}
+.b.o{background:var(--or);border-color:var(--or);color:#fff}.b.g{background:var(--gr);border-color:var(--gr);color:#fff}
+.b:disabled{opacity:.6}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-top:12px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.row span{color:var(--mut)}.row b{font-weight:600}
+.steps{display:flex;gap:4px;margin:14px 0 4px}.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--or)}.steps i.ok{background:var(--gr)}
+.sl{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
+.msg{font-size:14px;margin-top:10px}.err{color:var(--rd)}.okm{color:var(--gr)}
+.ev{font-size:13px;color:var(--mut);margin-top:4px}
+.note{color:var(--mut);font-size:12px;margin-top:14px;line-height:1.5}
+a.it{display:flex;justify-content:space-between;text-decoration:none;color:inherit}
+</style></head><body><div class="app">
+<header><a class="ib" id="bk" href="/chat" aria-label="Back">‹</a><span><b>K3</b> Deal</span><a class="ib" href="/deal/" aria-label="New deal">＋</a></header>
+<main id="m"><p class="sub" style="margin-top:20px">Loading…</p></main>
+</div>
+<script src="/k3.js"></script>
+<script>
+const $=id=>document.getElementById(id), m=$('m');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ksh=n=>'KSh '+Number(n||0).toLocaleString('en-KE');
+const P=new URLSearchParams(location.search), D=P.get('d'), W=P.get('w');
+const MINE='k3deals.v1'; let mine=[];try{mine=JSON.parse(localStorage.getItem(MINE))||[]}catch(e){}
+const keep=c=>{mine=[c,...mine.filter(x=>x!==c)].slice(0,20);try{localStorage.setItem(MINE,JSON.stringify(mine))}catch(e){}};
+const STEPS=['agreed','paid','done','approved','paid_out'], NAMES=['Agreed','Paid','Done','Approved','Paid out'];
+
+// ---- a new deal (buyer) ----
+function newDeal(){
+ m.innerHTML=`<h1>Make a deal</h1><p class="sub">You agree the price. You pay by M-Pesa. The worker is paid after you approve the work.</p>
+ <label for="wn">Who does the work</label><input id="wn" placeholder="e.g. Mama Wanjiku">
+ <label for="wp">Their M-Pesa number</label><input id="wp" inputmode="tel" placeholder="07…">
+ <label for="wh">What they'll do</label><input id="wh" placeholder="e.g. Wash 20 pieces">
+ <label for="pr">Price, KSh</label><input id="pr" inputmode="numeric" placeholder="e.g. 1800">
+ <label for="du">When</label><input id="du" placeholder="e.g. Saturday">
+ <div class="card" id="split" hidden></div>
+ <div class="msg err" id="er"></div><button class="b o" id="go">Make the deal</button>
+ ${mine.length?`<h1 style="font-size:18px;margin-top:28px">Your deals on this phone</h1>`+mine.map(c=>`<div class="card"><a class="it" href="/deal/?d=${esc(c)}"><b>${esc(c)}</b><span>Open ›</span></a></div>`).join(''):''}
+ <p class="note">While this is new, one deal can be up to KSh 50,000.</p>`;
+ $('pr').oninput=()=>{const p=Math.round(+$('pr').value.replace(/\D/g,'')||0),f=Math.round(p*2/100),s=$('split');
+  if(p>=50){s.hidden=false;s.innerHTML=`<div class="row"><span>You pay</span><b>${ksh(p)}</b></div><div class="row"><span>K3 keeps 2%</span><b>${ksh(f)}</b></div><div class="row"><span>The worker gets</span><b>${ksh(p-f)}</b></div>`}else s.hidden=true};
+ $('go').onclick=async()=>{const b=$('go');b.disabled=true;$('er').textContent='';
+  const j=await K3.call('k3deal','/new',{worker_name:$('wn').value,worker_phone:$('wp').value,what:$('wh').value,price:$('pr').value.replace(/\D/g,''),due:$('du').value});
+  b.disabled=false;if(!j.code){$('er').textContent=j.error||'Not saved. Try again.';return}
+  keep(j.code);history.replaceState(null,'','/deal/?d='+j.code);share(j);};
+}
+function share(j){
+ const t=`Hi, I've set up our deal on K3: ${j.code}. Open this link to see it. When I've paid, you'll see it here, and you tap "I've finished" when the work is done: ${j.worker_link}`;
+ m.innerHTML=`<h1>Deal ${esc(j.code)} is set</h1><p class="sub">Send the worker their link. It's how they see the payment and mark the work done.</p>
+ <a class="b g" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">Send the link on WhatsApp</a>
+ <button class="b o" id="nx">Next: pay for the deal</button>`;
+ $('nx').onclick=()=>view();
+}
+// ---- one deal, for the buyer or the worker ----
+let timer=null;
+async function view(){
+ clearTimeout(timer);
+ const j=await K3.call('k3deal','/view?d='+encodeURIComponent(D||new URLSearchParams(location.search).get('d'))+(W?'&w='+encodeURIComponent(W):''));
+ if(!j.code){m.innerHTML=`<h1>Can't open this deal</h1><p class="sub">${esc(j.error||'Try again.')}</p>${!W?'<a class="b o" href="/join/?next='+encodeURIComponent(location.pathname+location.search)+'">Sign in to K3</a>':''}<a class="b" href="/deal/">Make a new deal</a>`;return}
+ if(j.role==='buyer')keep(j.code);
+ const i=STEPS.indexOf(j.status), buyer=j.role==='buyer';
+ const bar=`<div class="steps">${STEPS.map((_,k)=>`<i class="${j.status==='disputed'?'':k<i?'ok':k===i?'on':''}"></i>`).join('')}</div><div class="sl">${NAMES.map(n=>`<span>${n}</span>`).join('')}</div>`;
+ const money=`<div class="card"><div class="row"><span>${buyer?'You pay':'The buyer pays'}</span><b>${ksh(j.price)}</b></div><div class="row"><span>K3 keeps ${j.fee_pct}%</span><b>${ksh(j.fee)}</b></div><div class="row"><span>${buyer?esc(j.worker_name)+' gets':'You get'}</span><b>${ksh(j.worker_gets)}</b></div></div>`;
+ let act='', say='';
+ if(j.status==='disputed')say='<span class="err">There\'s a problem with this deal. The K3nyan has been told and will call you both.</span>';
+ else if(buyer){
+  if(j.status==='agreed'){say='Pay now. The money waits with K3 until you approve the work.';act=`<button class="b o" id="pay">Pay ${ksh(j.price)} by M-Pesa</button>`}
+  else if(j.status==='paid')say=`Paid. Waiting for ${esc(j.worker_name)} to finish.`;
+  else if(j.status==='done'){say=`${esc(j.worker_name)} says it's done. Check the work.`;act=`<button class="b g" id="ok">It's good: approve</button><button class="b" id="pb">There's a problem</button>`}
+  else if(j.status==='approved')say=`Approved. ${esc(j.worker_name)}'s ${ksh(j.worker_gets)} is being sent.`;
+  else say=`<span class="okm">Done. ${esc(j.worker_name)} has been paid.</span>`;
+ } else {
+  if(j.status==='agreed')say='The buyer hasn\'t paid yet. Don\'t start until this says Paid.';
+  else if(j.status==='paid'){say='The buyer has paid. Do the work, then tap below.';act=`<button class="b g" id="dn">I've finished</button>`}
+  else if(j.status==='done')say='Waiting for the buyer to approve.';
+  else if(j.status==='approved')say=`Approved. Your ${ksh(j.worker_gets)} is being sent to your M-Pesa.`;
+  else say=`<span class="okm">Paid. ${ksh(j.worker_gets)} sent to your M-Pesa.</span>`;
+ }
+ m.innerHTML=`<h1>${esc(j.what)}</h1><p class="sub">${esc(j.code)} · ${esc(j.worker_name)} (${esc(j.worker)})${j.due?' · '+esc(j.due):''}</p>${bar}${money}
+  <div class="msg">${say}</div><div class="msg err" id="er"></div>${act}
+  <div class="card"><b style="font-size:14px">On record</b>${(j.events||[]).map(e=>`<div class="ev">${new Date(e.at).toLocaleString('en-KE',{dateStyle:'short',timeStyle:'short'})} · ${esc(e.kind.replace('_',' '))}${e.note?' · '+esc(e.note):''}</div>`).join('')}</div>
+  <p class="note">Payments go through M-Pesa with a receipt. While K3 Pay is new, the worker's cut is sent by the K3nyan after approval, and its M-Pesa code is recorded here.</p>`;
+ const er=t=>{$('er').textContent=t};
+ if($('pay'))$('pay').onclick=async()=>{const b=$('pay');b.disabled=true;b.textContent='Check your phone…';const r=await K3.call('k3deal','/pay',{d:j.code});
+  if(!r.id){b.disabled=false;b.textContent='Pay '+ksh(j.price)+' by M-Pesa';return er(r.error||'Try again.')}
+  b.textContent='Enter your M-Pesa PIN on your phone…';const s=await K3.waitPaid(r.id);
+  if(s.status==='paid')view();else{b.disabled=false;b.textContent='Pay '+ksh(j.price)+' by M-Pesa';er(s.reason||'Not paid. Try again.')}};
+ if($('ok'))$('ok').onclick=async()=>{$('ok').disabled=true;const r=await K3.call('k3deal','/approve',{d:j.code});r.ok?view():(er(r.error||'Try again.'),$('ok').disabled=false)};
+ if($('pb'))$('pb').onclick=()=>{$('pb').outerHTML=`<input id="why" placeholder="What's wrong?" style="margin-top:12px"><button class="b" id="pbs">Send to the K3nyan</button>`;
+  $('pbs').onclick=async()=>{const r=await K3.call('k3deal','/problem',{d:j.code,why:$('why').value});r.ok?view():er(r.error||'Try again.')}};
+ if($('dn'))$('dn').onclick=async()=>{$('dn').disabled=true;const r=await K3.call('k3deal','/done',{d:j.code,w:W});r.ok?view():(er(r.error||'Try again.'),$('dn').disabled=false)};
+ if(j.status!=='paid_out'&&j.status!=='disputed')timer=setTimeout(view,15000);
+}
+// ---- start ----
+(async()=>{
+ if(D&&W)return view();
+ const ok=await K3.auto();
+ if(!ok){m.innerHTML=`<h1>Make a deal</h1><p class="sub">Deals are for K3 members. Join once with KSh 1, then come back here.</p><a class="b o" href="/join/?next=${encodeURIComponent(location.pathname+location.search)}">Join K3 · KSh 1</a><a class="b" href="/chat">Back to chat</a>`;return}
+ D?view():newDeal();
+})();
+</script></body></html>
