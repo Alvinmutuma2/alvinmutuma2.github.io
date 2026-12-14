@@ -110,7 +110,7 @@ function checkScreen(m){
   const j=await safe('k3payapp','/check?code='+encodeURIComponent(document.getElementById('cd').value.trim()));
   if(j.error){er.textContent=j.error;return}
   o.innerHTML=j.found&&j.paid
-   ?`<div style="text-align:center;margin-top:16px"><div class="tick">✓✓</div><div class="big">${ksh(j.amount)}</div><p style="margin:0">${esc(j.what)} · from ${esc(j.from)}<br>${new Date(j.at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'})}</p></div>`
+   ?`<div style="text-align:center;margin-top:16px"><div class="tick">✓✓</div><div class="big">${ksh(j.amount)}</div><p style="margin:0">${esc(j.what)} · from ${esc(j.from)}<br>${new Date(j.at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'})}</p>${j.link?`<p style="margin:10px 0 0;font-size:12px">Proof link #${j.link.n} · <span style="font-family:ui-monospace,monospace">${esc(j.link.hash.slice(0,16))}…</span><br>Each link carries the one before it, so nothing behind it can be changed unseen.</p>`:''}</div>`
    :j.found?`<p style="margin-top:14px;text-align:center"><b>✓ Not confirmed.</b> K3 asked for this payment, but M-Pesa never confirmed it.</p>`
    :`<p style="margin-top:14px;text-align:center"><b>No ✓✓.</b> This code never reached K3. If someone showed it to you as proof, it isn't proof.</p>`};
  document.getElementById('ok').onclick=run;document.getElementById('cd').onkeydown=e=>{if(e.key==='Enter')run()};
