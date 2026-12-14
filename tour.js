@@ -57,16 +57,18 @@ function show(i){S.i=Math.max(0,Math.min(i,steps.length-1));save();btn.hidden=tr
 
 // ---- Talk: K3 listens, answers out loud, suggests on the spot, until you both agree. Then your feedback.
 function needK3(){return window.K3?Promise.resolve():new Promise(r=>{const x=document.createElement('script');x.src='/k3.js';x.onload=r;x.onerror=r;document.head.appendChild(x)})}
-const C={msgs:[],agreed:'',busy:false};let rec=null,on=false;
+const CK='k3talk.'+page;let C;try{C=JSON.parse(localStorage.getItem(CK))}catch(e){}C=C||{msgs:[],agreed:''};C.busy=false;
+const keep=()=>{try{localStorage.setItem(CK,JSON.stringify({msgs:C.msgs.slice(-20),agreed:C.agreed,rate:C.rate}))}catch(e){}};let rec=null,on=false;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const where=document.title;
 const CTX=()=>`You are K3's voice guide on the page "${where}" (k3nya.com${location.pathname}). Speak like a friendly Kenyan call-centre guide: one or two short sentences, plain words, ${S.sw?'in Kiswahili':'in English'}. Listen to what the person wants, suggest something concrete right away, and adjust until they are happy. When they agree, start your reply with "AGREED:" and then the final form in one line. Never ask for PINs, keys or ID numbers.`;
 function talk(){
  if(!S.ok){return consent()}
+ keep();
  ring&&(ring.style.display='none');btn.hidden=true;
  if(!card){card=document.createElement('div');card.id='k3tc';document.body.appendChild(card)}
  const L=C.msgs.slice(-4).map(m=>`<div style="margin:4px 0;${m.role==='user'?'text-align:right;color:#ffb98a':''}">${esc(m.content.replace(/^AGREED:\s*/,'✓ '))}</div>`).join('')||`<div style="color:#9a9a9a">${S.sw?'Gusa 🎙 kisha ongea. Niambie unachotaka.':'Tap 🎙 and speak. Tell me what you want.'}</div>`;
- card.innerHTML=`<div><div class="tp"><b>K3 · talking</b><button data-c="lang">${S.sw?'English':'Kiswahili'}</button><button data-c="mute">${S.mute?'🔇':'🔊'}</button><button data-c="x" aria-label="Close">✕</button></div>
+ card.innerHTML=`<div><div class="tp"><b>K3 · talking</b><button data-c="forget" aria-label="Forget this talk">🗑</button><button data-c="lang">${S.sw?'English':'Kiswahili'}</button><button data-c="mute">${S.mute?'🔇':'🔊'}</button><button data-c="x" aria-label="Close">✕</button></div>
   <div style="max-height:34vh;overflow:auto">${L}${C.busy?'<div style="color:#9a9a9a">…</div>':''}</div>
   ${C.agreed?`<div style="margin-top:10px;padding:10px;border-radius:12px;background:#10261a;color:#bbf7d0">✓ ${esc(C.agreed)}</div>
    <div class="row"><button data-c="more">‹ ${S.sw?'Endelea kuongea':'Keep talking'}</button></div><div class="row"><button data-c="up">👍 Good</button><button data-c="down">👎 Not right</button></div>
@@ -80,6 +82,7 @@ function talk(){
   else if(k==='mic'){on?stopMic():listen()}
   else if(k==='ok'){const last=[...C.msgs].reverse().find(m=>m.role==='assistant');C.agreed=last?last.content.replace(/^AGREED:\s*/,''):(S.sw?'Tumekubaliana':'Agreed');talk()}
   else if(k==='more'){C.agreed='';talk()}
+  else if(k==='forget'){C.msgs=[];C.agreed='';C.rate='';keep();talk()}
   else if(k==='up'||k==='down'){C.rate=k;a.style.borderColor='#f26207'}
   else if(k==='send'){feedback()}};
  if(ti)ti.focus&&0}
@@ -99,7 +102,7 @@ async function feedback(){const f=(document.getElementById('k3fb')||{}).value||'
  const body=`Tour feedback (${location.pathname}): ${C.rate==='down'?'👎':'👍'} Agreed: ${C.agreed}${f?' · '+f:''}`;
  let sent=false;try{if(window.K3&&K3.me&&K3.me().signedIn){const j=await K3.call('k3pay','/send',{body});sent=!!(j&&j.ok)}}catch(e){}
  if(!sent)open('https://wa.me/254759610468?text='+encodeURIComponent(body),'_blank');
- C.msgs=[];C.agreed='';C.rate='';card.innerHTML=`<div><div class="tp"><b>K3</b><button onclick="this.closest('#k3tc').remove();document.getElementById('k3tb').hidden=false">✕</button></div>${S.sw?'Asante. Maoni yako yamefika kwa K3nyan.':'Thank you. Your feedback reached the K3nyan.'}</div>`;card=document.getElementById('k3tc')}
+ C.msgs=[];C.agreed='';C.rate='';keep();card.innerHTML=`<div><div class="tp"><b>K3</b><button onclick="this.closest('#k3tc').remove();document.getElementById('k3tb').hidden=false">✕</button></div>${S.sw?'Asante. Maoni yako yamefika kwa K3nyan.':'Thank you. Your feedback reached the K3nyan.'}</div>`;card=document.getElementById('k3tc')}
 btn.onclick=()=>show(S.i);
 addEventListener('resize',()=>{if(card)show(S.i)});
 if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{};
