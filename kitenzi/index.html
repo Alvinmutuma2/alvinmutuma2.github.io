@@ -255,6 +255,7 @@ function vEarn(){const L=jobs(), st=eState(), P=st.plan&&EP[st.plan];
  ${S.ap&&S.ap.done?`<div class="card"><b>📋 Your earner application</b><div class="mut">${esc(S.ap.status)}</div><div class="btns"><button class="btn g" data-apply="1">Open it</button></div></div>`:''}
  <div class="card"><b>🏹 Hunter or 🌱 farmer?</b><div class="mut" style="margin:4px 0">Hunters catch new work: one job, paid once. Farmers keep customers coming back: the same job, paid every time. K3 needs both and pays both the same way: held first, released on ✓✓.</div>
  <div class="chips">${[['hunt','🏹 Hunter'],['farm','🌱 Farmer'],['both','🏹🌱 Both'],['other','Other']].map(([k,l])=>`<button class="chip" data-eway="${k}"${S.eway===k?' style="border-color:var(--or)"':''}>${l}</button>`).join('')}</div>
+ <a class="chip" style="text-decoration:none;margin-top:8px;display:inline-block" href="/own/">🎯 Hunters: earn selling pay-to-own machines to chamas →</a>
  ${S.eway==='other'?`<input id="ewn" placeholder="Your way, in your words" value="${esc(S.ewn||'')}" style="margin-top:8px">`:''}</div>
  <div class="lbl">Paid jobs · money already held in escrow</div>
  <div class="chips" style="margin-bottom:8px">${[['all','All'],['hunt','🏹 Hunt'],['farm','🌱 Farm']].map(([k,l])=>`<button class="chip" data-ewf="${k}"${(S.ewf||'all')===k?' style="border-color:var(--or)"':''}>${l} · ${k==='all'?L.length:L.filter(j=>j.way===k).length}</button>`).join('')}</div>`;

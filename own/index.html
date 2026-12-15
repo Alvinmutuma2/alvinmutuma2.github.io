@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>K3 Own · Chama pool</title>
+<meta name="description" content="A chama pools a little every day. Every time the pool reaches a machine's price, one member gets the machine. K3 confirms every shilling with ✓✓.">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#1c1c1e;--ink:#f2f2f2;--mut:#8e8e93;--line:#2c2c2e;--or:#f26207;--grn:#1db954;--rd:#ef4444}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{max-width:520px;margin:0 auto;min-height:100vh;padding:0 16px 60px}
+header{display:flex;align-items:center;gap:4px;padding:12px 0 8px}header h1{font-size:22px;font-weight:600;margin:0;flex:1}
+.ib{border:0;background:none;color:var(--ink);font:inherit;font-size:24px;min-width:44px;min-height:44px;border-radius:10px;cursor:pointer;display:grid;place-items:center}
+.tabs{display:flex;gap:6px;padding:4px 0 12px;overflow-x:auto}.tabs button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;padding:0 10px}.tabs button.on{border-color:var(--or)}
+.box{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}.box p{margin:0 0 10px;color:var(--mut);font-size:15px}.box h2{font-size:18px;margin:0 0 8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.opt{border:1px solid var(--line);background:#000;color:var(--ink);font:inherit;font-size:14px;border-radius:12px;padding:9px 12px;cursor:pointer;min-height:42px}.opt.sel{border-color:var(--or)}
+label{display:block;color:var(--mut);font-size:13px;margin:0 0 4px}
+input{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:#000;color:var(--ink);margin:0 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.big{font-size:28px;font-weight:700}.ok{color:var(--grn)}.or{color:var(--or)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.row:first-child{border-top:0}
+.btn{width:100%;min-height:50px;border-radius:12px;border:0;font:inherit;font-weight:600;cursor:pointer;background:var(--or);color:#fff}.btn.g{background:#2c2c2e;color:var(--ink)}
+.sm{color:var(--mut);font-size:12px}
+.mem{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.mem:first-of-type{border-top:0}
+.turn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#2c2c2e;font-weight:700;flex:none}.turn.got{background:var(--grn);color:#000}
+.mem input{margin:0;padding:8px 10px;font-size:15px}
+.ob{position:fixed;inset:0;background:#000c;z-index:20;display:flex;align-items:flex-end;justify-content:center}.ob .in{background:var(--card);max-width:520px;width:100%;border-radius:22px 22px 0 0;padding:20px 18px 26px}
+.dots{display:flex;gap:6px;margin:12px 0}.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--or)}
+svg text{font-family:inherit}
+</style></head><body><div class="app">
+<header><button class="ib" id="bk" aria-label="Back">‹</button><h1>K3 Own · Pool</h1><button class="ib" id="help" aria-label="How it works" style="font-size:18px">?</button><button class="ib" id="rs" aria-label="Start over" style="font-size:20px">↺</button></header>
+<div class="tabs" id="tabs"></div>
+<main id="m"></main>
+<p class="sm">Plan only: no money moves on this page. The pool sits in the chama's own account; K3 confirms each payment with ✓✓. Paying a machine off after you already have it is credit, and that goes through a licensed lending partner.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id),m=$('m');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ksh=n=>'KSh '+Math.round(n).toLocaleString('en-KE');
+const KEY='k3.own.v1';
+const MACHINES=[['wash','🧺 Washing machine','Mama fua groups'],['sew','🧵 Sewing machine','Tailors'],['batt','🔋 E-bike battery','Boda groups'],['dryer','💇 Salon dryer','Salons'],['cutter','🌾 Chaff cutter','Dairy farmers'],['planer','🪵 Wood planer','Joinery, timber'],['other','Other','']];
+const fresh=()=>({tab:'plan',seen:false,obi:0,mach:'wash',machNote:'',price:35000,daily:200,members:10,cut:1500,goal:1500,mem:Array.from({length:10},(_,i)=>({name:'',job:i===0?'Chair':i===1?'Treasurer':i===2?'Secretary':'Member',got:false}))});
+let S=fresh();try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const hashTab=location.hash.slice(1);if(['plan','pool','where','flow'].includes(hashTab))S.tab=hashTab;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const TABS=[['plan','💵 Earn'],['pool','👥 The 10'],['where','📍 Where'],['flow','🔁 Money']];
+const n=v=>Math.max(0,Number(String(v).replace(/[^\d.]/g,''))||0);
+function calc(){const P=n(S.price),D=n(S.daily),M=Math.max(1,Math.round(n(S.members))),C=n(S.cut),G=n(S.goal);
+ const pool=D*M, every=pool?P/pool:Infinity, allOwn=D?P/D:Infinity, perMonth=every?30/every:0, youPerChamaDay=every?C/every:0, chamas=youPerChamaDay?Math.ceil(G/youPerChamaDay):Infinity;
+ return {P,D,M,C,G,pool,every,allOwn,perMonth,youPerChamaDay,chamas}}
+const mname=()=>S.mach==='other'?(S.machNote||'Your machine'):MACHINES.find(x=>x[0]===S.mach)[1].replace(/^\S+\s/,'');
+const V={
+plan(){const c=calc();
+ return `<div class="box"><h2>What the chama buys</h2><div class="opts">${MACHINES.map(([k,l])=>`<button class="opt ${S.mach===k?'sel':''}" data-mach="${k}">${l}</button>`).join('')}</div>
+  ${S.mach==='other'?`<input id="mn" placeholder="Which machine?" value="${esc(S.machNote)}">`:''}
+  <div class="grid"><div><label>Machine price, KSh</label><input id="price" inputmode="numeric" value="${c.P}"></div><div><label>Each member pays a day</label><input id="daily" inputmode="numeric" value="${c.D}"></div>
+  <div><label>Members</label><input id="members" inputmode="numeric" value="${c.M}"></div><div><label>Your cut per machine</label><input id="cut" inputmode="numeric" value="${c.C}"></div></div>
+  <p class="sm" style="margin:0">Example numbers. Put in the supplier's real price. Your cut per machine is set by the K3nyan, not promised here.</p></div>
+ <div class="box"><h2>One chama</h2>
+  <div class="row"><span>The pool grows by</span><b>${ksh(c.pool)} a day</b></div>
+  <div class="row"><span>A ${esc(mname().toLowerCase())} is bought every</span><b>${isFinite(c.every)?Math.ceil(c.every)+' days':'—'}</b></div>
+  <div class="row"><span>All ${c.M} members own one after</span><b>${isFinite(c.allOwn)?Math.ceil(c.allOwn)+' days':'—'}</b></div>
+  <div class="row"><span>You earn from this chama</span><b>${ksh(c.youPerChamaDay)} a day</b></div></div>
+ <div class="box" style="border:1px solid var(--or)"><h2>To earn ${ksh(c.G)} a day</h2>
+  <div class="big or">${isFinite(c.chamas)?c.chamas+' chama'+(c.chamas===1?'':'s'):'—'}</div>
+  <p style="margin:6px 0 0">of ${c.M}, paying every day. That's ${isFinite(c.chamas)?(c.chamas*c.M).toLocaleString('en-KE'):'—'} people, and about ${isFinite(c.chamas)?Math.round(c.chamas*c.perMonth):'—'} machines a month.</p>
+  <p style="margin:10px 0 0;color:var(--ink)">${isFinite(c.chamas)&&c.chamas>1?`One chama of 10 alone won't reach ${ksh(c.G)} a day. ${c.chamas} will. You sell to chamas, not to a chain of recruits.`:'One chama is enough at these numbers.'}</p>
+  <label style="margin-top:10px">My daily goal, KSh</label><input id="goal" inputmode="numeric" value="${c.G}" style="margin:0"></div>
+ <div class="box"><h2>How you get paid</h2><p>Only when a machine is fully paid and handed over, with the pool's money confirmed ✓✓. Nobody is paid for signing people up.</p><button class="btn g" data-go="pool">Set up the 10 →</button></div>`},
+pool(){const c=calc(), got=S.mem.filter(x=>x.got).length;
+ return `<div class="box"><h2>The 10 and what each does</h2>
+  <p>Everyone pays ${ksh(c.D)} a day. Each time the pool reaches ${ksh(c.P)}, the next person in turn gets the machine.</p>
+  <div class="row"><span><b style="color:var(--ink)">Chair</b></span><span class="sm" style="text-align:right">calls the meeting, keeps the turn order fair</span></div>
+  <div class="row"><span><b style="color:var(--ink)">Treasurer</b></span><span class="sm" style="text-align:right">checks every payment is ✓✓ in K3; holds no cash</span></div>
+  <div class="row"><span><b style="color:var(--ink)">Secretary</b></span><span class="sm" style="text-align:right">pastes the meeting chat into /agree so only what was agreed is kept</span></div>
+  <div class="row"><span><b style="color:var(--ink)">Members</b></span><span class="sm" style="text-align:right">pay daily, put the machine to work, keep earning with it</span></div></div>
+ <div class="box"><h2>Turn order · ${got} of ${S.mem.length} own one</h2>
+  ${S.mem.map((x,i)=>`<div class="mem"><div class="turn ${x.got?'got':''}">${x.got?'✓':i+1}</div><input data-nm="${i}" placeholder="Name" value="${esc(x.name)}"><select data-jb="${i}" style="font:inherit;font-size:14px;background:#000;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px">${['Chair','Treasurer','Secretary','Member','Other'].map(j=>`<option ${x.job===j?'selected':''}>${j}</option>`).join('')}</select><button class="opt" data-got="${i}" style="min-height:38px;padding:6px 10px">${x.got?'Undo':'Got it'}</button></div>`).join('')}
+  <p class="sm" style="margin:10px 0 0">Turns are agreed at the first meeting: by draw, by need, or Other. Each name here is your note; K3 records the real payments.</p></div>
+ <div class="box"><h2>Why they'll pay you</h2>
+  <p>• A machine without a bank loan or a big deposit.<br>• The money never sits with one person: every shilling is ✓✓.<br>• The machine earns from day one, so the daily payment comes from the work it does.<br>• You do the hard part: finding the supplier, the meetings, the handover.</p></div>`},
+where(){return `<div class="box"><h2>Where to go</h2><p>Go where people already save together and already need a machine.</p>
+  ${[['🧺 Mama fua groups','Estates in Ruiru, Kasarani, Juja: a washing machine doubles the loads a day'],['🔋 Boda stages','Stage chairmen run welfare groups already: a second battery means no waiting to charge'],['🧵 Tailors and salons','Market stalls and salon rows: a better machine, more clients'],['⛪ Church and women groups','Already meet weekly and contribute: add a machine goal'],['🌾 Dairy farmer groups','Collection centres: a chaff cutter shared by turns'],['🪵 Timber and joinery yards','A planer or saw bought by turns cuts labour']].map(([a,b])=>`<div class="row" style="display:block"><b>${a}</b><div class="sm" style="font-size:13px">${b}</div></div>`).join('')}
+  <div class="row" style="display:block"><b>Other</b><div class="sm" style="font-size:13px">Any group that meets, saves and needs a tool to earn.</div></div></div>
+ <div class="box"><h2>What to say first</h2><p>"How much do you put in every week? What if that money bought each of you a machine, one by one, and every shilling showed ✓✓ so nobody can eat it?"</p>
+  <a class="btn" style="display:grid;place-items:center;text-decoration:none" href="/mechanize/#mechanize">Write my first message with /mechanize</a></div>`},
+flow(){const c=calc();return `<div class="box"><h2>Where the money goes</h2>
+ <svg viewBox="0 0 340 300" width="100%" role="img" aria-label="Members pay daily into the chama pool, confirmed by K3. When the pool reaches the machine price the supplier is paid, the machine goes to the next member, the machine earns, and that member keeps paying daily.">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#8e8e93" stroke-width="1.5"/></marker></defs>
+  <rect x="90" y="10" width="160" height="44" rx="10" fill="#1c1c1e" stroke="#f26207"/><text x="170" y="30" text-anchor="middle" fill="#f2f2f2" font-size="14" font-weight="600">${c.M} members</text><text x="170" y="46" text-anchor="middle" fill="#8e8e93" font-size="12">${ksh(c.D)} each, every day</text>
+  <line x1="170" y1="56" x2="170" y2="80" stroke="#8e8e93" marker-end="url(#a)"/>
+  <rect x="70" y="84" width="200" height="44" rx="10" fill="#1c1c1e" stroke="#1db954"/><text x="170" y="104" text-anchor="middle" fill="#f2f2f2" font-size="14" font-weight="600">Chama pool ✓✓</text><text x="170" y="120" text-anchor="middle" fill="#8e8e93" font-size="12">chama's own account</text>
+  <line x1="170" y1="130" x2="170" y2="154" stroke="#8e8e93" marker-end="url(#a)"/>
+  <rect x="70" y="158" width="200" height="44" rx="10" fill="#1c1c1e" stroke="#2c2c2e"/><text x="170" y="178" text-anchor="middle" fill="#f2f2f2" font-size="14" font-weight="600">Supplier paid</text><text x="170" y="194" text-anchor="middle" fill="#8e8e93" font-size="12">when pool hits ${ksh(c.P)}</text>
+  <line x1="170" y1="204" x2="170" y2="228" stroke="#8e8e93" marker-end="url(#a)"/>
+  <rect x="70" y="232" width="200" height="44" rx="10" fill="#1c1c1e" stroke="#1db954"/><text x="170" y="252" text-anchor="middle" fill="#f2f2f2" font-size="14" font-weight="600">Next member owns it</text><text x="170" y="268" text-anchor="middle" fill="#8e8e93" font-size="12">it earns, they keep paying</text>
+  <path d="M270 254 H318 V32 H254" fill="none" stroke="#8e8e93" stroke-dasharray="4 4" marker-end="url(#a)"/>
+ </svg>
+ <p style="margin:8px 0 0">The loop runs until all ${c.M} own one: about ${isFinite(c.allOwn)?Math.ceil(c.allOwn):'—'} days. Then the chama can start the next machine, or stop.</p></div>
+ <div class="box"><h2>Who gets what, per machine</h2>
+  <div class="row"><span>Supplier</span><b>${ksh(c.P)}</b></div>
+  <div class="row"><span>You, the seller who set it up</span><b>${ksh(c.C)}</b></div>
+  <p class="sm" style="margin:8px 0 0">Your cut comes from the supplier's price or K3's margin, never on top of what members agreed to pay. The K3nyan sets it before the first chama starts.</p></div>`}};
+function R(){
+ document.querySelectorAll('.ob').forEach(x=>x.remove());
+ $('tabs').innerHTML=TABS.map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-t="${k}">${l}</button>`).join('');
+ $('tabs').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go(b.dataset.t));
+ m.innerHTML=(V[S.tab]||V.plan)();
+ m.querySelectorAll('[data-mach]').forEach(b=>b.onclick=()=>{S.mach=b.dataset.mach;save();R()});
+ if($('mn'))$('mn').oninput=e=>{S.machNote=e.target.value;save()};
+ ['price','daily','members','cut','goal'].forEach(k=>{const el=$(k);if(el)el.onchange=()=>{S[k]=n(el.value);if(k==='members'){const M=Math.min(30,Math.max(1,Math.round(S.members)));S.members=M;while(S.mem.length<M)S.mem.push({name:'',job:'Member',got:false});S.mem.length=M}save();R()}});
+ m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+ m.querySelectorAll('[data-nm]').forEach(el=>el.oninput=()=>{S.mem[+el.dataset.nm].name=el.value;save()});
+ m.querySelectorAll('[data-jb]').forEach(el=>el.onchange=()=>{S.mem[+el.dataset.jb].job=el.value;save()});
+ m.querySelectorAll('[data-got]').forEach(b=>b.onclick=()=>{const x=S.mem[+b.dataset.got];x.got=!x.got;save();R()});
+ if(!S.seen)onboard();
+}
+function go(t){if(t===S.tab)return;S.prev=S.tab;S.tab=t;save();history.pushState(null,'','#'+t);R();scrollTo(0,0)}
+addEventListener('popstate',()=>{const t=location.hash.slice(1)||'plan';if(V[t]){S.tab=t;save();R()}});
+$('bk').onclick=()=>{if(S.tab!=='plan')history.length>1?history.back():go('plan');else location.href='/kitenzi/'};
+$('rs').onclick=()=>{const seen=S.seen;S=fresh();S.seen=seen;save();history.replaceState(null,'','#plan');R()};
+$('help').onclick=()=>{S.seen=false;S.obi=0;save();R()};
+const OB=[['A chama buys machines, one by one','Ten people pay a little every day. Each time the pool reaches the price, the next person gets the machine.'],['Every shilling ✓✓','The pool stays in the chama\'s own account. K3 confirms each payment, so nobody has to trust a screenshot.'],['How you earn','You find the chamas, the supplier and the machine. You are paid per machine handed over, never for signing people up.'],['Start with the maths','Put in a real machine price and a daily amount. The page shows how many chamas reach your daily goal.']];
+function onboard(){const i=S.obi||0,[t,d]=OB[i];const o=document.createElement('div');o.className='ob';
+ o.innerHTML=`<div class="in"><h2 style="margin:0 0 6px;font-size:20px">${t}</h2><p style="margin:0;color:var(--mut)">${d}</p><div class="dots">${OB.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><div style="display:flex;gap:8px">${i?'<button class="btn g" id="obb">Back</button>':'<button class="btn g" id="obs">Skip</button>'}<button class="btn" id="obn">${i===OB.length-1?'Start':'Next'}</button></div></div>`;
+ document.body.appendChild(o);
+ const done=()=>{S.seen=true;S.obi=0;save();R()};
+ $('obn').onclick=()=>{if(i===OB.length-1)done();else{S.obi=i+1;save();R()}};
+ if($('obs'))$('obs').onclick=done;if($('obb'))$('obb').onclick=()=>{S.obi=i-1;save();R()}}
+R();
+</script></body></html>
