@@ -126,7 +126,7 @@ function R(){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v],[data-e],[data-o]');if(!b)return;
  if(b.dataset.v)step(b.dataset.v); else if(b.dataset.e)choose(b.dataset.e); else {$('tx').placeholder=b.dataset.o;$('tx').focus()}});
 // "/" is the inside of K3: building native k3nya.com
-const SL=[['🛠','Jobs that finish K3','What still needs building, and what each pays in builder coins','/inside/#jobs'],['✋','Join the builders','Volunteer, part time, full time or other','/inside/#join'],['🔑','Enter my LC key','For the 100 builder seats','/inside/#key'],['📒','My work and coins','Your seat, your jobs, your coins','/inside/#me']];
+const SL=[['⚙️','/mechanize','Replies, long emails, follow-ups: done for you','/mechanize/#mechanize'],['🧑‍💻','/swe','Builders: describe a feature, get the files','/mechanize/#swe'],['🛠','Jobs that finish K3','What still needs building, and what each pays in builder coins','/inside/#jobs'],['✋','Join the builders','Volunteer, part time, full time or other','/inside/#join'],['🔑','Enter my LC key','For the 100 builder seats','/inside/#key'],['📒','My work and coins','Your seat, your jobs, your coins','/inside/#me']];
 $('tx').addEventListener('input',()=>{const v=$('tx').value,sl=$('sl');
  if(v.startsWith('/')){const f=v.slice(1).toLowerCase();const L=SL.filter(x=>!f||(x[1]+' '+x[2]).toLowerCase().includes(f));
   sl.innerHTML=(L.length?L:SL).map(x=>`<a href="${x[3]}"><i>${x[0]}</i><span>${x[1]}<small>${x[2]}</small></span></a>`).join('')+`<hr><button type="button" id="slx"><i>✕</i><span>Other: just send my message<small>Close this menu</small></span></button>`;

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>K3 · Mechanize</title>
+<meta name="description" content="K3 mechanizes your job: replies, long emails, follow-ups, done. /swe builds for k3nya.com.">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#1c1c1e;--ink:#f2f2f2;--mut:#8e8e93;--line:#2c2c2e;--or:#f26207;--grn:#1db954;--rd:#ef4444}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{max-width:520px;margin:0 auto;min-height:100vh;padding:0 16px 60px}
+header{display:flex;align-items:center;gap:4px;padding:12px 0 8px}header h1{font-size:22px;font-weight:600;margin:0;flex:1}
+.ib{border:0;background:none;color:var(--ink);font:inherit;font-size:24px;min-width:44px;min-height:44px;border-radius:10px;cursor:pointer;display:grid;place-items:center;text-decoration:none}.ib:disabled{opacity:.25}
+.tabs{display:flex;gap:6px;padding:4px 0 12px}.tabs button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}.tabs button.on{border-color:var(--or)}
+.box{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}.box p{margin:0 0 10px;color:var(--mut);font-size:15px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.opt{border:1px solid var(--line);background:#000;color:var(--ink);font:inherit;font-size:14px;border-radius:12px;padding:9px 12px;cursor:pointer;min-height:42px}.opt.sel{border-color:var(--or)}
+textarea,input{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:#000;color:var(--ink);margin:0 0 10px}
+textarea{min-height:150px;resize:vertical}
+.btn{width:100%;min-height:50px;border-radius:12px;border:0;font:inherit;font-weight:600;cursor:pointer;background:var(--or);color:#fff}.btn.g{background:#2c2c2e;color:var(--ink)}.btn:disabled{opacity:.5}
+.out{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.55;background:#000;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;max-height:60vh;overflow:auto}
+.out.code{font:13px/1.5 ui-monospace,Menlo,monospace}
+.err{color:var(--rd);font-size:14px;min-height:20px}.sm{color:var(--mut);font-size:12px}
+.row{display:flex;gap:8px}.row .btn{flex:1}
+.ob{position:fixed;inset:0;background:#000c;z-index:20;display:flex;align-items:flex-end;justify-content:center}.ob .in{background:var(--card);max-width:520px;width:100%;border-radius:22px 22px 0 0;padding:20px 18px 26px}
+.dots{display:flex;gap:6px;margin:12px 0}.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--or)}
+</style></head><body><div class="app">
+<header><button class="ib" id="bk" aria-label="Back">‹</button><h1>K3 mechanizes</h1><button class="ib" id="help" aria-label="How it works" style="font-size:18px">?</button><button class="ib" id="rs" aria-label="Start over" style="font-size:20px">↺</button></header>
+<div class="tabs" id="tabs"></div>
+<main id="m"></main>
+<p class="sm">What you paste is sent to K3's AI to do the work, and isn't kept as a document. Check anything important before you send it.</p>
+</div>
+<script src="/k3.js"></script>
+<script>
+const $=id=>document.getElementById(id),m=$('m');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='k3.mech.v1';
+const fresh=()=>({mode:location.hash==='#swe'?'swe':'mechanize',task:'reply',input:'',note:'',out:'',hist:[],seen:false,obi:0});
+let S=fresh();try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}if(location.hash==='#swe')S.mode='swe';if(location.hash==='#mechanize')S.mode='mechanize';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const TASKS=[['reply','Reply to an email'],['shorten','Shorten a long email'],['notes','Notes → message'],['followup','Follow up'],['other','Other']];
+let ME=null;
+const call=(p,b)=>K3.call('k3mech',p,b).catch(()=>({error:'No connection. Try again.'}));
+$('bk').onclick=()=>{if(S.out){S.out='';save();R()}else if(history.length>1)history.back();else location.href='/chat'};
+$('rs').onclick=()=>{const seen=S.seen;S=fresh();S.seen=seen;save();R()};
+$('help').onclick=()=>{S.seen=false;S.obi=0;save();R()};
+async function R(){
+ document.querySelectorAll('.ob').forEach(x=>x.remove());
+ $('tabs').innerHTML=[['mechanize','⚙️ /mechanize'],['swe','🧑‍💻 /swe']].map(([k,l])=>`<button class="${S.mode===k?'on':''}" data-m="${k}">${l}</button>`).join('');
+ $('tabs').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;S.out='';save();history.replaceState(null,'','#'+S.mode);R()});
+ if(!(await K3.auto())){m.innerHTML=`<div class="box"><p>Mechanize is for K3 members. Join once with KSh 1.</p><a class="btn" style="display:grid;place-items:center;text-decoration:none" href="/join/?next=/mechanize/">Join K3 · KSh 1</a></div>`;return}
+ if(!ME){ME=await call('/me');if(ME.error)ME={swe:false,left:{mechanize:0,swe:0}}}
+ if(S.out){m.innerHTML=`<div class="box"><p style="margin:0">${S.mode==='swe'?'Built':'Done'}. ${S.mode==='swe'?'Copy the files into your project.':'Copy it and send it.'}</p><div class="out ${S.mode==='swe'?'code':''}">${esc(S.out)}</div>
+   <div class="row"><button class="btn" id="cp">Copy</button><button class="btn g" id="again">Change something</button></div></div>`;
+  $('cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(S.out);$('cp').textContent='Copied ✓'};
+  $('again').onclick=()=>{S.out='';save();R()};return}
+ if(S.mode==='swe'&&!ME.swe){m.innerHTML=`<div class="box"><h2 style="margin:0 0 6px;font-size:18px">/swe is for builders</h2><p>Builders with an LC key and K3 Global members describe a feature for k3nya.com, and K3 writes the files and the test steps.</p><a class="btn" style="display:grid;place-items:center;text-decoration:none" href="/inside/#join">Join the builders</a></div>`;return}
+ m.innerHTML=S.mode==='swe'
+  ?`<div class="box"><p>Describe what to build for k3nya.com. K3 answers with what it'll build, the complete files, and how to test it, following K3's rules.</p>
+    <textarea id="in" placeholder="e.g. A page where a chama treasurer records contributions, each one checked against K3 Pay with ✓✓">${esc(S.input)}</textarea>
+    <input id="nt" placeholder="Anything else (optional): which page, which table…" value="${esc(S.note)}">
+    <div class="err" id="er"></div><button class="btn" id="go">Build it</button><p class="sm" style="margin:8px 0 0">${ME.left.swe} left today</p></div>`
+  :`<div class="box"><p>Paste the email, message or notes. K3 does the job and hands it back ready to send.</p>
+    <div class="opts">${TASKS.map(([k,l])=>`<button class="opt ${S.task===k?'sel':''}" data-t="${k}">${l}</button>`).join('')}</div>
+    <textarea id="in" placeholder="Paste here">${esc(S.input)}</textarea>
+    <input id="nt" placeholder="${S.task==='other'?'What should K3 do with it?':'How (optional): e.g. firm but polite, in Kiswahili'}" value="${esc(S.note)}">
+    <div class="err" id="er"></div><button class="btn" id="go">Mechanize it</button><p class="sm" style="margin:8px 0 0">${ME.left.mechanize} left today</p></div>`;
+ m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.task=b.dataset.t;S.input=$('in').value;S.note=$('nt').value;save();R()});
+ $('in').oninput=e=>{S.input=e.target.value;save()};$('nt').oninput=e=>{S.note=e.target.value;save()};
+ $('go').onclick=async()=>{const b=$('go');b.disabled=true;b.textContent='Working…';$('er').textContent='';
+  const j=await call('/run',{mode:S.mode,task:S.task,input:$('in').value,note:$('nt').value});
+  b.disabled=false;b.textContent=S.mode==='swe'?'Build it':'Mechanize it';
+  if(!j.out){$('er').textContent=j.error||'Try again.';return}
+  S.out=j.out;ME.left[S.mode]=j.left;save();R()};
+ if(!S.seen){const OB=[['K3 mechanizes your job','Long emails, replies, follow-ups: paste them in, and K3 hands back the finished thing to send.'],['/swe','Builders with an LC key describe a feature for k3nya.com. K3 writes the files and how to test them.'],['Check before you send','K3 never invents facts. Where something is missing it writes [fill in], so you know.']];const [h,t]=OB[S.obi];
+  const o=document.createElement('div');o.className='ob';o.innerHTML=`<div class="in"><h2 style="margin:0 0 6px;font-size:22px">${h}</h2><p style="color:var(--mut);margin:0">${t}</p><div class="dots">${OB.map((_,i)=>`<i class="${i===S.obi?'on':''}"></i>`).join('')}</div><div class="row"><button class="btn g" id="obb" ${S.obi?'':'disabled'}>Back</button><button class="btn" id="obn">${S.obi===OB.length-1?'Start':'Next'}</button></div><button class="btn g" id="obs" style="background:none;color:var(--mut)">Skip</button></div>`;
+  document.body.appendChild(o);
+  $('obn').onclick=()=>{if(S.obi===OB.length-1)S.seen=true;else S.obi++;save();R()};$('obb').onclick=()=>{S.obi=Math.max(0,S.obi-1);save();R()};$('obs').onclick=()=>{S.seen=true;save();R()}}
+}
+R();
+</script></body></html>
