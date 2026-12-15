@@ -133,16 +133,17 @@ function contract(c,i,done){return `<div class="card"><div class="mut">Contract 
  <div class="r"><span>Price</span><span class="big">${c.price?ksh(c.price):'Quoted by the seller'}</span></div>
  <div class="mut">Held in escrow · released when you confirm</div>
  ${done?`<div class="mut" style="margin-top:8px">${done==='pay'?'✓ Agreed and paid':done==='no'?'Declined':'Changed'}</div>`:`<div class="btns"><button class="btn" data-pay="${i}">Agree & pay</button><button class="btn g" data-no="${i}">No</button><button class="btn g" data-other="${i}">Other</button></div>`}</div>`}
-const SEED=[{id:'e1',job:'2-hour maths lesson',area:'kilimani',tm:'Saturday 10am',pay:750,group:'Tutors'},
- {id:'e2',job:'Day of childcare',area:'juja',tm:'Tomorrow 7am',pay:400,group:'Daycare & nannies'},
- {id:'e8',job:'Office cleaning · 3-month contract',area:'westlands',tm:'Mon–Fri from Jan',pay:22500,group:'Mama fua chama',big:1},
- {id:'e9',job:'School lunches · term contract',area:'kasarani',tm:'Weekdays',pay:60000,group:'Meal prep & diets',big:1},
- {id:'e6',job:'1-bedroom move',area:'kasarani',tm:'Sunday 8am',pay:4000,group:'Movers'},
- {id:'e7',job:'1-bedroom clean',area:'ruiru',tm:'Tomorrow 9am',pay:900,group:'Mama fua chama'},
- {id:'e3',job:'Fix a kitchen leak',area:'kilimani',tm:'Today 5pm',pay:1275,group:'Plumbers group'},
- {id:'e4',job:'Clean a sales Excel, 3 charts',area:'online',tm:'By Friday',pay:3000,group:'Software devs'},
- {id:'e5',job:'Car wash at home',area:'kasarani',tm:'Saturday 10am',pay:300,group:'Car wash crew'}];
-function jobs(){const mine=S.threads.filter(t=>t.outcome&&t.outcome.kind==='booked').map(t=>({id:'b'+t.id,job:t.outcome.what.split(' · ').pop(),area:t.outcome.area||'online',tm:'As agreed',pay:(t.outcome.amt||0)/2,group:'From a K3 booking'}));
+const SEED=[{id:'e1',job:'2-hour maths lesson',area:'kilimani',tm:'Every Saturday 10am',pay:750,group:'Tutors',way:'farm'},
+ {id:'e2',job:'Day of childcare',area:'juja',tm:'Tomorrow 7am',pay:400,group:'Daycare & nannies',way:'hunt'},
+ {id:'e8',job:'Office cleaning · 3-month contract',area:'westlands',tm:'Mon–Fri from Jan',pay:22500,group:'Mama fua chama',big:1,way:'farm'},
+ {id:'e9',job:'School lunches · term contract',area:'kasarani',tm:'Weekdays',pay:60000,group:'Meal prep & diets',big:1,way:'farm'},
+ {id:'e6',job:'1-bedroom move',area:'kasarani',tm:'Sunday 8am',pay:4000,group:'Movers',way:'hunt'},
+ {id:'e7',job:'1-bedroom clean',area:'ruiru',tm:'Every Tuesday 9am',pay:900,group:'Mama fua chama',way:'farm'},
+ {id:'e3',job:'Fix a kitchen leak',area:'kilimani',tm:'Today 5pm',pay:1275,group:'Plumbers group',way:'hunt'},
+ {id:'e4',job:'Clean a sales Excel, 3 charts',area:'online',tm:'By Friday',pay:3000,group:'Software devs',way:'hunt'},
+ {id:'e10',job:'Find 3 new car-wash customers',area:'kasarani',tm:'This week',pay:450,group:'Car wash crew',way:'hunt'},
+ {id:'e5',job:'Car wash at home',area:'kasarani',tm:'Every Saturday 10am',pay:300,group:'Car wash crew',way:'farm'}];
+function jobs(){const mine=S.threads.filter(t=>t.outcome&&t.outcome.kind==='booked').map(t=>({id:'b'+t.id,job:t.outcome.what.split(' · ').pop(),area:t.outcome.area||'online',tm:'As agreed',pay:(t.outcome.amt||0)/2,group:'From a K3 booking',way:'hunt'}));
  const all=[...mine,...SEED], a=S.ctx.area; return all.sort((x,y)=>(y.area===a)-(x.area===a)||y.pay-x.pay)}
 // ---- Apply to earn: step by step, like being recruited ----
 const AP=[
@@ -252,10 +253,14 @@ function vEarn(){const L=jobs(), st=eState(), P=st.plan&&EP[st.plan];
  <div class="mut" style="margin:4px 0">${P?P[2]:st.free?'Everyone earns free for 3 months. Then pay, pledge, or keep the small jobs (under '+ksh(SMALL)+').':'You can still take jobs under '+ksh(SMALL)+'. Contract jobs go to paying earners first. No money? Pledge or pay later.'}</div>
  ${P?`<div class="btns"><button class="btn g" data-eplan="">Change plan</button></div>`:`<div class="chips">${Object.entries(EP).map(([k,v])=>`<button class="chip" data-eplan="${k}"${k==='premium'?' style="border-color:var(--or)"':''}><b>${v[0]}</b> · ${v[1]}</button>`).join('')}<button class="chip" data-apply="1">No money? Apply to earn</button><button class="chip" data-o="1">Other</button></div>`}</div>
  ${S.ap&&S.ap.done?`<div class="card"><b>📋 Your earner application</b><div class="mut">${esc(S.ap.status)}</div><div class="btns"><button class="btn g" data-apply="1">Open it</button></div></div>`:''}
- <div class="lbl">Paid jobs · money already held in escrow</div>`;
+ <div class="card"><b>🏹 Hunter or 🌱 farmer?</b><div class="mut" style="margin:4px 0">Hunters catch new work: one job, paid once. Farmers keep customers coming back: the same job, paid every time. K3 needs both and pays both the same way: held first, released on ✓✓.</div>
+ <div class="chips">${[['hunt','🏹 Hunter'],['farm','🌱 Farmer'],['both','🏹🌱 Both'],['other','Other']].map(([k,l])=>`<button class="chip" data-eway="${k}"${S.eway===k?' style="border-color:var(--or)"':''}>${l}</button>`).join('')}</div>
+ ${S.eway==='other'?`<input id="ewn" placeholder="Your way, in your words" value="${esc(S.ewn||'')}" style="margin-top:8px">`:''}</div>
+ <div class="lbl">Paid jobs · money already held in escrow</div>
+ <div class="chips" style="margin-bottom:8px">${[['all','All'],['hunt','🏹 Hunt'],['farm','🌱 Farm']].map(([k,l])=>`<button class="chip" data-ewf="${k}"${(S.ewf||'all')===k?' style="border-color:var(--or)"':''}>${l} · ${k==='all'?L.length:L.filter(j=>j.way===k).length}</button>`).join('')}</div>`;
  const open=st.paying||st.free;
- return o+L.map(j=>{const h=S.hands[j.id], big=j.big||j.pay>=SMALL, locked=big&&!open;
-  return `<div class="card"${locked?' style="opacity:.75"':''}><div style="display:flex;justify-content:space-between;gap:10px"><div><b>${esc(j.job)}</b><div class="mut">${esc(cap(j.area))} · ${esc(j.tm)} · ${esc(j.group)}</div></div><div style="text-align:right"><div class="mut">Kwako</div><div class="big" style="font-size:20px">${ksh(j.pay)}</div></div></div>
+ return o+L.filter(j=>(S.ewf||'all')==='all'||j.way===S.ewf).map(j=>{const h=S.hands[j.id], big=j.big||j.pay>=SMALL, locked=big&&!open;
+  return `<div class="card"${locked?' style="opacity:.75"':''}><div style="display:flex;justify-content:space-between;gap:10px"><div><b>${esc(j.job)}</b><div class="mut">${j.way==='farm'?'🌱 Farm':'🏹 Hunt'} · ${esc(cap(j.area))} · ${esc(j.tm)} · ${esc(j.group)}</div></div><div style="text-align:right"><div class="mut">Kwako</div><div class="big" style="font-size:20px">${ksh(j.pay)}</div></div></div>
   <div class="mut" style="margin-top:4px">🔒 Paid and held · released when the job is confirmed${j.big?' · 📜 contract job: paying earners first':''}</div>
   <div class="btns">${locked?`<span class="tag warn">For paying earners</span><button class="btn g" data-eplan="pledge">Pledge and unlock</button><button class="btn g" data-o="1">Other</button>`:h?`<span class="tag ok">✋ Hand up</span><div class="mut" style="margin:6px 0;width:100%">Why you fit this finder: ${esc(why(j))}</div><button class="btn g" data-drop="${j.id}">Take hand down</button>`:`<button class="btn" data-hand="${j.id}">Nataka</button><button class="btn g" data-skip="${j.id}">Sitaki</button><button class="btn g" data-o="1">Other</button>`}</div></div>`}).join('')+
  `<div class="mut" style="margin-top:8px">Example jobs for this preview. Plans here are buttons only; on k3nya.com they pay by M-Pesa.</div>`}
@@ -441,6 +446,8 @@ function R(){if(LIVE&&(!TOK()||INV&&!TOK())){gate();return}document.body.classLi
  if(S.cur)scrollTo(0,document.body.scrollHeight);S.seen=1;hAuto();if(H.on&&H.k!==hKey())help()}
 function newThread(){const id='t'+Date.now();S.threads.push({id,title:'',intent:'',msgs:[],outcome:null});S.cur=id;save()}
 function ask(text){if(read(text).door==='earn'){S.view='earn';S.cur=null;const a=read(text).area;if(a)S.ctx.area=a;save();return R()}if(read(text).door==='find'&&!S.cur){return fstart(text)}S.view=null;if(!S.cur)newThread();reply(text)}
+document.addEventListener('click',e=>{const w=e.target.closest('[data-eway],[data-ewf]');if(!w)return;if(w.dataset.eway)S.eway=w.dataset.eway;if(w.dataset.ewf)S.ewf=w.dataset.ewf;save();R()});
+document.addEventListener('input',e=>{if(e.target.id==='ewn'){S.ewn=e.target.value;save()}});
 document.addEventListener('click',async e=>{const hk=e.target.closest('[data-hk]');if(hk){hKey2(hk.dataset.hk);return}const b=e.target.closest('[data-flow],[data-rate],[data-friend],[data-dm],[data-dmnew],[data-circexp],[data-eplan],[data-circ],[data-circnew],[data-circfind],[data-circinv],[data-apply],[data-apset],[data-apgo],[data-live],[data-chloc],[data-ivall],[data-mode],[data-mkchama],[data-buyat],[data-usedef],[data-gsub],[data-glob],[data-plan],[data-pick],[data-planpay],[data-x],[data-favs],[data-popx],[data-rebook],[data-prem],[data-f],[data-fo],[data-fpay],[data-fno],[data-fother],[data-hand],[data-drop],[data-skip],[data-door],[data-say],[data-open],[data-pay],[data-no],[data-other],[data-o],[data-forget]');if(!b)return;const d=b.dataset;
  if(d.circ!==undefined){S.circ=S.circ||{open:null,list:{}};S.circ.open=d.circ||null;S.view='circles';save();R();scrollTo(0,0)}
  else if(d.flow!==undefined){const fl=T().msgs[+d.flow].flow;fl.i=Math.min(6,fl.i+1);if(fl.i===5){const th=T();th.msgs.push({r:'k',t:`✅ Approved. ${ksh(fl.price)} released: ${fl.who} gets ${ksh(r50(fl.price/2))} on M-Pesa.`})}save();R()}

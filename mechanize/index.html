@@ -35,7 +35,9 @@ const KEY='k3.mech.v1';
 const fresh=()=>({mode:location.hash==='#swe'?'swe':'mechanize',task:'reply',input:'',note:'',out:'',hist:[],seen:false,obi:0});
 let S=fresh();try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}if(location.hash==='#swe')S.mode='swe';if(location.hash==='#mechanize')S.mode='mechanize';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const TASKS=[['reply','Reply to an email'],['shorten','Shorten a long email'],['notes','Notes → message'],['followup','Follow up'],['other','Other']];
+const HUNT=[['newcust','First message to a new customer'],['quote','Quote or pitch'],['followup','Follow up'],['winback','Win back a customer']];
+const FARM=[['reply','Reply to an email'],['shorten','Shorten a long email'],['notes','Notes → message'],['checkin','Check in with a regular']];
+const TASKS=[...HUNT,...FARM,['other','Other']];
 let ME=null;
 const call=(p,b)=>K3.call('k3mech',p,b).catch(()=>({error:'No connection. Try again.'}));
 $('bk').onclick=()=>{if(S.out){S.out='';save();R()}else if(history.length>1)history.back();else location.href='/chat'};
@@ -58,8 +60,9 @@ async function R(){
     <input id="nt" placeholder="Anything else (optional): which page, which table…" value="${esc(S.note)}">
     <div class="err" id="er"></div><button class="btn" id="go">Build it</button><p class="sm" style="margin:8px 0 0">${ME.left.swe} left today</p></div>`
   :`<div class="box"><p>Paste the email, message or notes. K3 does the job and hands it back ready to send.</p>
-    <div class="opts">${TASKS.map(([k,l])=>`<button class="opt ${S.task===k?'sel':''}" data-t="${k}">${l}</button>`).join('')}</div>
-    <textarea id="in" placeholder="Paste here">${esc(S.input)}</textarea>
+    <p style="margin:0 0 6px"><b style="color:var(--ink)">🏹 Hunt</b> · bring new work in</p><div class="opts">${HUNT.map(([k,l])=>`<button class="opt ${S.task===k?'sel':''}" data-t="${k}">${l}</button>`).join('')}</div>
+    <p style="margin:0 0 6px"><b style="color:var(--ink)">🌱 Farm</b> · keep your customers growing</p><div class="opts">${FARM.map(([k,l])=>`<button class="opt ${S.task===k?'sel':''}" data-t="${k}">${l}</button>`).join('')}<button class="opt ${S.task==='other'?'sel':''}" data-t="other">Other</button></div>
+    <textarea id="in" placeholder="${({newcust:'Who they are, and what you offer them',quote:'What you\'ll do, for how much, by when',winback:'Who they are, and when they last came',checkin:'Who they are, and what you do for them'})[S.task]||'Paste here'}">${esc(S.input)}</textarea>
     <input id="nt" placeholder="${S.task==='other'?'What should K3 do with it?':'How (optional): e.g. firm but polite, in Kiswahili'}" value="${esc(S.note)}">
     <div class="err" id="er"></div><button class="btn" id="go">Mechanize it</button><p class="sm" style="margin:8px 0 0">${ME.left.mechanize} left today</p></div>`;
  m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.task=b.dataset.t;S.input=$('in').value;S.note=$('nt').value;save();R()});

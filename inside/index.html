@@ -37,10 +37,12 @@ textarea{min-height:80px;resize:vertical}
 <script>
 const $=id=>document.getElementById(id),m=$('m');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const KEY='k3.inside.v1';let S={seen:false,obi:0,role:'',roleNote:'',skills:''};try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const KEY='k3.inside.v1';let S={seen:false,obi:0,role:'',roleNote:'',skills:'',way:'',wayNote:'',wf:'all'};try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const safe=(p,b)=>K3.call('k3builders',p,b).catch(()=>({error:'No connection. Try again.'}));
 const TABS=[['jobs','🛠 Jobs'],['join','✋ Join'],['key','🔑 LC key'],['me','📒 Me'],['rules','📜 Rules']];
+const WAYS=[['hunt','🏹 Hunter','I bring new customers and deals in'],['farm','🌱 Farmer','I build and keep things growing'],['both','🏹🌱 Both',''],['other','Other','']];
+const WAY_TAG={hunt:'🏹 Hunt',farm:'🌱 Farm'};
 const ROLES=[['volunteer','Volunteer'],['part_time','Part time'],['full_time','Full time'],['other','Other']];
 const tab=()=>(location.hash.slice(1)||'jobs');
 $('bk').onclick=()=>history.length>1?history.back():location.href='/chat';
@@ -52,7 +54,8 @@ const signin=`<div class="box"><h2>Sign in to K3 first</h2><p>The inside of K3 i
 const V={
  async jobs(){const J=await safe('/jobs');const my=await me();
   if(J.error)return `<div class="box"><p class="err">${esc(J.error)}</p></div>`;
-  return `<p style="color:var(--mut);margin:0 0 10px;font-size:14px">What k3nya.com still needs. Builders with an LC key take a job, hand it in, and earn builder coins when the K3nyan approves it.</p>`+J.map(j=>`<div class="box"><span class="chip ${j.status==='open'?'open':''}">${j.status==='open'?'Open':j.status==='done'?'Done':j.mine?'Yours':'Taken'}</span><span class="chip">${esc(j.area)}</span><span class="chip c">${Number(j.coins).toLocaleString('en-KE')} coins</span>
+  const L=J.filter(j=>S.wf==='all'||j.way===S.wf);
+  return `<p style="color:var(--mut);margin:0 0 10px;font-size:14px">What k3nya.com still needs. Hunters bring customers in; farmers build and keep it growing. K3 needs both, and both earn builder coins the same way: take a job, hand it in, the K3nyan approves.</p><div class="opts">${[['all','All'],['hunt','🏹 Hunt'],['farm','🌱 Farm']].map(([k,l])=>`<button class="opt ${S.wf===k?'sel':''}" data-wf="${k}">${l} · ${k==='all'?J.length:J.filter(j=>j.way===k).length}</button>`).join('')}</div>`+L.map(j=>`<div class="box"><span class="chip ${j.status==='open'?'open':''}">${j.status==='open'?'Open':j.status==='done'?'Done':j.mine?'Yours':'Taken'}</span><span class="chip">${WAY_TAG[j.way]||'🌱 Farm'}</span><span class="chip">${esc(j.area)}</span><span class="chip c">${Number(j.coins).toLocaleString('en-KE')} coins</span>
    <h2 style="margin-top:8px">${esc(j.title)}</h2><p>${esc(j.what)}</p><p style="font-size:13px;margin:0">Fits: ${esc(String(j.fits).replace('_',' '))}</p>
    ${my&&my.seat&&j.status==='open'?`<button class="btn" data-take="${j.id}">Take this job</button>`:''}
    ${j.mine&&j.status==='taken'?`<input id="ln-${j.id}" placeholder="Link to your work, https://…"><button class="btn" data-sub="${j.id}">Hand it in</button>`:''}
@@ -63,6 +66,8 @@ const V={
   return `${my.request?`<div class="box"><p class="okm" style="margin:0">Your request is in (${esc(String(my.request.role).replace('_',' '))}). The K3nyan sends LC keys himself.</p></div>`:''}
   <div class="box"><h2>How will you build K3?</h2><div class="opts">${ROLES.map(([k,l])=>`<button class="opt ${S.role===k?'sel':''}" data-role="${k}">${l}</button>`).join('')}</div>
    ${S.role==='other'?`<input id="rn" placeholder="How, in your words" value="${esc(S.roleNote)}">`:''}
+   <h2 style="margin-top:14px">Hunter or farmer?</h2><p style="margin:0 0 8px">Both matter the same. Pick what fits you today.</p><div class="opts">${WAYS.map(([k,l,d])=>`<button class="opt ${S.way===k?'sel':''}" data-way="${k}">${l}${d?`<br><span style="font-size:12px;color:var(--mut)">${d}</span>`:''}</button>`).join('')}</div>
+   ${S.way==='other'?`<input id="wn" placeholder="Your way, in your words" value="${esc(S.wayNote)}">`:''}
    <label style="color:var(--mut);font-size:13px">What can you build or do?</label><textarea id="sk" placeholder="e.g. Android, voice, design, Kimeru translation, sales">${esc(S.skills)}</textarea>
    <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mut)"><input type="checkbox" id="ip" style="width:22px;height:22px;margin:2px 0 0;flex:none"> <span>I agree: what I build inside k3nya.com is native K3, owned by K3. What I make outside K3 stays mine.</span></label>
    <div class="err" id="er"></div><button class="btn" id="ap">${my.request?'Update my request':'Send my request'}</button></div>`},
@@ -86,10 +91,13 @@ async function R(){
  $('tabs').innerHTML=TABS.map(([k,l])=>`<a href="#${k}" class="${k===t?'on':''}">${l}</a>`).join('');
  m.innerHTML='<div class="box"><p style="margin:0">Loading…</p></div>';
  m.innerHTML=await V[t]();
+ m.querySelectorAll('[data-wf]').forEach(b=>b.onclick=()=>{S.wf=b.dataset.wf;save();R()});
+ m.querySelectorAll('[data-way]').forEach(b=>b.onclick=()=>{S.way=b.dataset.way;S.skills=($('sk')||{}).value||S.skills;save();R()});
+ if($('wn'))$('wn').oninput=e=>{S.wayNote=e.target.value;save()};
  m.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{S.role=b.dataset.role;S.skills=($('sk')||{}).value||S.skills;save();R()});
  if($('rn'))$('rn').oninput=e=>{S.roleNote=e.target.value;save()};
  if($('sk'))$('sk').oninput=e=>{S.skills=e.target.value;save()};
- if($('ap'))$('ap').onclick=async()=>{const b=$('ap');b.disabled=true;const j=await safe('/apply',{role:S.role,role_note:S.roleNote,skills:$('sk').value,ip_ok:$('ip').checked});b.disabled=false;
+ if($('ap'))$('ap').onclick=async()=>{const b=$('ap');b.disabled=true;const j=await safe('/apply',{role:S.role,role_note:S.roleNote,way:S.way||null,way_note:S.wayNote,skills:$('sk').value,ip_ok:$('ip').checked});b.disabled=false;
   if(!j.ok){$('er').textContent=j.error||'Try again.';return}ME=null;R()};
  if($('cl'))$('cl').onclick=async()=>{const b=$('cl');b.disabled=true;const j=await safe('/claim',{key:$('lk').value});b.disabled=false;if(!j.spot){$('er').textContent=j.error||'Try again.';return}ME=null;location.hash='#me'};
  m.querySelectorAll('[data-take]').forEach(b=>b.onclick=async()=>{b.disabled=true;const j=await safe('/take',{job:b.dataset.take});if(!j.ok){$('e-'+b.dataset.take).textContent=j.error||'Try again.';b.disabled=false;return}R()});
