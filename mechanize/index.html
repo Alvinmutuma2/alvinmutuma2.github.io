@@ -32,23 +32,88 @@ textarea{min-height:150px;resize:vertical}
 const $=id=>document.getElementById(id),m=$('m');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KEY='k3.mech.v1';
-const fresh=()=>({mode:location.hash==='#swe'?'swe':'mechanize',task:'reply',input:'',note:'',out:'',hist:[],seen:false,obi:0});
-let S=fresh();try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}if(location.hash==='#swe')S.mode='swe';if(location.hash==='#mechanize')S.mode='mechanize';
+const fresh=()=>({mode:location.hash==='#swe'?'swe':location.hash==='#agree'?'agree':'mechanize',ag:null,agIn:'',task:'reply',input:'',note:'',out:'',hist:[],seen:false,obi:0});
+let S=fresh();try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}if(location.hash==='#swe')S.mode='swe';if(location.hash==='#mechanize')S.mode='mechanize';if(location.hash==='#agree')S.mode='agree';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const HUNT=[['newcust','First message to a new customer'],['quote','Quote or pitch'],['followup','Follow up'],['winback','Win back a customer']];
 const FARM=[['reply','Reply to an email'],['shorten','Shorten a long email'],['notes','Notes → message'],['checkin','Check in with a regular']];
 const TASKS=[...HUNT,...FARM,['other','Other']];
 let ME=null;
 const call=(p,b)=>K3.call('k3mech',p,b).catch(()=>({error:'No connection. Try again.'}));
-$('bk').onclick=()=>{if(S.out){S.out='';save();R()}else if(history.length>1)history.back();else location.href='/chat'};
+$('bk').onclick=()=>{if(S.mode==='agree'&&S.ag){S.ag=null;save();R()}else if(S.out){S.out='';save();R()}else if(history.length>1)history.back();else location.href='/chat'};
 $('rs').onclick=()=>{const seen=S.seen;S=fresh();S.seen=seen;save();R()};
 $('help').onclick=()=>{S.seen=false;S.obi=0;save();R()};
+
+const SAMPLES={
+timber:`Otieno: Bei ya 4x2 ni ngapi?
+Kamau Timber: 4x2 ya 12ft ni 380 kila moja. 2x2 ni 150.
+Otieno: 380?? Wewe ni mwizi bana. Gikomba ni 300.
+Kamau Timber: Enda Gikomba basi 😂. Mwisho 350.
+Otieno: 320 na nachukua 40 pieces.
+Kamau Timber: 340 for 40, siwezi chini.
+Otieno: Sawa 340. Na 2x2 nipe 20 kwa 130.
+Kamau Timber: 2x2 ni 140 mwisho.
+Otieno: ok 140. Na transport?
+Kamau Timber: Transport 1500 to Ruiru, unalipa wewe.
+Otieno: 1000 ama sichukui.
+Kamau Timber: Poa 1200.
+Otieno: Deal. Nitatuma half leo, balance ikifika site.
+Kamau Timber: Sawa. 3x2 pia ziko 250.
+Otieno: Hizo baadaye.`,
+daily:`Client: Unaweza kuja kila siku kufua na kupiga pasi?
+Wanjiku: Kila siku ni 800.
+Client: 800 ni mob. 500.
+Wanjiku: Siwezi 500, hata fare ni 100. 700.
+Client: Tufanye 600 Monday to Saturday, Sunday off.
+Wanjiku: Sawa 600 lakini nilipwe kila Saturday.
+Client: Fine. Unaanza Monday 8am.
+Wanjiku: 👍 Nitumie sabuni yako ama yangu?
+Client: Yangu.`,
+eggs:`Duka: Nataka trays 10 za mayai kila Jumatatu.
+Supplier: Tray ni 450.
+Duka: Last week ulisema 420 usinifanye fala.
+Supplier: Bei imepanda, feeds ziko juu. 440.
+Duka: Nitaenda kwa Njeri.
+Supplier: Enda basi. ... ok 430 kwa 10 trays kila wiki.
+Duka: 430 sawa but zikiwa zimevunjika sikulipi hizo.
+Supplier: Broken nabadilisha.
+Duka: Sawa. Nalipa M-Pesa zikifika.`};
+const kes=n=>n==null?'—':'KSh '+Number(n).toLocaleString('en-KE');
+function agreeView(){
+ if(S.ag){const a=S.ag, per={day:'a day',week:'a week',month:'a month',item:'each',order:''}[a.price.per]||'';
+  const dealPrice=a.sum!=null?a.sum:a.price.amount;
+  const list=a.items.map(i=>`${i.qty??'?'} ${i.unit||''} ${i.item}${i.spec?' ('+i.spec+')':''} @ ${i.unit_price??'?'} = ${i.line??'?'}`).join('\n');
+  const copy=`AGREED${a.buyer||a.seller?' · '+[a.buyer,a.seller].filter(Boolean).join(' & '):''}\n${a.summary}\n\n${list}${a.sum!=null?'\nTotal: '+kes(a.sum):''}${a.price.amount!=null&&a.price.per&&a.price.per!=='order'?'\nPrice: '+kes(a.price.amount)+' '+per:''}${a.schedule.repeat!=='once'?'\nWhen: '+(a.schedule.when||a.schedule.repeat):''}${a.delivery?'\nDelivery: '+a.delivery:''}${a.payment?'\nPayment: '+a.payment:''}${a.open.length?'\nNot agreed yet: '+a.open.join('; '):''}`;
+  S.agCopy=copy;
+  return `<div class="box"><p style="margin:0 0 4px;color:var(--grn)"><b>✓ What both sides agreed</b></p><p style="color:var(--ink);margin:0">${esc(a.summary)}</p>${a.buyer||a.seller?`<p class="sm" style="margin:6px 0 0">${esc([a.buyer&&'Buyer: '+a.buyer,a.seller&&'Seller: '+a.seller].filter(Boolean).join(' · '))}</p>`:''}</div>
+  ${a.items.length?`<div class="box"><p style="margin:0 0 8px"><b style="color:var(--ink)">The list</b></p>${a.items.map(i=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)"><div><b>${esc(i.item)}</b>${i.spec?` <span class="sm">${esc(i.spec)}</span>`:''}<div class="sm">${i.qty??'?'} ${esc(i.unit||'')} × ${kes(i.unit_price)}${i.sure?'':' · ⚠ check this'}</div>${i.quote?`<div class="sm" style="font-style:italic">“${esc(i.quote)}”</div>`:''}</div><b style="white-space:nowrap">${kes(i.line)}</b></div>`).join('')}
+   ${a.sum!=null?`<div style="display:flex;justify-content:space-between;padding:10px 0 0;border-top:1px solid var(--line)"><b>Total</b><b>${kes(a.sum)}</b></div><p class="sm" style="margin:4px 0 0">K3 did the sums, not the AI.</p>`:''}</div>`:''}
+  <div class="box">${a.price.amount!=null&&a.price.per&&a.price.per!=='order'?`<p style="margin:0 0 6px"><b style="color:var(--ink)">Price:</b> ${kes(a.price.amount)} ${per}</p>`:''}${a.schedule.repeat!=='once'||a.schedule.when?`<p style="margin:0 0 6px"><b style="color:var(--ink)">When:</b> ${esc(a.schedule.when||a.schedule.repeat)}${a.schedule.start?' · from '+esc(a.schedule.start):''}</p>`:''}${a.delivery?`<p style="margin:0 0 6px"><b style="color:var(--ink)">Delivery:</b> ${esc(a.delivery)}</p>`:''}${a.payment?`<p style="margin:0"><b style="color:var(--ink)">Payment:</b> ${esc(a.payment)}</p>`:''}</div>
+  ${a.checks.length?`<div class="box" style="border:1px solid var(--or)"><p style="margin:0 0 6px"><b style="color:var(--or)">⚠ Check before you agree</b></p>${a.checks.map(c=>`<p style="margin:0 0 4px">${esc(c)}</p>`).join('')}</div>`:''}
+  ${a.open.length?`<div class="box"><p style="margin:0 0 6px"><b style="color:var(--ink)">Not agreed yet</b></p>${a.open.map(c=>`<p style="margin:0 0 4px">• ${esc(c)}</p>`).join('')}</div>`:''}
+  ${a.dropped.length?`<details class="box"><summary style="cursor:pointer;color:var(--mut)">Offers that were replaced (${a.dropped.length})</summary>${a.dropped.map(c=>`<p style="margin:6px 0 0">• ${esc(c)}</p>`).join('')}</details>`:''}
+  <div class="row"><button class="btn" id="cp">Copy the list</button>${dealPrice?`<a class="btn g" style="display:grid;place-items:center;text-decoration:none" href="/deal/?wh=${encodeURIComponent(a.summary.slice(0,120))}&pr=${Math.round(dealPrice)}&du=${encodeURIComponent(a.schedule.when||'')}">Make it a deal</a>`:''}</div>
+  <button class="btn g" id="again" style="margin-top:8px">Read another chat</button>`}
+ return `<div class="box"><p>Paste the whole chat: haggling, shouting, everything. K3 keeps only what both sides agreed and turns it into a list. Nothing is added that isn't in the chat.</p>
+  <p class="sm" style="margin:0 0 6px">Or try a sample:</p><div class="opts">${[['timber','🪵 Timber order'],['daily','🧺 Daily mama fua'],['eggs','🥚 Eggs every week']].map(([k,l])=>`<button class="opt" data-smp="${k}">${l}</button>`).join('')}<button class="opt" data-smp="other">Other: my own chat</button></div>
+  <textarea id="in" placeholder="Paste the chat here, from the first message to the last">${esc(S.agIn)}</textarea>
+  <div class="err" id="er"></div><button class="btn" id="go">Pick what was agreed</button><p class="sm" style="margin:8px 0 0">${ME.left.mechanize} left today · uses the same daily count as /mechanize</p></div>`}
+function agreeBind(){
+ if(S.ag){$('cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(S.agCopy||'');$('cp').textContent='Copied ✓'};$('again').onclick=()=>{S.ag=null;save();R()};return}
+ m.querySelectorAll('[data-smp]').forEach(b=>b.onclick=()=>{S.agIn=b.dataset.smp==='other'?'':SAMPLES[b.dataset.smp];save();R();$('in').focus()});
+ $('in').oninput=e=>{S.agIn=e.target.value;save()};
+ $('go').onclick=async()=>{const b=$('go');b.disabled=true;b.textContent='Reading the chat…';$('er').textContent='';
+  const j=await call('/agree',{input:$('in').value});b.disabled=false;b.textContent='Pick what was agreed';
+  if(!j.items){$('er').textContent=j.error||'Try again.';return}
+  S.ag=j;ME.left.mechanize=j.left;save();R();scrollTo(0,0)};
+}
 async function R(){
  document.querySelectorAll('.ob').forEach(x=>x.remove());
- $('tabs').innerHTML=[['mechanize','⚙️ /mechanize'],['swe','🧑‍💻 /swe']].map(([k,l])=>`<button class="${S.mode===k?'on':''}" data-m="${k}">${l}</button>`).join('');
+ $('tabs').innerHTML=[['mechanize','⚙️ /mechanize'],['agree','🤝 /agree'],['swe','🧑‍💻 /swe']].map(([k,l])=>`<button class="${S.mode===k?'on':''}" data-m="${k}">${l}</button>`).join('');
  $('tabs').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;S.out='';save();history.replaceState(null,'','#'+S.mode);R()});
  if(!(await K3.auto())){m.innerHTML=`<div class="box"><p>Mechanize is for K3 members. Join once with KSh 1.</p><a class="btn" style="display:grid;place-items:center;text-decoration:none" href="/join/?next=/mechanize/">Join K3 · KSh 1</a></div>`;return}
  if(!ME){ME=await call('/me');if(ME.error)ME={swe:false,left:{mechanize:0,swe:0}}}
+ if(S.mode==='agree'){m.innerHTML=agreeView();agreeBind();return}
  if(S.out){m.innerHTML=`<div class="box"><p style="margin:0">${S.mode==='swe'?'Built':'Done'}. ${S.mode==='swe'?'Copy the files into your project.':'Copy it and send it.'}</p><div class="out ${S.mode==='swe'?'code':''}">${esc(S.out)}</div>
    <div class="row"><button class="btn" id="cp">Copy</button><button class="btn g" id="again">Change something</button></div></div>`;
   $('cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(S.out);$('cp').textContent='Copied ✓'};

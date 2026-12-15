@@ -57,6 +57,7 @@ function newDeal(){
  <p class="note">You also pay the small fee for sending the worker's cut to their M-Pesa, so they get their full share. While this is new, one deal can be up to KSh 50,000.</p>`;
  $('pr').oninput=()=>{const p=Math.round(+$('pr').value.replace(/\D/g,'')||0),f=Math.round(p*2/100),t=sendFee(p-f),s=$('split');
   if(p>=50){s.hidden=false;s.innerHTML=`<div class="row"><span>Price</span><b>${ksh(p)}</b></div><div class="row"><span>Sending to the worker's M-Pesa</span><b>+ ${ksh(t)}</b></div><div class="row"><span>You pay</span><b>${ksh(p+t)}</b></div><div class="row"><span>K3 keeps 2% of the price</span><b>${ksh(f)}</b></div><div class="row"><span>The worker gets</span><b>${ksh(p-f)}</b></div>`}else s.hidden=true};
+ {const Q=new URLSearchParams(location.search);if(Q.get('wh'))$('wh').value=Q.get('wh').slice(0,120);if(Q.get('du'))$('du').value=Q.get('du').slice(0,60);if(Q.get('pr')){$('pr').value=Q.get('pr').replace(/\D/g,'');$('pr').oninput()}}
  $('go').onclick=async()=>{const b=$('go');b.disabled=true;$('er').textContent='';
   const j=await K3.call('k3deal','/new',{worker_name:$('wn').value,worker_phone:$('wp').value,what:$('wh').value,price:$('pr').value.replace(/\D/g,''),due:$('du').value});
   b.disabled=false;if(!j.code){$('er').textContent=j.error||'Not saved. Try again.';return}
