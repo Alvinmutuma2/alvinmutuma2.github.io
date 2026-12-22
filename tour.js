@@ -31,7 +31,7 @@ function pickLang(back){card.innerHTML=`<div><div class="tp"><b>Language · Lugh
   S.sw=S.lang==='sw';save();back()}}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const css=document.createElement('style');css.textContent=`
-#k3tb{position:fixed;right:12px;bottom:150px;z-index:30;border:0;border-radius:999px;padding:10px 14px;font:600 14px "IBM Plex Sans",system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#f26207,#ff9a3c);box-shadow:0 6px 18px rgba(242,98,7,.4);cursor:pointer}
+#k3tb{position:fixed;right:12px;bottom:150px;z-index:6;border:0;border-radius:999px;padding:10px 14px;font:600 14px "IBM Plex Sans",system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#f26207,#ff9a3c);box-shadow:0 6px 18px rgba(242,98,7,.4);cursor:pointer}
 #k3ring{position:fixed;z-index:40;border-radius:14px;box-shadow:0 0 0 3px #ff9a3c,0 0 0 9999px rgba(0,0,0,.6);pointer-events:none;transition:all .25s}
 #k3tc{position:fixed;left:0;right:0;bottom:0;z-index:41;display:flex;justify-content:center}
 #k3tc>div{background:#141414;color:#f2f2f2;width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:16px 16px calc(14px + env(safe-area-inset-bottom));font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;border-top:1px solid #2a2a2a}

@@ -147,6 +147,6 @@ function endG(){S.seen=true;save();$('gd').hidden=true}
 {const P=new URLSearchParams(location.search),g=P.get('g');
  if(g){const seen=S.seen;S=fresh();S.seen=true;S.desc=P.get('d')||'';history.replaceState(null,'','/chat');start();step(g)}}
 // whatever was typed in the homepage search arrives here as ?q= and is sent as the first message
-{const q=new URLSearchParams(location.search).get('q');if(q&&q.trim()){history.replaceState(null,'','/chat');S.seen=true;save();R();$('tx').value=q.trim().slice(0,500);$('f').requestSubmit()}}
+{const q=new URLSearchParams(location.search).get('q');if(q&&/clean|laundry|fua|plumb|leak|fundi|electric|stima|mechanic|tutor|nanny|mover|moving|excel|chart|salon|braid|nduthi|pickup|lunch|cook|photograph|nataka|\bjob|kazi/i.test(q)&&!/chama|group/i.test(q))location.replace('/kitenzi/?q='+encodeURIComponent(q.trim().slice(0,300)));else if(q&&q.trim()){history.replaceState(null,'','/chat');S.seen=true;save();R();$('tx').value=q.trim().slice(0,500);$('f').requestSubmit()}}
 R();
 </script><script src="/tour.js" defer></script></body></html>

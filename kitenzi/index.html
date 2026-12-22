@@ -444,7 +444,7 @@ function vHome(){const c=S.ctx, uses=Object.entries(c.uses).sort((a,b)=>b[1]-a[1
  <div class="lbl">Your searches</div>${S.threads.length?S.threads.slice().reverse().map(t=>`<div class="row" data-open="${t.id}"><div><div>${esc(t.title)}</div><div class="mut">${esc(t.intent||'…')}</div></div><span class="tag ${t.outcome?.kind==='booked'?'ok':t.outcome?'':'warn'}">${t.outcome?.kind==='booked'?'Booked · '+ksh(t.outcome.amt):t.outcome?'Declined':'Open'}</span></div>`).join(''):'<div class="mut">Nothing yet. Your first search starts your history.</div>'}`}
 function vThread(){const th=T();if(!th)return vHome();
  return th.msgs.map((m,i)=>m.r==='u'?`<div class="m u">${esc(m.t)}</div>`:`<div class="m k">${esc(m.t)}</div>${m.card?contract(m.card,i,m.done):''}${m.flow?flowCard(m.flow,i):''}${m.more?moreChips(i):''}${m.plan?planCard(m.plan,i):''}${m.act==='earn'?`<div class="btns"><button class="btn g" data-say="I do this work in ${esc(S.ctx.area?cap(S.ctx.area):'Ruiru')}">Tell K3 my skill</button></div>`:''}${m.act==='join'?`<div class="btns"><a class="btn g" style="text-decoration:none" href="https://k3nya.com/groups" target="_blank" rel="noopener">Open groups</a></div>`:''}`).join('')}
-function R(){if(LIVE&&(!TOK()||INV&&!TOK())){gate();return}document.body.classList.toggle('find',S.view==='find');$('m').innerHTML=S.view==='circles'?vCircles():S.view==='apply'?vApply():S.view==='favs'?vFavs():S.view==='find'?vFind():S.view==='earn'?vEarn():S.cur?vThread():vHome();$('bk').disabled=!S.cur&&!S.view;$('tt').textContent=S.view==='circles'?'Your people':S.view==='apply'?'Apply to earn':S.view==='favs'?'My favourites':S.view==='find'?'Find · set up a contract':S.view==='earn'?'Earn · paid jobs':S.cur?(T()?.intent||'K3'):'K3';
+function R(){if(LIVE&&!TOK()&&(INV||S.view==='circles')){gate();return}document.body.classList.toggle('find',S.view==='find');$('m').innerHTML=S.view==='circles'?vCircles():S.view==='apply'?vApply():S.view==='favs'?vFavs():S.view==='find'?vFind():S.view==='earn'?vEarn():S.cur?vThread():vHome();$('bk').disabled=!S.cur&&!S.view;$('tt').textContent=S.view==='circles'?'Your people':S.view==='apply'?'Apply to earn':S.view==='favs'?'My favourites':S.view==='find'?'Find · set up a contract':S.view==='earn'?'Earn · paid jobs':S.cur?(T()?.intent||'K3'):'K3';
  if(S.cur)scrollTo(0,document.body.scrollHeight);S.seen=1;hAuto();if(H.on&&H.k!==hKey())help()}
 function newThread(){const id='t'+Date.now();S.threads.push({id,title:'',intent:'',msgs:[],outcome:null});S.cur=id;save()}
 function ask(text){if(read(text).door==='earn'){S.view='earn';S.cur=null;const a=read(text).area;if(a)S.ctx.area=a;save();return R()}if(read(text).door==='find'&&!S.cur){return fstart(text)}S.view=null;if(!S.cur)newThread();reply(text)}
@@ -534,7 +534,7 @@ $('f').onsubmit=e=>{e.preventDefault();const v=$('tx').value.trim();if(!v)return
    prob=v.match(/(?:i have|i've got|i got|nina|my .+ (?:is|are)|i feel|i'm|i am)\s*(?:a |an )?(.+)/i);
   const step=fstep(f);
   // Where works with anything: any place, landmark, estate, town or country
-  const TW=/^(today|tomorrow|tonight|saturday|sunday|monday|tuesday|wednesday|thursday|friday|morning|evening|noon|\d)/i, pm=v.match(/\b(?:in|at|near|around|kwa|karibu na|pale)\s+([a-z][\w' .,-]{2,60})/i), place=pm&&!TW.test(pm[1])?pm[1].replace(/[?!]+$/,'').trim():null;
+  const TW=/^(today|tomorrow|tonight|saturday|sunday|monday|tuesday|wednesday|thursday|friday|morning|evening|noon|\d)/i, pm=v.match(/\b(?:in|at|near|around|kwa|karibu na|pale)\s+([a-z][\w' .,-]{2,60})/i), place=pm&&!TW.test(pm[1])?pm[1].replace(/[?!]+$/,'').replace(/\s+(today|tomorrow|tonight|now|asap|kesho|leo|sasa|on|this|next|by|at \d|monday|tuesday|wednesday|thursday|friday|saturday|sunday|jumamosi)\b.*$/i,'').trim():null;
   if(step==='area'&&!r.job&&!need){f.area=(r.area&&r.area!==S.ctx.area?r.area:place||v.replace(/^(i am|i'm|niko|nipo)\s+(at|in)?\s*/i,'')).toLowerCase().trim();save();R();return}
   if(place&&(!r.area||place.toLowerCase().includes(r.area)))r.area=place.toLowerCase();
   let newJob=r.job||(need?cap(need[1].replace(/[?.!]+$/,'')):prob&&!r.area&&!/morning|today|tomorrow|kesho|leo/i.test(v)?'Help with '+prob[1].replace(/[?.!]+$/,'').toLowerCase():null);
@@ -659,5 +659,6 @@ function guide(i){$('gd').hidden=false;$('gb').innerHTML=`<b style="font-size:17
 function endG(){S.seen=true;save();$('gd').hidden=true}
 // a request handed over from another K3 page: /kitenzi/?q=fundi wa stima
 const _q=new URLSearchParams(location.search).get('q');
+window._ask=new URLSearchParams(location.search).get('ask');
 if(_q){history.replaceState(null,'',location.pathname);S.seen=true;save();ask(_q.slice(0,300))}else R();
 </script><script src="/k3.js"></script><script src="/kitenzi/live.js"></script><script src="/tour.js" defer></script></body></html>

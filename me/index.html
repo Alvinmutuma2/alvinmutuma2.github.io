@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>K3 · My K3</title>
+<link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"><link rel="stylesheet" href="/k3ui.css"></head><body>
+<div class="app"><header><button class="ib" id="bk" aria-label="Back">‹</button><b>My K3</b><a class="ib" href="/kitenzi/" aria-label="Kitenzi">⌂</a></header><main id="m"><p class="mut">Loading…</p></main></div>
+<script src="/k3.js"></script><script>
+const $=i=>document.getElementById(i),m=$('m'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),safe=u=>/^https?:\/\//i.test(u||'')?esc(u):'#';
+$('bk').onclick=()=>{history.length>1&&document.referrer.startsWith(location.origin)?history.back():location.href='/kitenzi/'};
+let D;const say=(t,ok)=>{$('er').textContent=t;$('er').className=ok?'okm':'err'};
+async function load(){if(!await K3.auto()){m.innerHTML='<h1>My K3</h1><p class="mut">Sign in to see your number, PIN and plans.</p><a class="b o" href="/join/?next=/me">Sign in</a>';return}
+ D=await K3.call('k3id','/me');if(D.error){m.innerHTML=`<p class="err">${esc(D.error)}</p>`;return}const O=Object.values(D.owns);
+ m.innerHTML=`<h1>${D.profile?esc(D.profile.name):'You are in K3'}</h1><p class="mut">${esc(K3.savedPhone())} · joined with M-Pesa</p>
+ <div class="card"><div class="r"><span>This phone</span><b class="okm">Remembered</b></div><div class="mut">You won't be asked for your key here unless you sign out.</div></div>
+ <h2>PIN</h2><p class="mut">${D.pin?'Your PIN signs you in on a new phone and confirms when you release money.':'You have no PIN yet. Set one, so a new phone never needs your key.'}</p><button class="b ${D.pin?'':'o'}" id="pn">${D.pin?'Change my PIN':'Set my PIN'}</button>
+ <h2>What you own</h2><div class="card"><div class="r"><span>K3 key</span><span>For life</span></div>${O.map(o=>`<div class="r"><span>${esc(o.name)}</span><span>${o.until?'until '+new Date(o.until).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'}):'For life'}</span></div>`).join('')}</div>
+ <a class="b" href="/kitenzi/?earn=1">${D.profile?'My work and public page':'Start earning'}</a>
+ <h2>Leaving</h2><button class="b" id="so">Sign out of this phone</button><button class="b" id="sa">Sign out everywhere</button><button class="b" id="dl" style="color:var(--bad)">Delete my K3 account</button><div id="er" role="status"></div><div id="dx"></div>`;
+ $('pn').onclick=async()=>{if(!D.pin){if(await K3.setPin()){await load();say('PIN saved.',1)}return}$('dx').innerHTML='<label for="op">Your old PIN, or your K3 key</label><input id="op" autocomplete="off"><button class="b o" id="og">Next</button>';$('op').focus();$('og').onclick=async()=>{const v=$('op').value.trim(),k=/^\d{4}$/.test(v)?{old:v}:{key:v.toUpperCase()};if(await K3.setPin(k)){await load();say('PIN changed.',1)}}};
+ const out=()=>{K3.forget();location.href='/'};$('so').onclick=out;$('sa').onclick=async()=>{const r=await K3.call('k3id','/signout-all',{});r.ok?out():say(r.error)};
+ $('dl').onclick=()=>{$('dx').innerHTML='<label for="dp">This removes your profile, messages, groups and key. To come back you join again with KSh 1. Type your PIN or K3 key.</label><input id="dp" autocomplete="off"><button class="b" id="dg" style="color:var(--bad)">Delete my account</button>';$('dp').focus();$('dg').onclick=async()=>{const v=$('dp').value.trim(),r=await K3.call('k3id','/delete',/^\d{4}$/.test(v)?{pin:v}:{key:v});if(!r.ok)return say(r.error);try{localStorage.clear()}catch(e){}m.innerHTML='<h1>Your account is deleted</h1><p>Payment records stay, because money records must.</p><a class="b" href="/">Back to K3</a>'}};
+}
+load();
+</script></body></html>

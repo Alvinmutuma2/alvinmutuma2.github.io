@@ -70,6 +70,7 @@ footer{padding:36px 0 60px;border-top:1px solid var(--line);color:var(--mut);fon
 footer a{color:var(--mut)}
 .row{display:flex;gap:16px;flex-wrap:wrap}
 @media (min-width:640px){.btns{flex-direction:row;max-width:none}.btns .b{flex:1}.cards{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:600px){.hero{padding-top:26px}.hero h1{font-size:clamp(44px,15vw,64px)}.hero .lead{font-size:18px}.hero .btns{margin-top:18px}}
 </style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F1EA"/><stop offset=".45" stop-color="#E5E4E2"/><stop offset="1" stop-color="#C9A227"/></linearGradient></defs></svg>
 <div class="flag" aria-hidden="true"></div>
 <nav><div class="wrap"><a class="logo" href="#">K<i>3</i></a><span class="sp"></span><a class="s" href="/kitenzi/">Kitenzi</a><a class="s" href="#global">Global</a><a class="s" href="/apps">Apps</a><a class="c" href="/chat">Talk</a></div></nav>
@@ -77,8 +78,9 @@ footer a{color:var(--mut)}
 <header class="hero"><div class="wrap">
  <div class="kick">k3nya.com · Live in Kenya</div>
  <h1>Talk.<br>Pay.<br><em>Own it.</em></h1>
- <p class="lead">K3 is the network where your people, your money and your work live in one place. Real M-Pesa payments. Keys instead of passwords. Escrow on every job.</p>
- <div class="btns"><a class="b o" href="/chat">Speak to the K3nyan</a><a class="b" href="/join/">Join for KSh 1</a></div>
+ <p class="lead">Get work done or get paid for work in Kenya. K3 holds the M-Pesa money until the job is done, so nobody runs with it.</p>
+ <div class="btns" style="flex-direction:column;align-items:stretch;max-width:440px"><a class="b o" href="/kitenzi/?door=find">I need something done</a><a class="b" href="/kitenzi/?door=earn">I want to earn</a><a class="b" href="/rent/">I pay or collect rent</a><a class="b" href="/chat">Something else. Talk to K3</a></div>
+ <p style="margin-top:14px;color:var(--mut)">Look around free. You join with KSh 1 only when you're ready. <a href="/join/" style="color:var(--or)">Already in? Sign in</a></p>
  <div class="live"><i></i>Payments live · M-Pesa → key in seconds</div>
 </div></header>
 

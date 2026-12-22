@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>K3 · Profile</title>
+<link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"><link rel="stylesheet" href="/k3ui.css"></head><body>
+<div class="app"><header><button class="ib" id="bk" aria-label="Back">‹</button><b>Profile</b><a class="ib" href="/kitenzi/" aria-label="Kitenzi">⌂</a></header><main id="m"><p class="mut">Loading…</p></main></div>
+<script src="/k3.js"></script><script>
+const $=i=>document.getElementById(i),m=$('m'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),safe=u=>/^https?:\/\//i.test(u||'')?esc(u):'#';
+$('bk').onclick=()=>{history.length>1&&document.referrer.startsWith(location.origin)?history.back():location.href='/kitenzi/'};
+// a public page: what K3 has checked is ticked, what the person says is not
+const site=u=>{try{const h=new URL(u).hostname.replace(/^www\./,'');return {'instagram.com':'Instagram','tiktok.com':'TikTok','linkedin.com':'LinkedIn','github.com':'GitHub','facebook.com':'Facebook','x.com':'X','youtube.com':'YouTube'}[h]||h}catch(e){return 'Link'}};
+(async()=>{const n=new URLSearchParams(location.search).get('n')||'';let p=await K3.call('k3id','/u?n='+encodeURIComponent(n)),hid=false;
+ if(p.error&&await K3.auto()){const r=await K3.call('k3id','/me');if(r.profile&&r.profile.handle===n){p=r.profile;hid=!p.open}}
+ if(p.error){m.innerHTML=`<h1>No page here</h1><p class="mut">${esc(p.error)}</p><a class="b o" href="/kitenzi/?door=find">Find someone</a>`;return}
+ document.title=p.name+' on K3';const f=esc(p.name.split(' ')[0]),url='https://k3nya.com/u/?n='+encodeURIComponent(p.handle);
+ m.innerHTML=`${hid?'<div class="card wait"><div class="w">Only you see this</div><div class="s">Your page is hidden.</div><a class="b" href="/kitenzi/?earn=1">Change it</a></div>':''}
+ <h1 style="font-size:28px;margin-top:12px">${esc(p.name)} ${p.met?'<span class="tag g" style="vertical-align:middle">✓ Met K3 in person</span>':''}</h1><p class="mut">${esc(p.skills.join(', '))}${p.area?' · '+esc(p.area):''}</p>
+ <div class="two"><div class="card" style="margin:8px 0"><b style="font-size:22px">${p.jobs}</b><div class="mut">paid K3 job${p.jobs===1?'':'s'}</div></div><div class="card" style="margin:8px 0"><b style="font-size:22px">${p.stars?p.stars+' ★':'New'}</b><div class="mut">${p.stars?'from paying clients':'no ratings yet'}</div></div></div>
+ ${p.about?`<p>${esc(p.about)}</p>`:''}
+ <a class="b o" href="/kitenzi/?ask=${encodeURIComponent(p.handle)}&q=${encodeURIComponent(p.skills[0]+(p.area?' in '+p.area:''))}">Ask ${f} for a job</a><button class="b" id="sh">Share this page</button>
+ ${p.groups.length?`<h2>Groups</h2><div class="chips">${p.groups.map(g=>`<a class="chip" href="/kitenzi/?door=join">${esc(g.name)}</a>`).join('')}</div>`:''}
+ ${p.link||p.links.length?`<h2>Elsewhere</h2><div class="chips">${[p.link,...p.links].filter(Boolean).map(l=>`<a class="chip" href="${safe(l)}" target="_blank" rel="noopener nofollow">${esc(site(l))} ↗</a>`).join('')}</div><p class="mut">${f} added these. K3 hasn't checked them.</p>`:''}
+ <h2>What K3 has checked</h2><div class="card"><div class="r"><span>Joined with a real M-Pesa number</span><span class="okm">✓</span></div><div class="r"><span>Met K3 in person</span><span class="${p.met?'okm':'mut'}">${p.met?'✓':'Not yet'}</span></div><div class="r"><span>Jobs paid through K3</span><span>${p.jobs}</span></div></div>`;
+ $('sh').onclick=()=>{const t=p.name+' on K3: '+url;navigator.share?navigator.share({text:t}).catch(()=>{}):navigator.clipboard.writeText(t).then(()=>{$('sh').textContent='Link copied'})}})();
+</script></body></html>

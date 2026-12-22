@@ -44,6 +44,7 @@ label{font-size:14px;color:var(--mut)}
 .bar{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--bg)}
 .bar input{margin:0}.bar .b{width:auto;margin:0;padding:0 18px}
 </style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F1EA"/><stop offset=".45" stop-color="#E5E4E2"/><stop offset="1" stop-color="#C9A227"/></linearGradient></defs></svg><div class="app" id="app"></div>
+<script src="/k3.js"></script>
 <script>
 {
 const API='https://bnqowljyddlubldxhjgb.supabase.co/functions/v1/k3pay';
@@ -71,11 +72,12 @@ async function call(path,opt={}){
 
 function render(){
  let body='',title='K3',back=false,bar='';
- if(S.v==='pay'){body=`<div class="av">K3</div><h1>Speak to the K3nyan</h1><p class="sub">Pay KSh 1 once. Your key arrives here, in your K3 inbox. Press Join and we talk.</p>
+ if(S.v==='pay'){body=`<div class="av">K3</div><h1>Speak to the K3nyan</h1><p class="sub">Pay KSh 1 once and choose a PIN. After that, this phone never asks you again.</p>
   <div class="card"><div class="row"><span>One-time key</span><b>KSh 1</b></div><div class="sub" style="text-align:left">By M-Pesa. Never charged again.</div></div>
-  <label for="ph">Your M-Pesa number</label><input id="ph" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXX" value="${esc(S.phone||'')}">
-  <div class="err" id="err"></div><button class="b o" data-a="pay" id="go">K3 Pay · KSh 1</button>
-  <button class="b g" data-a="signin">Already paid? Sign in</button>
+  <label for="ph">${S.gift?'M-Pesa number that pays':'Your M-Pesa number'}</label><input id="ph" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXX" value="${esc(S.phone||'')}">
+  ${S.gift?`<label for="fr">Number the key is for</label><input id="fr" inputmode="tel" placeholder="07XX XXX XXX" value="${esc(S.gfor||'')}">`:''}
+  <div class="err" id="err"></div><button class="b o" data-a="pay" id="go">${S.gift?'Pay KSh 1 for them':'K3 Pay · KSh 1'}</button>
+  <button class="b g" data-a="signin">Already joined? Sign in</button><button class="b g" data-a="gift">${S.gift?'It\'s for me':'Pay for someone else'}</button>
   <div style="height:18px"></div><button class="b gl" data-a="gopen">🌍 K3 Global · ${usd}</button><p class="gl-note">Outside Kenya? Pay by card in US dollars.</p>`}
  else if(S.v==='gpay'){back=true;title='K3 Global';body=`<div class="av" style="background:#0C2340;box-shadow:inset 0 -5px 0 #78BE20">🌍</div><h1>K3 Global</h1><p class="sub" id="seatline" style="color:#e8c26a"></p><p class="sub">For brands outside Kenya. One payment by bank wire. Once it lands, your key and green tick are issued.</p>
   <div class="card"><div class="row"><span>One-time key</span><b>${usd}</b></div><div class="sub" style="text-align:left">About KSh 129 million. Paid by bank wire, confirmed by the K3nyan.</div>
@@ -87,13 +89,15 @@ function render(){
   <label for="nt">Anything we should know? (optional)</label><input id="nt" maxlength="500" placeholder="What you want from Kenya">
   <div class="err" id="err"></div><button class="b gl" data-a="gpay" id="go">Request K3 Global · ${usd}</button>`}`}
  else if(S.v==='wait'){back=true;body=`<div class="spin" aria-hidden="true"></div>${isGL()?`<h1>Confirming your card payment</h1><p class="sub">This page updates by itself.</p>`:`<h1>Check your phone</h1><p class="sub">Enter your M-Pesa PIN on the pop-up sent to ${esc(S.phone)}. This page updates by itself.</p><button class="b" data-a="again">Didn't get it? Send again</button>`}`}
- else if(S.v==='fail'){back=true;body=`<h1 style="margin-top:34px">Payment not completed</h1><p class="sub">${esc(S.reason||'Please try again.')}</p><button class="b o" data-a="again">Try again</button>`}
+ else if(S.v==='fail'){back=true;body=`<h1 style="margin-top:34px">Payment not completed</h1><p class="sub">${esc(plain(S.reason))}</p><p class="sub">Nothing was taken.</p><button class="b o" data-a="again">Try again</button>`}
  else if(S.v==='key'){body=`<div style="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:5"><div style="background:var(--bg);border-radius:18px;padding:20px;width:100%;max-width:420px">
   <div class="av" style="background:var(--ok);margin-top:0">✓</div><h1>Payment confirmed</h1><p class="sub">${isGL()?usd+' received · K3 Global '+TICK:'KSh 1 received'}${S.receipt&&!isGL()?' · M-Pesa '+esc(S.receipt):''}</p>
   <div class="key" style="text-align:center"><div class="sub">Your K3 key</div><div class="c">${esc(S.newkey)}</div><button class="b" data-a="copy">Copy key</button></div>
   <label for="kc">Enter your key</label><input id="kc" autocapitalize="characters" autocomplete="off" placeholder="${isGL()?'GL':'K3'}-XXXXXX" value="${esc(S.newkey||'')}">
   <div class="err" id="err"></div><button class="b o" data-a="enter" id="go">Enter K3</button></div></div>`}
- else if(S.v==='signin'){back=true;title='Sign in';body=`<p class="sub" style="text-align:left;margin-top:18px">Paid on this page before? Use your K3 key. Paid from the M-Pesa menu? Use the M-Pesa receipt from Safaricom's SMS.</p>
+ else if(S.v==='gift'){back=true;title='Key ready';const l='Your K3 key is '+S.newkey+'. Sign in at https://k3nya.com/join with your number, '+S.gfor+', and choose your own PIN.';body=`<div class="av" style="background:var(--ok)">✓</div><h1>${esc(S.gfor)} is in K3</h1><p class="sub">Send them their key. Once they choose a PIN, K3 gives them a new key that only they can see.</p><div class="key" style="text-align:center"><div class="c">${esc(S.newkey)}</div></div><a class="b o" target="_blank" rel="noopener" href="https://wa.me/254${esc(S.gfor.slice(1))}?text=${encodeURIComponent(l)}">Send it on WhatsApp</a><button class="b" data-a="back">Done</button>`}
+ else if(S.v==='pin'){back=true;title='Welcome back';body=`<h1 style="margin-top:26px">Welcome back</h1><p class="sub">${esc(S.phone)} is already in K3. Type your 4-digit PIN.</p><label for="pn">K3 PIN</label><input id="pn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="font-size:28px;letter-spacing:.5em;text-align:center"><div class="err" id="err"></div><button class="b o" data-a="pinin" id="go">Sign in</button><button class="b g" data-a="bykey">Forgot it? Use my K3 key</button>`}
+ else if(S.v==='signin'){back=true;title='Sign in';body=`<p class="sub" style="text-align:left;margin-top:18px">Use your K3 key once. Then choose a PIN, so you never need the key again. Paid from the M-Pesa menu? Use the M-Pesa code from the SMS.</p>
   <label for="ph">Your M-Pesa number (or K3 Global email)</label><input id="ph" placeholder="07XX XXX XXX or you@example.com" value="${esc(isGL()?S.email||'':S.phone||'')}">
   <label for="kc">K3 key or M-Pesa receipt</label><input id="kc" autocapitalize="characters" placeholder="K3-XXXXXX or UL6AX5AN8C">
   <div class="err" id="err"></div><button class="b o" data-a="login" id="go">Sign in</button>`}
@@ -115,13 +119,21 @@ function render(){
  const ms=$('ms');if(ms)window.scrollTo(0,document.body.scrollHeight);
  save()}
 
+// M-Pesa's own words, said so a person can act on them
+const plain=r=>{r=String(r||'');return /cannot be reached|timeout/i.test(r)?"M-Pesa couldn't reach that phone. Check that it is on and has network, then try again.":/USSD|Duplicated/i.test(r)?'Another M-Pesa menu is open on that phone. Close it, wait a minute, then try again.':/no response/i.test(r)?'The M-Pesa box closed before a PIN was typed. Try again and keep the phone near you.':/cancel/i.test(r)?'You cancelled on the phone. Try again when you are ready.':/invalid.*PIN/i.test(r)?'That M-Pesa PIN was wrong. Try again.':/insufficient/i.test(r)?"There isn't enough money in that M-Pesa.":r||'Please try again.'};
+const ID=API.replace(/k3pay$/,'k3id');
+async function idc(path,body){const h={'Content-Type':'application/json'};if(S.token)h.Authorization='Bearer '+S.token;const r=await fetch(ID+path,{method:'POST',headers:h,body:JSON.stringify(body)});return{ok:r.ok,j:await r.json().catch(()=>({}))}}
+async function enter(j){S.token=j.token;S.code=S.key=j.code;await call('/join',{body:{}});S.joined=true;S.v='chat';S.msgs=[];S.last=0;render();startInbox()}
+function onward(){if(S.next&&S.token){const n=S.next;S.next=null;save();location.href=n}}
 async function stk(){
  const b=$('go');if(b){b.disabled=true;b.textContent='Sending…'}
- try{const {ok,j}=await call('/stk',{body:{phone:S.phone,invite:S.invite||null}});
-  if(j&&j.already){S.v='signin';render();const ph=$('ph');if(ph)ph.value=S.phone||'';err(j.error);return}
+ try{const {ok,j}=await idc('/buy',{product:'join',phone:S.phone,for:S.gift?S.gfor:undefined,invite:S.invite||null});
+  if(j&&j.already){if(S.gift){S.v='pay';render();return err(j.error)}return route()}
   if(!ok||!j.id){const m=j.error||'M-Pesa is busy. Try again in a minute.';if(S.v==='pay'){err(m);if(b){b.disabled=false;b.textContent='K3 Pay · KSh 1'}}else{S.v='fail';S.reason=m;render()}return}
   S.id=j.id;S.v='wait';render();watch()}
  catch(e){const m="Can't reach K3 right now. Check your internet.";if(S.v==='pay'){err(m);if(b){b.disabled=false;b.textContent='K3 Pay · KSh 1'}}else{S.v='fail';S.reason=m;render()}}}
+// a number that is already in K3 never pays again and is never sold a second key
+async function route(){const {ok,j}=await idc('/start',{phone:S.phone});if(!ok){err(j.error||'Try again.');return false}if(j.member){S.v=j.pin?'pin':'signin';render();if(!j.pin)err('');return true}return false}
 async function seatLine(){fetch(API+'/seats').then(r=>r.json()).then(s=>{const el=$('seatline');if(el)el.innerHTML=s.firstOpen?'Platinum-gold ticks start at № 002':'You\'ll hold platinum-gold tick № '+String(Math.max(2,s.taken+1)).padStart(3,'0')}).catch(()=>{})}
 async function card(){
  const b=$('go');if(b){b.disabled=true;b.textContent='Opening card checkout…'}
@@ -133,12 +145,12 @@ function watch(){clearInterval(poll);let n=0;poll=setInterval(async()=>{n++;
  if(S.v!=='wait'){clearInterval(poll);return}
  if(n>40){clearInterval(poll);S.v='fail';S.reason=isGL()?'We could not confirm the card payment yet. If you were charged, sign in later with your email.':'No answer from M-Pesa. Try again.';render();return}
  try{const {j}=await call('/status?id='+encodeURIComponent(S.id));
-  if(j.status==='paid'&&j.code){clearInterval(poll);S.newkey=j.code;S.receipt=j.receipt;S.v='key';render()}
+  if(j.status==='paid'&&j.code){clearInterval(poll);S.newkey=j.code;S.receipt=j.receipt;if(S.gift){S.v='gift';return render()}if(isGL()){S.v='key';return render()}await login(S.phone,{code:j.code});if(S.token&&window.K3){await K3.setPin();onward()}}
   else if(j.status==='failed'){clearInterval(poll);S.v='fail';S.reason=j.reason||'Payment not completed';render()}}catch(e){}},3000)}
 async function login(phone,proof){
  const {ok,j}=await call('/login',{body:Object.assign({phone},proof)});
  if(!ok){if(S.v==='signin')err(j.error||'Could not sign in');else{S.v='signin';render();err(j.error||'Sign in with your key')}return}
- S.token=j.token;S.code=j.code;await call('/join',{body:{}});S.joined=true;S.v='chat';S.msgs=[];S.last=0;render();startInbox()}
+ await enter(j)}
 function startInbox(){clearInterval(inbox);const tick=async()=>{if(S.v!=='chat'||!S.token)return;
  try{const {ok,j}=await call('/inbox?since='+(S.last||0));if(!ok)return;
   S.joined=j.joined;if(j.code)S.code=j.code;const vb=JSON.stringify([S.verified,S.brand]);S.verified=!!j.verified;S.brand=j.brand||null;const vChanged=vb!==JSON.stringify([S.verified,S.brand]);
@@ -160,22 +172,27 @@ const A={
   S.email=e;S.company=co;S.gcountry=$('cn').value.trim();S.mode='global';save();const b=$('go');b.disabled=true;b.textContent='Sending…';
   try{const {ok,j}=await call('/global-request',{body:{email:e,company:co,country:S.gcountry,note:$('nt').value.trim()}});if(!ok){b.disabled=false;b.textContent='Request K3 Global · '+usd;return err(j.error||'Could not send. Try again.')}S.greq=true;render()}
   catch(x){b.disabled=false;b.textContent='Request K3 Global · '+usd;err("Can't reach K3 right now. Check your internet.")}},
- pay:()=>{S.mode='kenya';const p=$('ph').value.replace(/\s/g,'');if(!/^0[17]\d{8}$/.test(p))return err('Enter a Safaricom number like 0712345678');S.phone=p;save();stk()},
+ pay:async()=>{S.mode='kenya';const p=$('ph').value.replace(/\s/g,'');if(!/^0[17]\d{8}$/.test(p))return err('Enter a Safaricom number like 0712345678');S.phone=p;
+  if(S.gift){const f=$('fr').value.replace(/\s/g,'');if(!/^0[17]\d{8}$/.test(f))return err('The other number should look like 0712345678');if(f===p)return err('That is the same number. Tap "It\'s for me" instead.');S.gfor=f;save();return stk()}
+  save();$('go').disabled=true;let r;try{r=await route()}catch(e){r=null}if(r)return;const g=$('go');if(g)g.disabled=false;if(r===null)return err("Can't reach K3 right now. Check your internet.");stk()},
+ gift:()=>{S.gift=!S.gift;render()},
+ bykey:()=>{S.v='signin';render()},
+ pinin:async()=>{const b=$('go');b.disabled=true;const {ok,j}=await idc('/pin-login',{phone:S.phone,pin:$('pn').value});if(!ok){b.disabled=false;$('pn').value='';return err(j.error||'Try again.')}await enter(j);onward()},
  again:()=>{if(isGL()){S.v='gpay';render();return}S.v='wait';render();stk()},
- back:()=>{clearInterval(poll);if(S.v==='brand'){S.v='chat';render();return}S.v=(S.v==='fail'&&isGL())?'gpay':'pay';render()},
+ back:()=>{clearInterval(poll);if(S.v==='brand'){S.v='chat';render();return}if(S.v==='gift')S.gift=false;S.v=(S.v==='fail'&&isGL())?'gpay':'pay';render()},
  signin:()=>{S.v='signin';render()},
  login:()=>{const raw=$('ph').value.trim(),k=$('kc').value.trim().toUpperCase();const em=raw.includes('@');const p=em?raw.toLowerCase():raw.replace(/\s/g,'');
   if(em){if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(p))return err('Enter a valid email address');S.email=p;S.mode='global'}else{if(!/^0[17]\d{8}$/.test(p))return err('Enter a Safaricom number like 0712345678');S.phone=p;S.mode='kenya'}
-  if(!k)return err('Enter your K3 key or M-Pesa receipt');login(p,/^(K3|GL)-/.test(k)?{code:k}:{receipt:k})},
+  if(!k)return err('Enter your K3 key or M-Pesa receipt');const m=k.replace(/\s/g,'').match(/^(K3|GL)-?([A-Z0-9]{6})$/);login(p,m?{code:m[1]+'-'+m[2]}:{receipt:k}).then(async()=>{if(!S.token||!window.K3)return;const r=await K3.call('k3id','/me');if(!r.error&&!r.pin){const ok=await K3.setPin({fresh:true});if(ok){try{const n=JSON.parse(localStorage.getItem(KEY));S.code=S.key=n.code}catch(e){}save();render()}}onward()})},
  copy:()=>{const k=S.newkey;try{navigator.clipboard.writeText(k).then(()=>alertMsg('Key copied'),()=>alertMsg('Copy blocked: type it in'))}catch(e){alertMsg('Copy blocked: type it in')}},
  enter:()=>{const k=$('kc').value.trim().toUpperCase();if(!k)return err('Paste or type your key');if(k!==S.newkey)return err("That key doesn't match. Check it and try again");login(isGL()?S.email:S.phone,{code:k})},
  join:async()=>{const {ok}=await call('/join',{body:{}});if(ok){S.joined=true;render()}},
  send:async()=>{const t=$('tx');const body=t.value.trim();if(!body)return;t.value='';const {ok,j}=await call('/send',{body:{body}});if(!ok){t.value=body;alertMsg(j.error||'Not sent. Try again.')}else{const r=await call('/inbox?since='+(S.last||0));if(r.ok&&r.j.messages.length){S.msgs=S.msgs.concat(r.j.messages);S.last=r.j.messages[r.j.messages.length-1].id;render()}}},
- reset:()=>{clearInterval(poll);clearInterval(inbox);S={v:'pay',msgs:[]};render()}
+ reset:()=>{if(S.token&&!confirm('Sign out of K3 on this phone? Your number stays joined.'))return;clearInterval(poll);clearInterval(inbox);S={v:'pay',msgs:[]};render()}
 };
 function alertMsg(t){const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2500)}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;if(el.dataset.a==='bcat'){const keep={};['bn','bt','bl','bc'].forEach(i=>{if($(i))keep[i]=$(i).value});S.bcat=el.dataset.v;S.bdraft=Object.assign({},S.bdraft||{},{name:keep.bn,tagline:keep.bt,link:keep.bl,country:keep.bc});render();return}if(A[el.dataset.a])A[el.dataset.a]()});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tx')A.send();if(e.key==='Enter'&&e.target.id==='kc'&&S.v==='key')A.enter()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tx')A.send();if(e.key==='Enter'&&e.target.id==='kc'&&S.v==='key')A.enter();if(e.key==='Enter'&&e.target.id==='pn')A.pinin()});
 document.addEventListener('input',e=>{if(e.target.id==='ph'||e.target.id==='kc'||e.target.id==='em')err('')});
 
 // back from Paystack's card page: ?reference=...
