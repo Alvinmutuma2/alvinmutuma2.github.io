@@ -42,6 +42,8 @@ const css=document.createElement('style');css.textContent=`
 #k3tc .nx{background:#f26207;border-color:#f26207;color:#fff;font-weight:600}
 @media (prefers-reduced-motion:reduce){#k3ring{transition:none}}`;document.head.appendChild(css);
 const btn=document.createElement('button');btn.id='k3tb';btn.textContent='🔊 Tour';btn.setAttribute('aria-label','Voice tour of this page');document.body.appendChild(btn);
+// once you start reading, shrink so it never covers a price or a button
+addEventListener('scroll',()=>{const s=scrollY>60;btn.textContent=s?'🔊':'🔊 Tour';btn.style.cssText=s?'padding:0;width:44px;height:44px;opacity:.85;right:8px':''},{passive:true});
 let ring,card;
 function say(t){if(S.mute||!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);
  const want=S.lang,vs=speechSynthesis.getVoices();u.lang=L()[2]||S.lang;

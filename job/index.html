@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>K3 · Job</title><meta name="robots" content="noindex">
+<link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"><link rel="stylesheet" href="/k3ui.css"></head><body>
+<div class="app"><header><button class="ib" id="bk" aria-label="Back">‹</button><b id="tt">Job</b><button class="ib" id="hp" aria-label="How a job works">?</button><button class="ib" id="rf" aria-label="Check again">↻</button></header>
+<main id="m"><p class="mut">Opening the job…</p></main></div>
+<div class="gd" id="gd" hidden><div class="gb" id="gb"></div></div>
+<script src="/k3.js"></script><script src="/k3cam.js"></script>
+<script>
+// One job, seen live by the client, the earner and K3. The server says whose move it is; this page only shows it.
+const $=id=>document.getElementById(id),m=$('m'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),ksh=n=>'KSh '+Number(n||0).toLocaleString('en-KE');
+const J=(new URLSearchParams(location.search).get('j')||'').toUpperCase(),HOME='/kitenzi/';
+let D=null,busy=false,timer=null,sheet=false,err='',good='',last='';
+const DR='k3job.'+J;let F;try{F=JSON.parse(localStorage.getItem(DR))||{}}catch(e){F={}}const keep=()=>{try{localStorage.setItem(DR,JSON.stringify(F))}catch(e){}};
+const get=()=>K3.call('k3work','/view?j='+encodeURIComponent(J)),post=(p,b)=>K3.call('k3work',p,Object.assign({j:J},b||{}));
+const safe=u=>/^https?:\/\//i.test(u||'')?esc(u):'#';
+const GIG=[['Posted','The job is written down'],['Paid and held','K3 holds the money'],['Checked by K3','The photo and the job are real'],['Earner picked','Someone near said Nataka'],['Confirmed','They said they are coming'],['Arrived','The door code matched'],['Finished','Photo of the same place'],['Approved','The client said yes'],['Paid out','M-Pesa code on record']];
+const PRO=[['Posted','What done looks like is agreed'],['Paid and held','K3 holds the money'],['Checked by K3',''],['Pro picked','Chosen on their pitch and work'],['Confirmed',''],['Started',''],['Delivered','The link is on record'],['Approved','The client said yes'],['Paid out','M-Pesa code on record']];
+const AT={unpaid:0,review:2,open:3,picked:4,accepted:5,started:6,done:7,approved:8,paid_out:9};
+function steps(){const L=D.lane==='pro'?PRO:GIG,at=AT[D.status];if(at===undefined)return '';
+ return `<ul class="steps">${L.map((s,i)=>`<li class="${i<at?'d':i===at?'n':''}"><i>${i<at?'✓':i+1}</i><span>${s[0]}${i===at&&s[1]?` <span class="mut" style="font-weight:400">· ${s[1]}</span>`:''}</span></li>`).join('')}</ul>`}
+const WHO={client:'the client',earner:'the earner',earners:'earners',k3:'K3'};
+function act(){const a=D.move.act;
+ if(a==='photo')return `<button class="b o" data-a="photo">📷 Take the photo now</button><p class="mut" style="margin:8px 0 0">Your camera opens here. Screenshots and old pictures don't pass, so the earner sees the real job.</p>`;
+ if(a==='pay'){const pro=D.lane==='pro';
+  return `${D.role==='client'?`<label for="nm">Your first name, for the earner</label><input id="nm" data-f="nm" maxlength="40" autocomplete="given-name" value="${esc(F.nm||'')}">`:''}
+  ${pro?`<label for="dm">What does "done" look like? One thing per line</label><textarea id="dm" data-f="dm" rows="4" placeholder="3 charts by month&#10;No blank rows&#10;Sent as an Excel file">${esc(F.dm??D.done_means.join('\n'))}</textarea>`
+   :`<label for="pl">Exact place. Only the earner who confirms sees it</label><input id="pl" data-f="pl" maxlength="200" placeholder="Estate, gate, house, floor" value="${esc(F.pl??D.place??'')}">`}
+  <button class="b o" data-a="pay">Pay ${ksh(D.client_pays)} by M-Pesa</button>
+  ${D.lines.length>1?'':`<button class="b" data-a="lane">${pro?'This is hands-on work, not desk work':'This is professional or online work'}</button>`}`}
+ if(a==='pick')return '';
+ if(a==='hand')return D.lane==='pro'?`<label for="pt">How would you do it?</label><textarea id="pt" data-f="pt" rows="3" placeholder="What you'd do first, and something similar you've done">${esc(F.pt||'')}</textarea><label for="dy">How long will it take?</label><input id="dy" data-f="dy" placeholder="e.g. 2 days" value="${esc(F.dy||'')}"><button class="b o" data-a="hand">Nataka · send my pitch</button>`
+  :`<button class="b o" data-a="hand">Nataka · I want this job</button>${D.my_ready===false?`<p class="mut" style="margin:8px 0 0">This job is in someone's home, so you can be picked once K3 has met you in person.</p>`:''}`;
+ if(a==='profile')return `<a class="b o" href="${HOME}?earn=1">First, tell K3 what you do</a>`;
+ if(a==='accept')return `<div class="two"><button class="b o" data-a="accept">I'm doing it</button><button class="b" data-a="cant">I can't</button></div>`;
+ if(a==='start')return D.lane==='gig'?`<label for="cd">4-digit door code from the client</label><input id="cd" inputmode="numeric" maxlength="4" autocomplete="off" style="font-size:26px;letter-spacing:.3em;text-align:center"><button class="b o" data-a="start">I've arrived and it matches the photo</button><button class="b" data-a="mismatch">It doesn't match the photo</button>`:`<button class="b o" data-a="start">Start work</button>`;
+ if(a==='done')return D.lane==='gig'?`<button class="b o" data-a="after">📷 Photo of the finished job</button>`:`<label for="lk">Link to the finished work</label><input id="lk" data-f="lk" inputmode="url" placeholder="Drive, website, Canva…" value="${esc(F.lk||'')}"><button class="b o" data-a="deliver">Deliver the work</button>`;
+ if(a==='approve')return `<button class="b o" data-a="approve">It's good. Release ${ksh(D.worker_gets)}</button><div class="two">${D.redo_used?'':'<button class="b" data-a="redo">Needs one fix</button>'}<button class="b" data-a="problem">Something's wrong</button></div>`;
+ if(a==='rate')return `<div class="chips">${[1,2,3,4,5].map(n=>`<button class="chip" data-a="rate" data-n="${n}" aria-label="${n} stars">${n} ★</button>`).join('')}</div>`;
+ return ''}
+function view(){
+ const mv=D.move,mine=!!mv.act,c=D.role==='client',e=D.role==='earner';$('tt').textContent=D.code;
+ const ph=(D.photos||[]).map(p=>`<figure style="margin:10px 0"><img class="ph" src="${/^data:image\/jpeg/.test(p.data)?p.data:''}" alt="${p.kind==='before'?'The job before':'The job after'}"><figcaption class="mut" style="margin-top:4px">${p.kind==='before'?'Before':p.kind==='after'?'After':'Problem'} · ${p.verdict==='match'?'✓ checked by K3':'a person at K3 is looking'}${p.note?' · '+esc(p.note):''}</figcaption></figure>`).join('');
+ const hands=c&&D.status==='open'&&D.hands.length?`<h2>Hands up · best match first</h2>`+D.hands.map(h=>`<div class="card"><div class="r" style="padding:0"><b>${esc(h.name)}</b>${h.ready?'<span class="tag g">Ready</span>':'<span class="tag w">Not met K3 yet</span>'}</div><div class="mut">${h.why.map(esc).join(' · ')||'New on K3'}</div>${h.pitch?`<p style="margin:8px 0 0">${esc(h.pitch)}</p>`:''}${h.days?`<div class="mut">Time: ${esc(h.days)}</div>`:''}${h.about?`<div class="mut" style="margin-top:6px">${esc(h.about)}</div>`:''}${h.link?`<a class="chip" style="margin-top:8px" href="${safe(h.link)}" target="_blank" rel="noopener">See their work</a>`:''}
+  ${h.ready?`<button class="b o" data-a="pick" data-id="${esc(h.id)}" data-n="${esc(h.name)}">Pick ${esc(h.name.split(' ')[0])}</button>`:'<div class="mut" style="margin-top:6px">They can be picked once K3 has met them in person.</div>'}</div>`).join(''):'';
+ const ppl=D.other?`<div class="card"><div class="r" style="padding:0"><span><b>${esc(D.other.name)}</b>${D.other.certified?' <span class="tag g">Met K3 in person</span>':''}<div class="mut">${c?'Doing the job':'The client'}</div></span><a class="chip" href="tel:${esc(D.other.phone)}">📞 Call</a></div>${e&&D.place?`<div style="margin-top:8px"><span class="mut">Where</span><br>${esc(D.place)}<br><a class="chip" style="margin-top:6px" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(D.place+', '+D.area)}">Open the map</a></div>`:''}</div>`:'';
+ const door=D.door_code?`<div class="card" style="text-align:center"><div class="mut">Door code. Read it out only when they're at your door</div><div style="font-size:42px;font-weight:600;letter-spacing:.2em;font-variant-numeric:tabular-nums">${esc(D.door_code)}</div></div>`:'';
+ const chat=D.other&&['accepted','started','done','disputed'].includes(D.status)?`<h2>Messages</h2>${D.messages.map(x=>`<div class="m ${x.mine?'me':''}">${esc(x.body)}</div>`).join('')||'<p class="mut">Say when, where, or anything they should bring.</p>'}<div style="display:flex;gap:8px;margin-top:8px"><input id="ms" data-f="ms" maxlength="600" placeholder="Message ${esc(D.other.name.split(' ')[0])}" value="${esc(F.ms||'')}"><button class="b" style="width:auto;margin:0" data-a="say">Send</button></div>`:'';
+ const money=c||e?`<div class="card">${c?(D.lines||[]).map(l=>`<div class="r"><span>${esc(l[0])}</span><span>${l[1]<0?'−':''}${ksh(Math.abs(l[1]))}</span></div>`).join('')+`<div class="r"><span>Sending to the earner's M-Pesa</span><span>${ksh(D.send_fee)}</span></div><div class="r" style="font-weight:600"><span>You pay</span><span>${ksh(D.client_pays)}</span></div><div class="r mut"><span>The earner gets</span><span>${ksh(D.worker_gets)}</span></div>`:`<div class="r" style="font-weight:600"><span>You get</span><span>${ksh(D.worker_gets)}</span></div><div class="mut">Already paid by the client and held by K3 until they approve.</div>`}</div>`:`<div class="card"><div class="r" style="padding:0"><span>You get</span><b style="font-size:22px">${ksh(D.worker_gets)}</b></div><div class="mut">Paid and held by K3.</div></div>`;
+ const html=`<h1>${esc(D.title)}</h1><p class="mut">${D.lane==='pro'?'💼 Professional':'🧰 Hands-on'} · ${esc(D.area)}${D.due?' · '+esc(D.due):''}</p>
+ <div class="card ${mine?'move':'wait'}" aria-live="polite"><div class="w">${mine?'Your move':mv.who==='none'?'Finished':'Waiting for '+(WHO[mv.who]||'K3')}</div><div class="s">${esc(mv.say)}</div>${act()}${good?`<div class="okm" style="margin-top:10px">${esc(good)}</div>`:''}<div class="err" id="er">${esc(err)}</div>
+ ${D.role==='hand'?'<button class="b" data-a="down">Take my hand down</button>':''}</div>
+ ${door}${hands}${ppl}
+ ${D.done_means.length&&!(c&&D.status==='unpaid')?`<div class="card"><b>Done means</b><ul style="margin:6px 0 0;padding-left:20px">${D.done_means.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+ ${D.lane==='pro'&&c&&['done','approved','paid_out'].includes(D.status)?(()=>{const d=[...D.events].reverse().find(x=>x.kind==='done');return d&&d.note?`<div class="card"><b>Delivered</b><br><a href="${safe(d.note)}" target="_blank" rel="noopener" style="color:#ffa56b;word-break:break-all">${esc(d.note)}</a></div>`:''})():''}
+ ${money}${ph}${chat}
+ ${c||e?`<h2>Where this job is</h2>${steps()}`:''}
+ ${c||e?`<details><summary>Full record · can't be edited</summary>${D.events.map(x=>`<div class="mut" style="padding:3px 0">${new Date(x.at).toLocaleString('en-KE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${esc(x.kind.replace(/_/g,' '))}${x.note?' · '+esc(x.note):''}</div>`).join('')}</details>`:''}
+ ${c&&['unpaid','review','open','picked'].includes(D.status)?`<button class="b" data-a="cancel">Cancel this job</button>`:''}
+ ${(c||e)&&['accepted','started'].includes(D.status)?`<button class="b" data-a="problem">Something's wrong</button>`:''}
+ <a class="b" href="${HOME}">All my jobs</a>`;
+ // never wipe what someone is typing: only redraw when the job really changed
+ const f=document.activeElement&&document.activeElement.id,pos=f&&document.activeElement.selectionStart;if(html!==last){last=html;m.innerHTML=html;const el=f&&$(f);if(el&&el.focus){el.focus();try{el.setSelectionRange(pos,pos)}catch(x){}}}}
+async function load(quiet){clearTimeout(timer);const r=await get();
+ if(r.error&&!r.code){if(!quiet||!D)m.innerHTML=`<h1>Can't open this job</h1><p class="mut">${esc(r.error)}</p><a class="b o" href="/join/?next=${encodeURIComponent('/kitenzi')}">Sign in to K3</a><a class="b" href="${HOME}">Kitenzi</a>`}
+ else{if(D&&D.status!==r.status&&quiet)good=err='';const typing=/^(cd)$/.test(document.activeElement?.id||'')&&D&&D.status===r.status;D=r;if(!busy&&!sheet&&!typing)view()}
+ timer=setTimeout(()=>load(true),document.hidden?20000:5000)}
+async function go(btn,p,b,ok){if(busy)return;busy=true;err='';good='';if(btn)btn.disabled=true;const r=await post(p,b);busy=false;if(r.error)err=r.error;else if(ok)good=ok;last='';await load();return r}
+function ask(title,hint,yes,cb){sheet=true;$('gd').hidden=false;$('gb').innerHTML=`<b style="font-size:18px">${esc(title)}</b>${hint===null?'':`<textarea id="sx" rows="3" placeholder="${esc(hint)}" style="margin-top:12px"></textarea>`}<div class="err" id="se"></div><button class="b o" id="sy">${esc(yes)}</button><button class="b" id="sn">Back</button>`;
+ const shut=()=>{sheet=false;$('gd').hidden=true};$('sn').onclick=shut;$('sy').onclick=()=>{const v=hint===null?'':$('sx').value.trim();if(hint!==null&&v.length<3){$('se').textContent='Say it in a few words.';return}shut();cb(v)};if(hint!==null)$('sx').focus()}
+async function shoot(kind,tip,after){const s=await K3Cam.shoot(tip);if(!s)return;const send=async insist=>{busy=true;err='';good='';m.querySelector('.move .s').textContent='Checking your photo…';const r=await post('/photo',{kind,data:s.data,src:s.src,insist});busy=false;last='';
+  if(r.error){err=r.error;return load()}
+  if(!r.ok){await load();sheet=true;$('gd').hidden=false;$('gb').innerHTML=`<b style="font-size:18px">That photo doesn't match this job</b><p style="margin-top:8px">${esc(r.note)}</p><button class="b o" id="a1">Take another photo</button>${r.can_insist?'<button class="b" id="a2">It\'s right. Ask a person at K3</button>':''}<button class="b" id="a3">Back</button>`;
+   const shut=()=>{sheet=false;$('gd').hidden=true};$('a1').onclick=()=>{shut();shoot(kind,tip,after)};if($('a2'))$('a2').onclick=()=>{shut();send(true)};$('a3').onclick=shut;return}
+  good=r.verdict==='match'?'✓ The photo matches. '+r.note:r.note;if(after)await after();else load()};send(false)}
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.f;if(k){F[k]=e.target.value;keep()}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||busy)return;const a=b.dataset.a,v=i=>($(i)||{}).value||'';
+ if(a==='photo')shoot('before','Stand at the door. Show the whole job.');
+ else if(a==='after')shoot('after','Same spot as the first photo. Show the finished job.',()=>go(null,'/done',{}));
+ else if(a==='lane')go(b,'/means',{lane:D.lane==='pro'?'gig':'pro',done_means:v('dm').split('\n'),name:v('nm')});
+ else if(a==='pay'){b.disabled=true;b.textContent='Sending the M-Pesa prompt…';busy=true;err='';const s=await post('/means',{done_means:D.lane==='pro'?v('dm').split('\n'):D.done_means,place:D.lane==='pro'?undefined:v('pl'),name:v('nm')});
+  if(!s.error&&D.lane==='gig'&&v('pl').trim().length<4){busy=false;last='';err='Add the exact place, so the earner can find it.';return load()}
+  const r=s.error?s:await post('/pay');if(!r.id){busy=false;last='';err=r.error||'Try again.';return load()}
+  b.textContent='Enter your PIN on your phone…';const p=await K3.waitPaid(r.id);busy=false;last='';
+  if(p.status==='paid')good='✓ M-Pesa '+(p.receipt||'received')+'. K3 is holding it.';else err=p.status==='failed'?(p.reason||'Not paid.')+' Nothing was taken. Try again.':"M-Pesa hasn't answered yet. If you were charged, this page moves on by itself.";load()}
+ else if(a==='hand')go(b,'/hand',{pitch:v('pt'),days:v('dy')},"✋ Your hand is up. You'll find this job under My work.");
+ else if(a==='down')go(b,'/hand',{up:false});
+ else if(a==='pick')ask(`Pick ${b.dataset.n}?`,null,'Yes, pick them',()=>go(null,'/pick',{id:b.dataset.id}));
+ else if(a==='accept')go(b,'/accept',{});else if(a==='cant')go(b,'/accept',{no:true});
+ else if(a==='start')go(b,'/start',{code:v('cd').trim()});
+ else if(a==='mismatch')ask('What is different from the photo?','e.g. It is 3 rooms, not 1','Tell K3',w=>go(null,'/problem',{why:'Does not match the photo: '+w}));
+ else if(a==='deliver')go(b,'/done',{link:v('lk').trim()});
+ else if(a==='approve')ask(`Release ${ksh(D.worker_gets)} to ${D.worker_name||'the earner'}? This can't be taken back.`,null,'Yes, release it',()=>go(null,'/approve',{}));
+ else if(a==='redo')ask('What still needs fixing?','e.g. The kitchen floor','Send it back once',w=>go(null,'/redo',{why:w}));
+ else if(a==='problem')ask("What's wrong?",'Tell K3 what happened. The money stays held.','Send to K3',w=>go(null,'/problem',{why:w}));
+ else if(a==='cancel')ask(D.status==='unpaid'?'Cancel this job?':`Cancel, and get ${ksh(D.client_pays)} back?`,null,'Yes, cancel it',()=>go(null,'/cancel',{}));
+ else if(a==='say'){const t=v('ms').trim();if(t){F.ms='';keep();go(b,'/say',{body:t})}}
+ else if(a==='rate')go(b,'/rate',{stars:+b.dataset.n},'Thank you.')});
+$('bk').onclick=()=>{if(history.length>1&&document.referrer.startsWith(location.origin)&&!/\/join/.test(document.referrer))history.back();else location.href=HOME};
+$('rf').onclick=()=>{last='';load()};document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D)load(true)});
+const G=[['One job, one page','The client, the earner and K3 all look at this same page. When one person moves, the others see it.'],['The orange box is your move','If the box is grey, you are waiting, and it says who for.'],['The money waits','K3 holds it from the start. It moves only when the client approves.']];
+function guide(i){sheet=true;$('gd').hidden=false;$('gb').innerHTML=`<b style="font-size:18px">${G[i][0]}</b><p style="margin-top:8px">${G[i][1]}</p><div class="${i?'two':''}">${i?'<button class="b" id="g0">Back</button>':''}<button class="b o" id="g1">${i<G.length-1?'Next':'Start'}</button></div>`;if(i)$('g0').onclick=()=>guide(i-1);$('g1').onclick=()=>{if(i<G.length-1)guide(i+1);else{sheet=false;$('gd').hidden=true;try{localStorage.setItem('k3job.seen','1')}catch(e){}}}}
+$('hp').onclick=()=>guide(0);
+(async()=>{if(!J){location.replace(HOME);return}if(!await K3.auto()){m.innerHTML=`<h1>Sign in to open this job</h1><p class="mut">Jobs belong to K3 members. Joining is KSh 1, once.</p><a class="b o" href="/join/?next=/kitenzi">Sign in or join</a><p class="mut" style="margin-top:12px">After signing in, open this link again: ${esc(J)}</p>`;return}
+ await load();let s;try{s=localStorage.getItem('k3job.seen')}catch(e){}if(!s&&D)guide(0)})();
+</script></body></html>

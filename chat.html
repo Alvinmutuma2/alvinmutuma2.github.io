@@ -83,7 +83,7 @@ function choose(e){hist.push(JSON.stringify(S));S.end=e;
  S.st=4;save();R()}
 function tok(){try{return (JSON.parse(localStorage.getItem('k3-msg-v1'))||{}).token||null}catch(e){return null}}
 async function seat(){const b=$('cj');if(b){b.disabled=true;b.firstChild.textContent='Taking your seat…'}
- try{const r=await fetch('https://bnqowljyddlubldxhjgb.supabase.co/functions/v1/k3pay/chama-join',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok()},body:JSON.stringify({chama:S.com})});const j=await r.json().catch(()=>({}));
+ try{const r=await fetch('https://bnqowljyddlubldxhjgb.supabase.co/functions/v1/k3pay/chama-join',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok()},body:JSON.stringify({chama:({'Car wash':'car-wash','Medical':'caregivers','Club':'club-table','Business (shops)':'shops'})[S.com]||S.com})});const j=await r.json().catch(()=>({}));
   if(r.ok){k(j.already?`You already have a seat in ${S.com}.`:`✓ You're in ${S.com}. Your KSh 2,000 is a pledge, due once the chama earns its green tick. A note is in your K3 inbox.`);S.st=5}
   else k(j.error||'Could not take the seat. Try again.')}catch(e){k("Can't reach K3 right now. Check your internet.")}
  save();R()}

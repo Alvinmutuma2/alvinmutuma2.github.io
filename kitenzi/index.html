@@ -45,6 +45,7 @@ form.bar input:focus{outline:2px solid #1f9d55}
 .nv a{flex:1;text-align:center;text-decoration:none;color:#9a9a9a;font-size:13px;font-weight:500;padding:6px 4px;border-radius:14px}
 .nv a i{display:block;font-style:normal;font-size:21px}
 .nv a.on{color:#fff;background:linear-gradient(135deg,#f26207,#ff9a3c);box-shadow:0 4px 14px rgba(242,98,7,.35)}
+#ms[hidden]{display:none!important}
 </style></head><body>
 <div class="app">
 <header><button class="ib" id="bk" aria-label="Back">‹</button><b id="tt">K3</b><button class="ib" id="hp" aria-label="K3: explain this screen" title="K3">🗣</button><button class="ib" id="nw" aria-label="New search">＋</button><button class="ib" id="rs" aria-label="Start over">↺</button></header>
@@ -659,4 +660,4 @@ function endG(){S.seen=true;save();$('gd').hidden=true}
 // a request handed over from another K3 page: /kitenzi/?q=fundi wa stima
 const _q=new URLSearchParams(location.search).get('q');
 if(_q){history.replaceState(null,'',location.pathname);S.seen=true;save();ask(_q.slice(0,300))}else R();
-</script><script src="/tour.js" defer></script></body></html>
+</script><script src="/k3.js"></script><script src="/kitenzi/live.js"></script><script src="/tour.js" defer></script></body></html>

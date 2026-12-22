@@ -25,7 +25,9 @@ input:focus{outline:2px solid var(--or)}
 .chip{min-height:44px;padding:8px 14px;border-radius:12px;background:#0b0e17;border:1.5px solid var(--line);color:var(--ink);font:16px "IBM Plex Sans",sans-serif;cursor:pointer}
 .chip.on{border-color:var(--or)}
 .btn{display:block;width:100%;min-height:56px;border:0;border-radius:16px;background:var(--or);color:#fff;font:700 18px "IBM Plex Sans",sans-serif;margin-top:10px;cursor:pointer}
-.btn[disabled]{opacity:.5}
+.btn[disabled]{opacity:.5}[hidden]{display:none!important}
+label{display:block;color:var(--mut);font-size:15px;margin-top:8px}
+.sec{display:block;text-align:center;color:var(--ink);text-decoration:none;border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
 .ok{color:#7fe0a6}.bad{color:#ff9b9b}
 </style></head><body><div class="wrap">
 <div class="top"><a href="/">← K3</a><span class="logo">Pay<i>Rent</i></span></div>
@@ -42,27 +44,34 @@ const q=new URLSearchParams(location.search).get('u');if(q){S.u=q.trim().toLower
 const app=document.getElementById('app');let B=null,amt=null,busy=false,msg='';
 const LABEL={paid:'Paid up',ahead:'Paid ahead',open:'Due',reminder:'Reminder',late:'Late'};
 
-function ask(){app.innerHTML=`<h1>Pay your rent</h1><p class="mut">Open the link your landlord or caretaker sent you, or type the code at the end of it.</p>
- <div class="card"><input id="code" placeholder="Rent code, e.g. k3ab7xq2" autocomplete="off"><button class="btn" data-a="code">Find my house</button></div>`}
+function ask(){const v=S.in||{};app.innerHTML=`<h1>Pay your rent</h1><p class="mut">Your owner or caretaker sent you three things. Type them once and this phone remembers you.</p>
+ <div class="card"><label for="ap">Apartment name</label><input id="ap" autocomplete="off" placeholder="Karuguru Apartments" value="${esc(v.ap)}"><label for="rm">Room</label><input id="rm" autocomplete="off" placeholder="A4" value="${esc(v.rm)}"><label for="ky">Key</label><input id="ky" autocomplete="off" autocapitalize="characters" placeholder="6 letters and numbers"><button class="btn" data-a="enter">Open my rent</button><p class="bad" id="er" style="margin-top:8px">${esc(msg)}</p></div>
+ <p class="mut">No key? Ask your owner. If they aren't on PayRent yet, send them the owner page.</p><a class="sec" href="/rent/owner/">I own or manage a building</a><a class="sec" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('I want to pay rent by M-Pesa on PayRent, with every shilling counted. You can set up the building here: https://k3nya.com/rent/owner/')}">Send it to my owner on WhatsApp</a>`}
+async function enter(b){const g=i=>document.getElementById(i).value.trim();S.in={ap:g('ap'),rm:g('rm')};save();b.disabled=true;
+ try{const r=await fetch(API+'/enter',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({apartment:S.in.ap,room:S.in.rm,key:g('ky')})});const j=await r.json();b.disabled=false;
+  if(!r.ok){document.getElementById('er').textContent=j.error||'Try again.';return}S.u=j.u;msg='';amt=null;save();load()}catch(e){b.disabled=false;document.getElementById('er').textContent='No connection. Try again.'}}
 async function load(){if(!S.u)return ask();
- try{const r=await fetch(API+'/bill?u='+encodeURIComponent(S.u));B=await r.json();if(!r.ok){msg=B.error;S.u=null;save();ask();app.insertAdjacentHTML('beforeend',`<p class="bad">${esc(msg)}</p>`);return}}
- catch(e){app.innerHTML='<p class="bad">No connection. Pull down to try again.</p>';return}
+ try{const r=await fetch(API+'/bill?u='+encodeURIComponent(S.u));B=await r.json();if(!r.ok){msg=B.error;S.u=null;save();ask();msg='';return}}
+ catch(e){app.innerHTML='<p class="bad">No connection.</p><button class="btn" data-a="reload">Try again</button>';return}
  if(amt===null)amt=B.balance>0?B.balance:B.rent;draw()}
 function draw(){const owe=B.balance>0;
  const opts=owe?[...new Set([B.balance,Math.ceil(B.balance/2),1000].filter(v=>v>=10&&v<=B.balance))]:[B.rent];
- app.innerHTML=`<p class="mut">${esc(B.building)} · ${esc(B.unit)}${B.tenant?' · '+esc(B.tenant):''}</p>
+ app.innerHTML=`${B.notice?`<div class="card" style="border-color:var(--or)"><strong>From your owner</strong><p>${esc(B.notice)}</p></div>`:''}<p class="mut">${esc(B.building)} · ${esc(B.unit)}${B.tenant?' · '+esc(B.tenant):''}</p>
  <div class="card"><div class="row"><span class="mut">${owe?'You owe':'Balance'}</span><span class="tag t-${B.state}">${LABEL[B.state]||B.state}</span></div>
-  <div class="big">${ks(Math.abs(B.balance))}${B.balance<0?' ahead':''}</div>
-  <p class="mut">Rent ${ks(B.rent)} a month, due by the ${B.due_day}th. Old balances are never lost.</p></div>
- <div class="card"><strong>Pay any amount</strong><p class="mut">Small amounts through the month are fine. Each one counts down.</p>
+  <div class="big">${ks(Math.abs(B.balance))}</div>${B.balance<0?'<p class="ok">Paid ahead</p>':''}
+  <p class="mut">Rent ${ks(B.rent)} a month, due by day ${B.due_day}. Old balances are never lost.</p></div>
+ ${B.can_pay?'':`<div class="card"><strong>Payments open soon</strong><p class="mut">K3 is still checking this owner. Keep paying the way you do now until this page says you can pay here.</p></div>`}<div class="card" ${B.can_pay?'':'hidden'}><strong>Pay any amount</strong><p class="mut">Small amounts through the month are fine. Each one counts down.</p>
   <div class="chips">${opts.map(v=>`<button class="chip ${amt===v?'on':''}" data-amt="${v}">${ks(v)}</button>`).join('')}<button class="chip ${opts.includes(amt)?'':'on'}" data-a="other">Other</button></div>
   ${opts.includes(amt)?'':`<input id="amtIn" inputmode="numeric" placeholder="Amount (KSh)" value="${amt||''}">`}
   <input id="ph" inputmode="tel" placeholder="Your M-Pesa number, 07…" value="${esc(S.ph||'')}">
   <button class="btn" data-a="pay" ${busy?'disabled':''}>${busy?'Check your phone…':'Pay '+(amt?ks(amt):'')+' with M-Pesa'}</button>
   ${msg?`<p class="${msg.startsWith('✓')?'ok':'bad'}" style="margin-top:10px">${esc(msg)}</p>`:''}
   <p class="mut" style="margin-top:10px">Your money goes straight to your landlord through Paystack. K3 never holds it. Enter your PIN only on your phone's M-Pesa prompt.</p></div>
+ ${B.charges&&B.charges.length?`<div class="card"><strong>Added by your owner</strong>${B.charges.map(c=>`<div class="row"><span>${esc(c.what)}</span><span>${c.amount<0?'−':''}${ks(Math.abs(c.amount))}</span></div>`).join('')}</div>`:''}
  ${B.history.length?`<div class="card"><strong>Your payments</strong>${B.history.map(h=>`<div class="row"><span>${esc(new Date(h.done_at).toLocaleDateString('en-KE',{day:'numeric',month:'short'}))} · ${esc(h.receipt||'')}</span><span>${ks(h.amount)}</span></div>`).join('')}</div>`:''}
- <button class="chip" data-a="forget" style="width:100%">Not your house? Use another code</button>`}
+ <div class="card"><strong>Something broken?</strong>${(B.issues||[]).map(i=>`<div class="row"><span>${esc(i.what)}</span><span class="${i.status==='fixed'?'ok':'mut'}">${i.status==='fixed'?'Fixed':'Told the owner'}</span></div>`).join('')}<input id="iss" maxlength="300" placeholder="e.g. The kitchen tap is leaking"><button class="chip" data-a="issue" style="width:100%">Tell the owner</button>${B.caretaker&&B.caretaker.phone?`<a class="sec" href="tel:${esc(B.caretaker.phone)}">📞 Call ${esc(B.caretaker.name)}, the caretaker</a>`:''}</div>
+ ${B.rules?`<div class="card"><strong>House rules</strong><p style="white-space:pre-line">${esc(B.rules)}</p></div>`:''}
+ <button class="chip" data-a="forget" style="width:100%">Not your house? Sign out</button>`}
 async function pay(){const ph=document.getElementById('ph').value.trim();const ai=document.getElementById('amtIn');if(ai)amt=Math.floor(Number(ai.value.replace(/\D/g,'')));
  if(!amt){msg='Enter an amount';return draw()}if(!/^0?[17]\d{8}$|^254[17]\d{8}$/.test(ph.replace(/\D/g,''))){msg='Enter your Safaricom number like 0712345678';return draw()}
  S.ph=ph;save();busy=true;msg='';draw();
@@ -77,7 +86,9 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)
  if(d.amt){amt=Number(d.amt);msg='';draw()}
  else if(d.a==='other'){amt=0;draw();document.getElementById('amtIn').focus()}
  else if(d.a==='pay')pay()
- else if(d.a==='code'){const v=document.getElementById('code').value.trim().toLowerCase().split('u=').pop();if(v){S.u=v;save();load()}}
+ else if(d.a==='enter')enter(b)
+ else if(d.a==='reload')load()
+ else if(d.a==='issue'){const v=document.getElementById('iss').value.trim();if(v.length<3)return;b.disabled=true;fetch(API+'/issue',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({u:S.u,what:v})}).then(r=>r.json()).then(j=>{if(j.error)alert(j.error);load()}).catch(()=>{b.disabled=false})}
  else if(d.a==='forget'){S.u=null;save();B=null;amt=null;ask()}});
 load();
 }
