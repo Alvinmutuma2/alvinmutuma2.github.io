@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PayRent · K3</title>
+<link rel="manifest" href="/rent/manifest.webmanifest"><meta name="theme-color" content="#07090f"><meta name="apple-mobile-web-app-title" content="RentPay">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="description" content="Pay your rent with M-Pesa on K3. Your money goes straight to your landlord. Every shilling counted.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -92,4 +93,10 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)
  else if(d.a==='forget'){S.u=null;save();B=null;amt=null;ask()}});
 load();
 }
-</script><script src="/k3pop.js" defer></script></body></html>
+</script><div class="wrap" id="pwa" style="padding-top:0" hidden><button class="btn" id="pwaB" type="button" hidden>Keep RentPay on my phone</button><p class="mut" id="pwaI" hidden>On iPhone: tap Share, then Add to Home Screen.</p></div>
+<script>/* put the tenant page on the phone like an app; it shows only when the phone can really do it */
+(()=>{const g=i=>document.getElementById(i);if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;let ev;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;g('pwa').hidden=g('pwaB').hidden=false});
+g('pwaB').onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice;ev=null;g('pwa').hidden=true};
+addEventListener('appinstalled',()=>{g('pwa').hidden=true});
+if(/iPhone|iPad/.test(navigator.userAgent))g('pwa').hidden=g('pwaI').hidden=false})()</script><script src="/k3pop.js" defer></script></body></html>
