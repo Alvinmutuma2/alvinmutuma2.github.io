@@ -96,23 +96,14 @@ footer a{color:var(--mut)}
 </div></section>
 
 <section><div class="wrap">
- <h2>One network.<br><em>Four powers.</em></h2>
- <div class="cards">
-  <div class="card"><div class="ic">💬</div><h3>Talk</h3><p>Family, friends and chamas, without the noise.</p></div>
-  <div class="card"><div class="ic">💸</div><h3>Pay</h3><p>K3 Pay on M-Pesa and cards. Real money, real receipts.</p></div>
-  <div class="card"><div class="ic">🔒</div><h3>Escrow</h3><p>The price locks. It's released only when the job is done.</p></div>
-  <div class="card"><div class="ic">🏘️</div><h3>Communities</h3><p>Open your own. Charge to join. Keys for members only.</p></div>
- </div>
-</div></section>
-
-<section><div class="wrap">
- <h2>Climb<br><em>the ladder.</em></h2>
- <p class="sub">Start with a shilling. Every step opens more of the network. <a href="/race/" style="color:var(--or)">See the race from KSh 1 to $1,000,000 →</a></p>
+ <h2>What people<br><em>pay for.</em></h2>
+ <p class="sub">Real work, real rent, real books. Nothing else.</p>
  <div class="ladder">
   <div class="rung"><div class="nm"><b>K3 key</b><small>Your way in. Talk to the K3nyan.</small></div><div class="pr">KSh 1</div></div>
-  <div class="rung"><div class="nm"><b>Open a community</b><small>Laundry, cleaning, a chama: charge members monthly</small></div><div class="pr">KSh 1,000</div></div>
+  <a class="rung" href="/kitenzi/?door=find" style="text-decoration:none;color:inherit"><div class="nm"><b>Get a job done</b><small>K3 holds the money until the work is done</small></div><div class="pr">Your price</div></a>
+  <a class="rung" href="/Polaris-Pro/" style="text-decoration:none;color:inherit"><div class="nm"><b>Polaris Pro</b><small>Snap your shop's sales, keep clean books</small></div><div class="pr">KSh 1,500/mo</div></a>
   <div class="rung"><div class="nm"><b>K3 Business Club</b><small>K3 Pay for your business, every month</small></div><div class="pr">KSh 6,000/mo</div></div>
-  <div class="rung"><div class="nm"><b>RentPay</b><small>Rent collection for property owners</small></div><div class="pr">KSh 35,000/mo</div></div>
+  <a class="rung" href="/rent/owner/" style="text-decoration:none;color:inherit"><div class="nm"><b>RentPay</b><small>Rent collection for property owners</small></div><div class="pr">1% of rent</div></a>
   <a class="rung top" href="#global" style="text-decoration:none"><div class="nm"><b>🌍 K3 Global <svg class="tick" viewBox="0 0 24 24" aria-label="Platinum-gold tick"><circle cx="12" cy="12" r="11" fill="url(#pg)" stroke="#B8902A" stroke-width="1"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#3a2c06" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></b><small style="color:#c9d6e3">The top of the network. The green tick.</small></div><div class="pr">$1,000,000</div></a>
  </div>
 </div></section>
@@ -138,7 +129,7 @@ footer a{color:var(--mut)}
  <div class="btns"><a class="b o" href="/chat">Speak to the K3nyan</a><a class="b" href="/join/">Join for KSh 1</a></div>
 </div></section>
 
-<footer><div class="wrap"><div class="row"><span>© K3NYA</span><a href="/apps/">All apps</a><a href="/talk/">Talk to the Interpreter</a><a href="/build/">Build your page</a><a href="/compass/">Compass for shops</a><a href="/Polaris/">Polaris</a><a href="/Viwanda/">Viwanda</a><a href="/brands/">Verified brands</a></div><p style="margin-top:10px">Payments processed by Paystack, authorised by the Central Bank of Kenya.</p></div></footer>
+<footer><div class="wrap"><div class="row"><span>© K3NYA</span><a href="/apps/">All apps</a><a href="/kitenzi/">Kitenzi</a><a href="/safi/">K3 Safi</a><a href="/rent/">PayRent</a><a href="/Polaris/">Polaris</a><a href="/Viwanda/">Viwanda</a><a href="/brands/">Verified brands</a></div><p style="margin-top:10px">Payments processed by Paystack, authorised by the Central Bank of Kenya.</p></div></footer>
 <script>
 fetch('https://bnqowljyddlubldxhjgb.supabase.co/functions/v1/k3pay/brands').then(r=>r.json()).then(j=>{
  const w=document.getElementById('wall');const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
