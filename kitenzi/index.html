@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>K3 · Kitenzi</title><meta name="description" content="K3 Kitenzi: one search for work, food, a fundi and your people. For K3 members."><link rel="icon" href="/k3-icon.svg">
+<title>K3 · Kitenzi</title><link rel="manifest" href="/manifest.webmanifest"><meta name="description" content="K3 Kitenzi: one search for work, food, a fundi and your people. For K3 members."><link rel="icon" href="/k3-icon.svg">
 <style>
 :root{--bg:#0d0d0d;--card:#1a1a1a;--ink:#f2f2f2;--mut:#9a9a9a;--line:#2b2b2b;--or:#1f9d55;--ok:#3ccf7a;--warn:#f5b13d}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
@@ -661,4 +661,4 @@ function endG(){S.seen=true;save();$('gd').hidden=true}
 const _q=new URLSearchParams(location.search).get('q');
 window._ask=new URLSearchParams(location.search).get('ask');
 if(_q){history.replaceState(null,'',location.pathname);S.seen=true;save();ask(_q.slice(0,300))}else R();
-</script><script src="/k3.js"></script><script src="/kitenzi/live.js"></script><script src="/tour.js" defer></script></body></html>
+</script><script src="/k3.js"></script><script src="/kitenzi/live.js"></script><script src="/tour.js" defer></script><script src="/k3pop.js" defer></script></body></html>

@@ -84,4 +84,4 @@ const G=[['Your building on your phone','Set it up once: the building, its rules
 function guide(i){$('gd').hidden=false;$('gb').innerHTML=`<b style="font-size:18px">${G[i][0]}</b><p style="margin-top:8px">${G[i][1]}</p><div class="${i?'two':''}">${i?'<button class="b" id="g0">Back</button>':''}<button class="b o" id="g1">${i<G.length-1?'Next':'Start'}</button></div>`;if(i)$('g0').onclick=()=>guide(i-1);$('g1').onclick=()=>{if(i<G.length-1)guide(i+1);else{$('gd').hidden=true;S.seen=1;save()}}}
 $('hp').onclick=()=>guide(0);
 (async()=>{if(!await K3.auto()){m.innerHTML=`<h1>Your building, your rules, one key per tenant</h1><p>Set up your rooms, say where rent should go, and see who has paid.</p><a class="b o" href="/join/?next=/rent/owner">Sign in or join K3 · KSh 1</a><a class="b" href="/rent/">I'm a tenant</a>`;return}await load();if(!S.seen)guide(0)})();
-</script></body></html>
+</script><script src="/k3pop.js" defer></script></body></html>

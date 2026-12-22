@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>K3 · Kenya's network that pays</title>
+<title>K3 · Kenya's network that pays</title><link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
 <meta name="description" content="K3: talk, pay and trade inside one network. Real M-Pesa payments, keys instead of passwords, escrow on every job. Join for KSh 1. Go global with the platinum-gold tick.">
@@ -158,4 +158,4 @@ body{padding-bottom:130px}
 document.getElementById('askTk').innerHTML=T.map(([n,p])=>`<a href="/chat?q=${encodeURIComponent(n)}">${n} <b>${p}</b></a>`).join('');
 const P=['Laundry pickup in Ruiru?','Plumber today?','How do funded chamas work?','What is K3 Pay?','Something else…'];let i=0;setInterval(()=>{const q=document.getElementById('askQ');if(q&&document.activeElement!==q)q.placeholder=P[i++%P.length]},2600);}
 </script>
-</body></html>
+<script src="/k3pop.js" defer></script></body></html>
