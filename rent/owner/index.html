@@ -3,7 +3,7 @@
 <link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"><link rel="stylesheet" href="/k3ui.css"></head><body>
 <div class="app"><header><button class="ib" id="bk" aria-label="Back">‹</button><b id="tt">RentPay</b><button class="ib" id="hp" aria-label="How it works">?</button><button class="ib" id="rf" aria-label="Refresh">↻</button></header><main id="m"><p class="mut">Loading…</p></main></div>
 <div class="gd" id="gd" hidden><div class="gb" id="gb"></div></div>
-<script src="/k3.js"></script>
+<script src="/k3.js?v=12230349"></script>
 <script>
 // The owner's side of rent: building, rules, rooms, where the money goes, then one key per tenant.
 const $=id=>document.getElementById(id),m=$('m'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),ksh=n=>'KSh '+Number(Math.abs(n||0)).toLocaleString('en-KE');
@@ -84,4 +84,4 @@ const G=[['Your building on your phone','Set it up once: the building, its rules
 function guide(i){$('gd').hidden=false;$('gb').innerHTML=`<b style="font-size:18px">${G[i][0]}</b><p style="margin-top:8px">${G[i][1]}</p><div class="${i?'two':''}">${i?'<button class="b" id="g0">Back</button>':''}<button class="b o" id="g1">${i<G.length-1?'Next':'Start'}</button></div>`;if(i)$('g0').onclick=()=>guide(i-1);$('g1').onclick=()=>{if(i<G.length-1)guide(i+1);else{$('gd').hidden=true;S.seen=1;save()}}}
 $('hp').onclick=()=>guide(0);
 (async()=>{if(!await K3.auto()){m.innerHTML=`<h1>Your building, your rules, one key per tenant</h1><p>Set up your rooms, say where rent should go, and see who has paid.</p><a class="b o" href="/join/?next=/rent/owner">Sign in or join K3 · KSh 1</a><a class="b" href="/rent/">I'm a tenant</a>`;return}await load();if(!S.seen)guide(0)})();
-</script><script src="/k3pop.js" defer></script></body></html>
+</script><script src="/k3pop.js?v=12230349" defer></script></body></html>
