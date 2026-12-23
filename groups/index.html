@@ -130,4 +130,4 @@ const G=[['Find your people','Search for a group or browse by type. Each group d
 function guide(i){$('gd').hidden=false;$('gb').innerHTML=`<b style="font-size:18px">${G[i][0]}</b><p class="mut" style="margin:6px 0 0;font-size:15px">${G[i][1]}</p><div class="dots">${G.map((_,j)=>`<i class="${i===j?'on':''}"></i>`).join('')}</div><div class="two">${i?`<button class="b" onclick="guide(${i-1})">Back</button>`:''}<button class="b o" onclick="${i<G.length-1?`guide(${i+1})`:'endG()'}">${i<G.length-1?'Next':'Start'}</button></div>`}
 function endG(){S.seen=true;save();$('gd').hidden=true}
 R();
-</script><script src="/k3pop.js?v=12230349" defer></script></body></html>
+</script><script src="/k3pop.js?v=12230352" defer></script></body></html>

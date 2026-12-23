@@ -31,7 +31,7 @@ label{display:block;color:var(--mut);font-size:15px;margin-top:8px}
 .sec{display:block;text-align:center;color:var(--ink);text-decoration:none;border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
 .ok{color:#7fe0a6}.bad{color:#ff9b9b}
 </style></head><body><div class="wrap">
-<div class="top"><a href="/">← K3</a><span class="logo">Pay<i>Rent</i></span></div>
+<div class="top"><a href="/">← K3</a><span class="logo">Rent<i>Pay</i></span></div>
 <div id="app"><p class="mut">Loading…</p></div>
 </div>
 <script>
@@ -99,4 +99,4 @@ load();
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;g('pwa').hidden=g('pwaB').hidden=false});
 g('pwaB').onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice;ev=null;g('pwa').hidden=true};
 addEventListener('appinstalled',()=>{g('pwa').hidden=true});
-if(/iPhone|iPad/.test(navigator.userAgent))g('pwa').hidden=g('pwaI').hidden=false})()</script><script src="/k3pop.js?v=12230349" defer></script></body></html>
+if(/iPhone|iPad/.test(navigator.userAgent))g('pwa').hidden=g('pwaI').hidden=false})()</script><script src="/k3pop.js?v=12230352" defer></script></body></html>
