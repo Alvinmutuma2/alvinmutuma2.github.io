@@ -33,7 +33,14 @@ form.bar{position:fixed;bottom:calc(62px + env(safe-area-inset-bottom));left:0;r
 form.bar input{flex:1;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#141414;color:var(--ink)}
 form.bar button{border:0;background:var(--or);color:#fff;border-radius:14px;min-width:48px;font-size:18px}
 .doors{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 4px}.door{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink);font:inherit;cursor:pointer}.door b{display:block;font-weight:600}.door span{color:var(--mut);font-size:13px}
+body:not(.find) .logo{margin-top:12px}
 body.find{--or:#f26207}
+.doors.main{grid-template-columns:repeat(3,1fr);margin-top:14px}.doors.main .door{padding:16px 6px 14px;text-align:center;border-radius:16px;border-color:#5a3014;background:#1d1510}.doors.main .door i{font-style:normal;font-size:26px;display:block;margin-bottom:6px}.doors.main .door b{font-size:18px}.doors.main .door span{font-size:12px}
+.oth{display:block;width:100%;min-height:44px;background:none;border:0;color:var(--mut);font:inherit;font-size:14px;cursor:pointer}
+.wrap{border:1px solid var(--line);border-radius:18px;padding:16px;margin:6px 0 14px;background:var(--card)}.wrap h2{font-size:19px;margin:0;font-weight:600}.wrap p{margin:10px 0 0;font-size:15px}.wt{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ws{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#0c0c0c;border-radius:12px;padding:4px;margin-top:12px}.ws button{border:0;border-radius:9px;background:none;color:var(--mut);font:inherit;font-size:14px;min-height:42px;cursor:pointer}.ws button[aria-selected=true]{background:#2b2b2b;color:#fff;font-weight:600}.ws em{font-style:normal;background:#f26207;color:#fff;border-radius:9px;padding:1px 7px;font-size:12px;margin-left:3px}
+.wl{color:#ffa56b;font-size:14px;font-weight:600;margin:14px 0 2px}.wr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}.wr div{min-width:0}.wr b{display:block;font-weight:600;font-size:15px;overflow-wrap:anywhere}.wr span{color:var(--mut);font-size:13px}.wr i{font-style:normal;flex:none;background:#f26207;color:#fff;border-radius:10px;padding:9px 11px;font-size:13px;font-weight:600;max-width:46%;text-align:center}.wrap .wr+.chip{margin-top:10px}
+.okw{color:#8fe3b4}.wg{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;margin-top:16px}.wb b{display:block;font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.wb span{color:var(--mut);font-size:13px}.wh{margin-top:12px;border-top:1px solid var(--line)}.wh summary{min-height:46px;display:flex;align-items:center;cursor:pointer;color:var(--mut);font-size:15px}
 body.find form.bar input:focus{outline:2px solid #f26207}
 form.bar input:focus{outline:2px solid #1f9d55}
 .m.u.def{color:#0b2e7a;font-weight:600}
@@ -432,12 +439,12 @@ function negotiate(text){const f=S.fs, n=parseInt(text.replace(/[^0-9]/g,''));co
  save();R();scrollTo(0,document.body.scrollHeight)}
 function vHome(){const c=S.ctx, uses=Object.entries(c.uses).sort((a,b)=>b[1]-a[1]);
  return `<div class="logo" style="font-size:34px">Kitenzi <span title="Green tick: K3 certified">✅</span></div><div class="sub">K3's search. One sentence in. One contract out. It remembers you.</div>
- <div class="doors">
-  <button class="door" data-door="earn"><b>💵 Earn</b><span>get paid jobs</span></button>
-  <button class="door" data-door="find"><b>🔎 Find</b><span>food, work, a fundi</span></button>
-  <button class="door" data-door="join"><b>👥 Join</b><span>a chama near you</span></button>
-  <button class="door" data-door="other"><b>💬 Other</b><span>your people: family, friends, work</span></button>
- </div>
+ <div class="doors main">
+  <button class="door" data-door="find"><i>🔎</i><b>Find</b><span>get work done</span></button>
+  <button class="door" data-door="earn"><i>💵</i><b>Earn</b><span>get paid jobs</span></button>
+  <button class="door" data-door="join"><i>👥</i><b>Join</b><span>a chama near you</span></button>
+ </div><button class="oth" data-door="other">💬 Other: your people, family, friends, work</button>
+ <!--wrap-->
  ${c.area||uses.length?`<div class="lbl">What K3 remembers</div><div class="chips">${c.area?`<span class="chip mem">📍 ${esc(cap(c.area))}</span>`:''}${uses.map(u=>`<span class="chip mem">${esc(u[0])} ×${u[1]}</span>`).join('')}${Object.entries(c.people).map(p=>`<span class="chip mem">🤝 ${esc(p[1])}</span>`).join('')}<button class="chip" data-forget="1">Forget this</button></div>`:''}
  <div class="chips" style="margin-top:10px"><button class="chip" data-favs="1">⭐ My favourites</button></div><div class="lbl">Try</div><div class="chips">${mix(['Plumber for a leak in Kilimani today','I need a tutor for my son on Saturday','Lunch delivered to Westlands','A nanny for tomorrow in Juja','Mechanic, my car won\'t start','Movers for a 1-bedroom in Kasarani','Nataka kazi','Hair at home, Karen','I need someone to make charts from my Excel']).slice(0,5).map(s=>`<button class="chip" data-say="${esc(s)}">${esc(s)}</button>`).join('')}<button class="chip" data-o="1">Other</button></div>
  <div class="card" style="margin-top:14px;border-style:dashed"><div class="mut" style="font-size:12px">Ad</div><b>The K3nyan · building K3 for Kenya's everyday work</b><div class="mut" style="margin:4px 0 8px">This space is for anyone who will own the outcome of their ad, good or bad.</div><a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/254759610468?text=${encodeURIComponent('I want to advertise on Kitenzi and own the outcome.')}">Advertise here</a></div>
@@ -661,4 +668,4 @@ function endG(){S.seen=true;save();$('gd').hidden=true}
 const _q=new URLSearchParams(location.search).get('q');
 window._ask=new URLSearchParams(location.search).get('ask');
 if(_q){history.replaceState(null,'',location.pathname);S.seen=true;save();ask(_q.slice(0,300))}else R();
-</script><script src="/k3.js?v=12230352"></script><script src="/kitenzi/live.js?v=12230352"></script><script src="/tour.js?v=12230352" defer></script><script src="/k3pop.js?v=12230352" defer></script></body></html>
+</script><script src="/k3.js?v=12230601"></script><script src="/kitenzi/live.js?v=12230601"></script><script src="/tour.js?v=12230601" defer></script><script src="/k3pop.js?v=12230601" defer></script></body></html>

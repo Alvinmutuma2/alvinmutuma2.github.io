@@ -72,6 +72,7 @@ function draw(){const owe=B.balance>0;
  ${B.history.length?`<div class="card"><strong>Your payments</strong>${B.history.map(h=>`<div class="row"><span>${esc(new Date(h.done_at).toLocaleDateString('en-KE',{day:'numeric',month:'short'}))} · ${esc(h.receipt||'')}</span><span>${ks(h.amount)}</span></div>`).join('')}</div>`:''}
  <div class="card"><strong>Something broken?</strong>${(B.issues||[]).map(i=>`<div class="row"><span>${esc(i.what)}</span><span class="${i.status==='fixed'?'ok':'mut'}">${i.status==='fixed'?'Fixed':'Told the owner'}</span></div>`).join('')}<input id="iss" maxlength="300" placeholder="e.g. The kitchen tap is leaking"><button class="chip" data-a="issue" style="width:100%">Tell the owner</button>${B.caretaker&&B.caretaker.phone?`<a class="sec" href="tel:${esc(B.caretaker.phone)}">📞 Call ${esc(B.caretaker.name)}, the caretaker</a>`:''}</div>
  ${B.rules?`<div class="card"><strong>House rules</strong><p style="white-space:pre-line">${esc(B.rules)}</p></div>`:''}
+ <a class="sec" href="/list/">🛒 Shopping list: compare brands near you</a>
  <button class="chip" data-a="forget" style="width:100%">Not your house? Sign out</button>`}
 async function pay(){const ph=document.getElementById('ph').value.trim();const ai=document.getElementById('amtIn');if(ai)amt=Math.floor(Number(ai.value.replace(/\D/g,'')));
  if(!amt){msg='Enter an amount';return draw()}if(!/^0?[17]\d{8}$|^254[17]\d{8}$/.test(ph.replace(/\D/g,''))){msg='Enter your Safaricom number like 0712345678';return draw()}
@@ -99,4 +100,4 @@ load();
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;g('pwa').hidden=g('pwaB').hidden=false});
 g('pwaB').onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice;ev=null;g('pwa').hidden=true};
 addEventListener('appinstalled',()=>{g('pwa').hidden=true});
-if(/iPhone|iPad/.test(navigator.userAgent))g('pwa').hidden=g('pwaI').hidden=false})()</script><script src="/k3pop.js?v=12230352" defer></script></body></html>
+if(/iPhone|iPad/.test(navigator.userAgent))g('pwa').hidden=g('pwaI').hidden=false})()</script><script src="/k3pop.js?v=12230601" defer></script></body></html>

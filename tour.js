@@ -14,7 +14,8 @@ const T={
   ['.card','Each card is a K3 app. Tap Open to use it. The shining ones are the top three.','Kila kadi ni app ya K3. Gusa Open kuitumia. Zinazong\'aa ni tatu bora.'],
   ['nav','Chat, Groups and Store are always at the bottom.','Chat, Vikundi na Duka viko chini kila wakati.']],
  kitenzi:[
-  ['^.door','Start here. Earn to get paid jobs, Find for food, work or a fundi, Join for a chama, Other for your people.','Anza hapa. Earn kupata kazi za malipo, Find kwa chakula, kazi au fundi, Join kwa chama, Other kwa watu wako.'],
+  ['^.door','Start here. Find gets work done, Earn gets you paid jobs, Join takes you to a chama. Other is for your people.','Anza hapa. Earn kupata kazi za malipo, Find kwa chakula, kazi au fundi, Join kwa chama, Other kwa watu wako.'],
+  ['.wrap','This part is only yours: what to finish, what you spent and what you earned.','Sehemu hii ni yako tu: cha kumaliza, ulichotumia na ulichopata.'],
   ['#tx','Or type one sentence. K3 turns it into a contract, and remembers you.','Au andika sentensi moja. K3 inaigeuza kuwa mkataba, na inakukumbuka.'],
   ['#ms','Your K3 helper sits here. Ask it anything when you are stuck.','Msaada wa K3 uko hapa. Uliza chochote ukikwama.'],
   ['.nv','Chat, Groups and the Store, one tap away.','Chat, Vikundi na Duka, kwa kugusa mara moja.'],
