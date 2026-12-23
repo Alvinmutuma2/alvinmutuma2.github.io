@@ -81,6 +81,7 @@ footer a{color:var(--mut)}
  <p class="lead">Get work done or get paid for work in Kenya. K3 holds the M-Pesa money until the job is done, so nobody runs with it.</p>
  <div class="btns" style="flex-direction:column;align-items:stretch;max-width:440px"><a class="b o" href="/kitenzi/?door=find">I need something done</a><a class="b" href="/kitenzi/?door=earn">I want to earn</a><a class="b" href="/rent/">I pay or collect rent</a><a class="b" href="/chat">Something else. Talk to K3</a></div>
  <p style="margin-top:14px;color:var(--mut)">Look around free. You join with KSh 1 only when you're ready. <a href="/join/" style="color:var(--or)">Already in? Sign in</a></p>
+ <p style="margin-top:10px;color:var(--mut)">New to K3? Play with it first, no money: <a href="/kitenzi/demo/" style="color:var(--or)">Kitenzi demo</a> · <a href="/rentpay/" style="color:var(--or)">RentPay demo</a></p>
  <div class="live"><i></i>Payments live · M-Pesa → key in seconds</div>
 </div></header>
 
@@ -129,7 +130,7 @@ footer a{color:var(--mut)}
  <div class="btns"><a class="b o" href="/chat">Speak to the K3nyan</a><a class="b" href="/join/">Join for KSh 1</a></div>
 </div></section>
 
-<footer><div class="wrap"><div class="row"><span>© K3NYA</span><a href="/apps/">All apps</a><a href="/kitenzi/">Kitenzi</a><a href="/safi/">K3 Safi</a><a href="/rent/">PayRent</a><a href="/Polaris/">Polaris</a><a href="/Viwanda/">Viwanda</a><a href="/brands/">Verified brands</a></div><p style="margin-top:10px">Payments processed by Paystack, authorised by the Central Bank of Kenya.</p></div></footer>
+<footer><div class="wrap"><div class="row"><span>© K3NYA</span><a href="/apps/">All apps</a><a href="/kitenzi/">Kitenzi</a><a href="/safi/">K3 Safi</a><a href="/rent/">RentPay</a><a href="/Polaris/">Polaris</a><a href="/Viwanda/">Viwanda</a><a href="/brands/">Verified brands</a></div><p style="margin-top:10px">Payments processed by Paystack, authorised by the Central Bank of Kenya.</p></div></footer>
 <script>
 fetch('https://bnqowljyddlubldxhjgb.supabase.co/functions/v1/k3pay/brands').then(r=>r.json()).then(j=>{
  const w=document.getElementById('wall');const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

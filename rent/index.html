@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PayRent · K3</title>
+<title>RentPay · K3</title>
 <link rel="manifest" href="/rent/manifest.webmanifest"><meta name="theme-color" content="#07090f"><meta name="apple-mobile-web-app-title" content="RentPay">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="description" content="Pay your rent with M-Pesa on K3. Your money goes straight to your landlord. Every shilling counted.">
@@ -47,7 +47,7 @@ const LABEL={paid:'Paid up',ahead:'Paid ahead',open:'Due',reminder:'Reminder',la
 
 function ask(){const v=S.in||{};app.innerHTML=`<h1>Pay your rent</h1><p class="mut">Your owner or caretaker sent you three things. Type them once and this phone remembers you.</p>
  <div class="card"><label for="ap">Apartment name</label><input id="ap" autocomplete="off" placeholder="Karuguru Apartments" value="${esc(v.ap)}"><label for="rm">Room</label><input id="rm" autocomplete="off" placeholder="A4" value="${esc(v.rm)}"><label for="ky">Key</label><input id="ky" autocomplete="off" autocapitalize="characters" placeholder="6 letters and numbers"><button class="btn" data-a="enter">Open my rent</button><p class="bad" id="er" style="margin-top:8px">${esc(msg)}</p></div>
- <p class="mut">No key? Ask your owner. If they aren't on PayRent yet, send them the owner page.</p><a class="sec" href="/rent/owner/">I own or manage a building</a><a class="sec" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('I want to pay rent by M-Pesa on PayRent, with every shilling counted. You can set up the building here: https://k3nya.com/rent/owner/')}">Send it to my owner on WhatsApp</a>`}
+ <p class="mut">No key? Ask your owner. If they aren't on RentPay yet, send them the owner page.</p><a class="sec" href="/rent/owner/">I own or manage a building</a><a class="sec" href="/rentpay/">New here? Try the demo first</a><a class="sec" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('I want to pay rent by M-Pesa on RentPay, with every shilling counted. You can set up the building here: https://k3nya.com/rent/owner/')}">Send it to my owner on WhatsApp</a>`}
 async function enter(b){const g=i=>document.getElementById(i).value.trim();S.in={ap:g('ap'),rm:g('rm')};save();b.disabled=true;
  try{const r=await fetch(API+'/enter',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({apartment:S.in.ap,room:S.in.rm,key:g('ky')})});const j=await r.json();b.disabled=false;
   if(!r.ok){document.getElementById('er').textContent=j.error||'Try again.';return}S.u=j.u;msg='';amt=null;save();load()}catch(e){b.disabled=false;document.getElementById('er').textContent='No connection. Try again.'}}
