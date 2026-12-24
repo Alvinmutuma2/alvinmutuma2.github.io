@@ -42,7 +42,7 @@ h1{font-size:24px;margin:22px 0 4px;font-weight:600}
 <main id="m"></main>
 </div>
 <div class="guide" id="gd" hidden><div class="gb" id="gbx"></div></div>
-<script src="/k3.js?v=12250500"></script><script src="/k3cam.js?v=12250500"></script>
+<script src="/k3.js?v=12250700"></script><script src="/k3cam.js?v=12250700"></script>
 <script>
 const WA='254759610468', USD=129, LAUNCH=0.30; // launch offer: 30% of the job comes off K3's half; the worker's half never changes // about KSh 129 per US dollar
 const TIERS={std:{n:'Standard',x:1,fare:100},mid:{n:'Mid',x:1.3,fare:150},pre:{n:'Premium',x:1.7,fare:200},eli:{n:'Elite',x:2.5,fare:300},glo:{n:'Global',x:3,fare:0}};
@@ -136,4 +136,4 @@ function guide(i){$('gd').hidden=false;$('gbx').innerHTML=`<b style="font-size:1
  <div class="two">${i?`<button class="b" onclick="guide(${i-1})">Back</button>`:''}<button class="b o" onclick="${i<G.length-1?`guide(${i+1})`:'endG()'}">${i<G.length-1?'Next':'Start'}</button></div>`}
 function endG(){S.seen=true;save();$('gd').hidden=true}
 R();
-</script><script src="/k3pop.js?v=12250500" defer></script></body></html>
+</script><script src="/k3pop.js?v=12250700" defer></script></body></html>

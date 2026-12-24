@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>K3 · Profile</title>
 <link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"><link rel="stylesheet" href="/k3ui.css"></head><body>
 <div class="app"><header><button class="ib" id="bk" aria-label="Back">‹</button><b>Profile</b><a class="ib" href="/kitenzi/" aria-label="Kitenzi">⌂</a></header><main id="m"><p class="mut">Loading…</p></main></div>
-<script src="/k3.js?v=12250500"></script><script>
+<script src="/k3.js?v=12250700"></script><script>
 const $=i=>document.getElementById(i),m=$('m'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),safe=u=>/^https?:\/\//i.test(u||'')?esc(u):'#';
 $('bk').onclick=()=>{history.length>1&&document.referrer.startsWith(location.origin)?history.back():location.href='/kitenzi/'};
 // a public page: what K3 has checked is ticked, what the person says is not
@@ -21,4 +21,4 @@ const site=u=>{try{const h=new URL(u).hostname.replace(/^www\./,'');return {'ins
  ${p.link||p.links.length?`<h2>Elsewhere</h2><div class="chips">${[p.link,...p.links].filter(Boolean).map(l=>`<a class="chip" href="${safe(l)}" target="_blank" rel="noopener nofollow">${esc(site(l))} ↗</a>`).join('')}</div><p class="mut">${f} added these. K3 hasn't checked them.</p>`:''}
  <h2>What K3 has checked</h2><div class="card"><div class="r"><span>Joined with a real M-Pesa number</span><span class="okm">✓</span></div><div class="r"><span>Met K3 in person</span><span class="${p.met?'okm':'mut'}">${p.met?'✓':'Not yet'}</span></div><div class="r"><span>Jobs paid through K3</span><span>${p.jobs}</span></div></div>`;
  $('sh').onclick=()=>{const t=p.name+' on K3: '+url;navigator.share?navigator.share({text:t}).catch(()=>{}):navigator.clipboard.writeText(t).then(()=>{$('sh').textContent='Link copied'})}})();
-</script><script src="/k3pop.js?v=12250500" defer></script></body></html>
+</script><script src="/k3pop.js?v=12250700" defer></script></body></html>
