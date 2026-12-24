@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>K3 · Ask makers</title><meta name="description" content="Say what stock your shop needs. Makers who sell it send you their price.">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"><link rel="stylesheet" href="/k3ui.css"></head><body>
 <div class="app"><header><button class="ib" id="bk" aria-label="Back">‹</button><b>Ask makers</b><button class="ib" id="hp" aria-label="How it works">?</button><button class="ib" id="rs" aria-label="Start over">↺</button></header><main id="m"><p class="mut">Loading…</p></main></div><div class="gd" id="gd" hidden><div class="gb" id="gb"></div></div>
-<script src="/k3.js?v=12250045"></script><script src="/k3pop.js?v=12250045" defer></script><script>
+<script src="/k3.js?v=12250100"></script><script src="/k3pop.js?v=12250100" defer></script><script>
 // A shop says what it needs once. Makers with a live Viwanda listing who sell it and deliver there are asked for a price.
 const $=i=>document.getElementById(i),m=$('m'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),ksh=n=>'KSh '+Number(n||0).toLocaleString('en-KE'),call=(p,b)=>K3.call('k3match',p,b);
 let F;try{F=JSON.parse(localStorage.getItem('k3stock'))}catch(e){}F=F||{};const keep=()=>{try{localStorage.setItem('k3stock',JSON.stringify(F))}catch(e){}};
