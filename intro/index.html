@@ -3,7 +3,7 @@
 <link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"><link rel="stylesheet" href="/k3ui.css">
 <style>#cam{position:fixed;inset:0;z-index:20;background:#000;display:flex;flex-direction:column}#cam video{flex:1;min-height:0;width:100%;object-fit:cover;background:#000}#cam video.me{transform:scaleX(-1)}#cam .c{padding:14px 16px calc(18px + env(safe-area-inset-bottom));background:#0b0b0c}#cam .say{font-size:20px;line-height:1.35;font-weight:600;min-height:56px}#cam .bar{height:6px;border-radius:3px;background:#33343a;margin:10px 0 0;overflow:hidden}#cam .bar i{display:block;height:100%;width:0;background:var(--or)}.shown video{width:100%;max-height:56vh;border-radius:14px;background:#000}ol.t{margin:8px 0 0;padding-left:22px}ol.t li{margin:8px 0}</style></head><body>
 <div class="app"><header><button class="ib" id="bk" aria-label="Back">‹</button><b>Your 30-second video</b><a class="ib" href="/kitenzi/?earn=1" aria-label="Kitenzi">⌂</a></header><main id="m"><p class="mut">Loading…</p></main></div>
-<script src="/k3.js?v=12250100"></script><script>
+<script src="/k3.js?v=12250330"></script><script>
 const $=i=>document.getElementById(i),m=$('m'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 $('bk').onclick=()=>{if($('cam'))return shut();history.length>1&&document.referrer.startsWith(location.origin)?history.back():location.href='/kitenzi/?earn=1'};
 let D=null,good='',err='',st=null,tm=null,rec=null;const F=(p,b)=>K3.call('k3find',p,b);
@@ -38,4 +38,4 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  if(a==='rec')record();else if(a==='fx')set(+b.dataset.n);else if(a==='fo'){$('fob').hidden=false;$('fx').focus()}else if(a==='fs'){const n=parseInt($('fx').value);if(n>=0&&n<=30)set(n);else $('fx').focus()}
  else if(a==='off'){if(b.dataset.sure){await F('/intro-off',{});good='Deleted.';load()}else{b.dataset.sure=1;b.textContent='Tap again to delete it for good'}}});
 (async()=>{if(!await K3.auto()){m.innerHTML='<h1>Let clients meet you first</h1><p>K3 earners can add a 30-second video, so clients see who they are choosing.</p><a class="b o" href="/join/?next=/intro/">Sign in or join</a>';return}load()})();
-</script><script src="/k3pop.js?v=12250100" defer></script></body></html>
+</script><script src="/k3pop.js?v=12250330" defer></script></body></html>

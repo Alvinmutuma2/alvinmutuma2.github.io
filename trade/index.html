@@ -11,7 +11,7 @@
 .ev{color:var(--mut);font-size:14px;padding:5px 0}details.f{border-bottom:1px solid var(--line)}details.f summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:500}details.f p{color:var(--mut)}
 </style></head><body>
 <div class="app"><header><button class="ib" id="bk" aria-label="Back">‹</button><b id="tt">K3 Trade</b><button class="ib" id="hp" aria-label="Questions">?</button><button class="ib" id="rs" aria-label="Start over">↺</button></header><div id="dm"></div><main id="m"><p class="mut">Loading…</p></main></div><div class="gd" id="gd" hidden><div class="gb" id="gb"></div></div>
-<script src="/k3.js?v=12250100"></script><script src="/k3pop.js?v=12250100" defer></script><script src="/trade/engine.js?v=12250100"></script><script>
+<script src="/k3.js?v=12250330"></script><script src="/k3pop.js?v=12250330" defer></script><script src="/trade/engine.js?v=12250330"></script><script>
 'use strict';
 const X=K3T(),Q=new URLSearchParams(location.search),DEMO=Q.has('demo'),CODE=(Q.get('t')||'').toUpperCase().slice(0,12),LK=(Q.get('k')||'').slice(0,20),DROP=Q.has('drop'),$=i=>document.getElementById(i),m=$('m'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),ksh=n=>'KSh '+Math.round(n||0).toLocaleString('en-KE'),num=x=>{const s=String(x??'').replace(/[, ]/g,'');return /^\d+(\.\d+)?$/.test(s)?+s:0};
 const KEY=DEMO?'k3trade.demo.1':'k3trade.1';let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
