@@ -44,7 +44,7 @@ label{font-size:14px;color:var(--mut)}
 .bar{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--bg)}
 .bar input{margin:0}.bar .b{width:auto;margin:0;padding:0 18px}
 </style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F1EA"/><stop offset=".45" stop-color="#E5E4E2"/><stop offset="1" stop-color="#C9A227"/></linearGradient></defs></svg><div class="app" id="app"></div>
-<script src="/k3.js?v=12230601"></script>
+<script src="/k3.js?v=12242300"></script>
 <script>
 {
 const API='https://bnqowljyddlubldxhjgb.supabase.co/functions/v1/k3pay';
@@ -74,6 +74,7 @@ function render(){
  let body='',title='K3',back=false,bar='';
  if(S.v==='pay'){body=`<div class="av">K3</div><h1>Speak to the K3nyan</h1><p class="sub">Pay KSh 1 once and choose a PIN. After that, this phone never asks you again.</p>
   <div class="card"><div class="row"><span>One-time key</span><b>KSh 1</b></div><div class="sub" style="text-align:left">By M-Pesa. Never charged again.</div></div>
+  <p class="sub" style="font-size:14px"><a href="/terms/" style="color:inherit">Rules and refunds</a> · <a href="/privacy/" style="color:inherit">What K3 knows about you</a></p>
   <label for="ph">${S.gift?'M-Pesa number that pays':'Your M-Pesa number'}</label><input id="ph" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXX" value="${esc(S.phone||'')}">
   ${S.gift?`<label for="fr">Number the key is for</label><input id="fr" inputmode="tel" placeholder="07XX XXX XXX" value="${esc(S.gfor||'')}">`:''}
   <div class="err" id="err"></div><button class="b o" data-a="pay" id="go">${S.gift?'Pay KSh 1 for them':'K3 Pay · KSh 1'}</button>
@@ -81,7 +82,7 @@ function render(){
   <div style="height:18px"></div><button class="b gl" data-a="gopen">🌍 K3 Global · ${usd}</button><p class="gl-note">Outside Kenya? Pay by card in US dollars.</p>`}
  else if(S.v==='gpay'){back=true;title='K3 Global';body=`<div class="av" style="background:#0C2340;box-shadow:inset 0 -5px 0 #78BE20">🌍</div><h1>K3 Global</h1><p class="sub" id="seatline" style="color:#e8c26a"></p><p class="sub">For brands outside Kenya. One payment by bank wire. Once it lands, your key and green tick are issued.</p>
   <div class="card"><div class="row"><span>One-time key</span><b>${usd}</b></div><div class="sub" style="text-align:left">About KSh 129 million. Paid by bank wire, confirmed by the K3nyan.</div>
-  <ul class="inc"><li>${TICK} Platinum-gold tick: verified on K3</li><li>🏷️ Your brand listed on k3nya.com/brands</li><li>🔝 Top of every K3 grid and community search</li><li>🔒 Escrow on your deals, no limits</li><li>💬 Direct line to the K3nyan</li></ul></div>
+  <ul class="inc"><li>${TICK} Platinum-gold tick: verified on K3</li><li>🏷️ Your brand listed on k3nya.com/brands</li><li>🔝 Top of every K3 grid and community search</li><li>🔒 Money held on your deals until both sides are done</li><li>💬 Direct line to the K3nyan</li></ul></div>
   ${S.greq?`<div class="card" style="border:1.5px solid #78BE20"><b>Request received ✓</b><p class="sub" style="text-align:left;margin-top:6px">The K3nyan will email ${esc(S.email||'you')} with the bank wire details. When the wire lands, your GL- key is issued. Sign in here with your email and that key.</p></div><button class="b" data-a="signin">I have my key · Sign in</button>`:`
   <label for="co">Company or brand</label><input id="co" maxlength="80" autocomplete="organization" placeholder="e.g. Nairobi Threads Ltd" value="${esc(S.company||'')}">
   <label for="em">Your email</label><input id="em" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="${esc(S.email||'')}">
