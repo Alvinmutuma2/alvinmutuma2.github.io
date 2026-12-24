@@ -32,7 +32,7 @@ a.it{display:flex;justify-content:space-between;text-decoration:none;color:inher
 <header><a class="ib" id="bk" href="/chat" aria-label="Back">‹</a><span><b>K3</b> Deal</span><a class="ib" href="/deal/" aria-label="New deal">＋</a></header>
 <main id="m"><p class="sub" style="margin-top:20px">Loading…</p></main>
 </div>
-<script src="/k3.js?v=12250330"></script>
+<script src="/k3.js?v=12250500"></script>
 <script>
 const $=id=>document.getElementById(id), m=$('m');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -83,7 +83,7 @@ async function view(){
  let act='', say='';
  if(j.status==='disputed')say='<span class="err">There\'s a problem with this deal. The K3nyan has been told and will call you both.</span>';
  else if(buyer){
-  if(j.status==='agreed'){say='Pay now. The money waits with K3 until you approve the work.';act=`<button class="b o" id="pay">Pay ${ksh(j.buyer_pays||j.price)} by M-Pesa</button>`}
+  if(j.status==='agreed'){say='Pay now. The money waits with K3 until you approve the work.';act=`<button class="b o" id="pay">Pay ${ksh(j.buyer_pays||j.price)} with K3</button><p class="mut" style="text-align:center;margin:8px 0 0">An M-Pesa prompt comes to your phone.</p>`}
   else if(j.status==='paid')say=`Paid. Waiting for ${esc(j.worker_name)} to finish.`;
   else if(j.status==='done'){say=`${esc(j.worker_name)} says it's done. Check the work.`;act=`<button class="b g" id="ok">It's good: approve</button><button class="b" id="pb">There's a problem</button>`}
   else if(j.status==='approved')say=`Approved. ${esc(j.worker_name)}'s ${ksh(j.worker_gets)} is being sent.`;

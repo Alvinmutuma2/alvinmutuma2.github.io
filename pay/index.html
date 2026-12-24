@@ -34,7 +34,7 @@ input{width:100%;font:inherit;font-size:18px;padding:14px;border-radius:12px;bor
 <main id="m"></main>
 <div class="foot">Payments run on M-Pesa through Paystack. <a href="/apps">All K3 apps</a></div>
 </div>
-<script src="/k3.js?v=12250330"></script>
+<script src="/k3.js?v=12250500"></script>
 <script>
 // K3 Pay: a SIM-toolkit simple menu. Every tap is recorded for Volt; payments go through K3 Pay's own server.
 // Screens live in the address (#/business/bc) so a refresh keeps your place.
@@ -88,7 +88,7 @@ function R(){
 }
 function phoneBox(id){return `<input id="${id}" inputmode="tel" placeholder="07…" value="${esc(K3.savedPhone()||'')}">`}
 function payScreen(n,m){
- m.innerHTML=`<div class="box"><p>Pay</p><div class="big">${ksh(n.amt)}</div><p>${esc(n.what)}</p><p style="margin-bottom:0">Your M-Pesa number</p>${phoneBox('ph')}<div class="err" id="er"></div><div class="row"><button class="btn" id="no">Cancel</button><button class="btn ok" id="ok">Pay</button></div></div>`;
+ m.innerHTML=`<div class="box"><p>Pay</p><div class="big">${ksh(n.amt)}</div><p>${esc(n.what)}</p><p style="margin-bottom:0">Your M-Pesa number</p>${phoneBox('ph')}<div class="err" id="er"></div><div class="row"><button class="btn" id="no">Cancel</button><button class="btn ok" id="ok">Pay with K3</button></div></div>`;
  document.getElementById('no').onclick=()=>history.back();
  document.getElementById('ok').onclick=async()=>{const b=document.getElementById('ok'),er=document.getElementById('er');er.textContent='';b.disabled=true;b.textContent='Sending…';
   const j=await K3.pay(document.getElementById('ph').value,n.pay).catch(()=>({error:'No connection. Try again.'}));
@@ -117,4 +117,4 @@ function checkScreen(m){
  document.getElementById('ok').onclick=run;document.getElementById('cd').onkeydown=e=>{if(e.key==='Enter')run()};
 }
 R();
-</script><script src="/k3pop.js?v=12250330" defer></script></body></html>
+</script><script src="/k3pop.js?v=12250500" defer></script></body></html>

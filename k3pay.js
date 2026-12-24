@@ -33,7 +33,7 @@
     call('k3payapp/app?id=' + encodeURIComponent(id)).then(function (a) {
       if (!a.id) { btn.textContent = a.error || 'Payment not set up'; return; }
       btn.disabled = false;
-      btn.innerHTML = 'Pay ' + ksh(a.price) + ' <i>✓✓</i>';
+      btn.innerHTML = 'Pay ' + ksh(a.price) + ' with K3 <i>✓✓</i>';
       btn.onclick = function () { sheet(root, el, a); };
     });
   }
@@ -41,14 +41,14 @@
     var s = document.createElement('div'); s.className = 'sh';
     s.innerHTML = '<div class="in"><h3>' + esc(a.name) + '</h3><p>' + esc(a.app) + ' · ' + ksh(a.price) + '</p>' +
       '<input inputmode="tel" placeholder="Your M-Pesa number, 07…" value="' + esc(savedPhone()) + '"><div class="e"></div>' +
-      '<div class="row"><button class="no">Cancel</button><button class="ok">Pay ' + ksh(a.price) + '</button></div><div class="f">K3 Pay · M-Pesa through Paystack</div></div>';
+      '<div class="row"><button class="no">Cancel</button><button class="ok">Pay with K3</button></div><div class="f">K3 Pay · M-Pesa through Paystack</div></div>';
     root.appendChild(s);
     var inn = s.querySelector('.in'), e = s.querySelector('.e');
     s.querySelector('.no').onclick = function () { s.remove(); };
     s.querySelector('.ok').onclick = function () {
       var b = this; b.disabled = true; b.textContent = 'Sending…'; e.textContent = '';
       call('k3payapp/charge', { product: a.id, phone: s.querySelector('input').value }).then(function (j) {
-        if (!j.id) { b.disabled = false; b.textContent = 'Pay ' + ksh(a.price); e.textContent = j.error || 'Try again.'; return; }
+        if (!j.id) { b.disabled = false; b.textContent = 'Pay with K3'; e.textContent = j.error || 'Try again.'; return; }
         inn.innerHTML = '<h3>Check your phone</h3><p>' + esc(j.message) + '</p><p>Waiting for M-Pesa…</p><div class="row"><button class="no">Close</button></div>';
         inn.querySelector('.no').onclick = function () { s.remove(); };
         var n = 40;

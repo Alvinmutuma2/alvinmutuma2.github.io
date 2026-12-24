@@ -4,7 +4,7 @@
 <div class="app"><header><button class="ib" id="bk" aria-label="Back">‹</button><b id="tt">Job</b><button class="ib" id="hp" aria-label="How a job works">?</button><button class="ib" id="rf" aria-label="Check again">↻</button></header>
 <main id="m"><p class="mut">Opening the job…</p></main></div>
 <div class="gd" id="gd" hidden><div class="gb" id="gb"></div></div>
-<script src="/k3.js?v=12250330"></script><script src="/k3cam.js?v=12250330"></script><script src="/k3pin.js?v=12250330"></script><script src="/k3pop.js?v=12250330" defer></script>
+<script src="/k3.js?v=12250500"></script><script src="/k3cam.js?v=12250500"></script><script src="/k3pin.js?v=12250500"></script><script src="/k3pop.js?v=12250500" defer></script>
 <script>
 // One job, seen live by the client, the earner and K3. The server says whose move it is; this page only shows it.
 const $=id=>document.getElementById(id),m=$('m'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),ksh=n=>'KSh '+Number(n||0).toLocaleString('en-KE');
@@ -45,7 +45,7 @@ function act(){const a=D.move.act;
   return `${D.role==='client'?`<label for="nm">Your first name, for the earner</label><input id="nm" data-f="nm" maxlength="40" autocomplete="given-name" value="${esc(F.nm||'')}">`:''}
   ${pro?`<label for="dm">What does "done" look like, and how do you like to work? One thing per line</label><textarea id="dm" data-f="dm" rows="4" placeholder="3 charts by month&#10;No blank rows&#10;Sent as an Excel file">${esc(F.dm??D.done_means.join('\n'))}</textarea>`
    :`<label for="pl">Exact place. Only the earner who confirms sees it</label><input id="pl" data-f="pl" maxlength="200" placeholder="Estate, gate, house, floor" value="${esc(F.pl??D.place??'')}">`}
-  ${reach()}<button class="b o" data-a="pay">Pay ${ksh(D.client_pays)} by M-Pesa</button><p class="mut" style="text-align:center;margin:10px 0 0"><a href="/terms/#refunds" style="color:inherit">When you get your money back</a></p>
+  ${reach()}<button class="b o" data-a="pay">Pay ${ksh(D.client_pays)} with K3</button><p class="mut" style="text-align:center;margin:8px 0 0">An M-Pesa prompt comes to your phone.</p><p class="mut" style="text-align:center;margin:10px 0 0"><a href="/terms/#refunds" style="color:inherit">When you get your money back</a></p>
   ${D.lines.length>1||D.k3?'':`<button class="b" data-a="lane">${pro?'This is hands-on work, not desk work':'This is professional or online work'}</button>`}`}
  if(a==='pick')return '';
  if(a==='hand')return D.lane==='pro'?`<label for="pt">How would you do it?</label><textarea id="pt" data-f="pt" rows="3" placeholder="What you'd do first, and something similar you've done">${esc(F.pt||'')}</textarea><label for="dy">How long will it take?</label><input id="dy" data-f="dy" placeholder="e.g. 2 days" value="${esc(F.dy||'')}"><button class="b o" data-a="hand">Nataka · send my pitch</button>`
