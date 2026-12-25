@@ -55,6 +55,14 @@ const busy = () => box || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.t
 async function check(force) { if (document.hidden || !signed() || /^\/(join|desk|optimizer|talk)\b/.test(location.pathname) ) return; if (busy() && !force) { clearTimeout(check.t); check.t = setTimeout(check, 3000); return } await need();
  const r = await call('/next'); if (r.error || busy()) return; N = r; const here = (new URLSearchParams(location.search).get('j') || new URLSearchParams(location.search).get('n') || '').toUpperCase(), ok = id => !(S.later[id] > Date.now());
  const m = r.meets.find(x => ok('m' + x.id)); if (m) return meet(m); const o = r.offers.find(x => ok('o' + x.id) && x.code !== here); if (!o) return; if (o.status === 'new') call('/seen', { ids: [o.id] }); o.kind === 'stock' ? stock(o) : job(o) }
+// ---- somebody is calling you on K3: shows on whichever K3 page you have open ----
+let rung = {};
+async function ringing() { if (document.hidden || !signed() || /^\/(join|desk|call)\b/.test(location.pathname)) return; await need(); const c = await K3.call('k3call', '/waiting'); const o = document.getElementById('k3rg');
+ if (!c || !c.id || rung[c.id]) { if (o && !(c && c.id)) o.remove(); return } if (o) return; const d = document.createElement('div'); d.id = 'k3rg'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-label', 'Incoming call');
+ d.style.cssText = 'position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));max-width:500px;margin:0 auto;z-index:80;background:#0b1f19;color:#fff;border:1px solid #24b37b;border-radius:18px;padding:14px 16px;font:16px/1.4 system-ui,sans-serif;box-shadow:0 10px 40px #000a';
+ d.innerHTML = `<b style="font-size:19px">${c.video ? '🎥' : '📞'} ${esc(c.name || c.from)}</b><div style="color:#a5bdb2">${c.name ? esc(c.from) + ' · ' : ''}calling you on K3</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px"><button id="k3rn" style="min-height:48px;border-radius:13px;border:1px solid #2a4a3e;background:none;color:#fff;font:inherit;font-weight:600;cursor:pointer">Not now</button><a id="k3ry" href="/call/?c=${esc(c.id)}" style="min-height:48px;border-radius:13px;background:#24b37b;color:#04150e;font-weight:700;display:grid;place-items:center;text-decoration:none">Answer</a></div>`;
+ document.body.appendChild(d); try { navigator.vibrate && navigator.vibrate([300, 200, 300, 200, 300]) } catch (e) {} d.querySelector('#k3rn').onclick = () => { rung[c.id] = 1; d.remove(); K3.call('k3call', '/no', { id: c.id }) } }
+setTimeout(ringing, 3500); setInterval(ringing, 12000);
 window.K3Pop = { ring, unring, check: () => check(true), need };
 setTimeout(check, 2500); setInterval(check, 30000); document.addEventListener('visibilitychange', () => { if (!document.hidden) check() });
 })();
