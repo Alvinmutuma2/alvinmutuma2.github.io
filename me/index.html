@@ -20,4 +20,4 @@ async function load(){if(!await K3.auto()){m.innerHTML='<h1>My K3</h1><p class="
  $('dl').onclick=()=>{$('dx').innerHTML='<label for="dp">This removes your profile, messages, groups and key. To come back you join again with KSh 1. Type your PIN or K3 key.</label><input id="dp" autocomplete="off"><button class="b" id="dg" style="color:var(--bad)">Delete my account</button>';$('dp').focus();$('dg').onclick=async()=>{const v=$('dp').value.trim(),r=await K3.call('k3id','/delete',/^\d{4}$/.test(v)?{pin:v}:{key:v});if(!r.ok)return say(r.error);try{localStorage.clear()}catch(e){}m.innerHTML='<h1>Your account is deleted</h1><p>Payment records stay, because money records must.</p><a class="b" href="/">Back to K3</a>'}};
 }
 load();
-</script><script src="/k3pop.js?v=12251100" defer></script></body></html>
+</script><script src="/k3pop.js?v=12251130" defer></script></body></html>
