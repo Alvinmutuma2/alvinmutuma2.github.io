@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>K3 Store · every K3 app and group</title>
-<meta name="description" content="The K3 Store: every K3 app in one place, and the top K3 groups. K3 Pay, Kitenzi, RentPay, Polaris, Viwanda, Timber Calc and more.">
+<meta name="description" content="The K3 Store: every K3 app in one place, and the top K3 groups. K3 Pay, HC timber, Kitenzi, RentPay, Polaris, Viwanda and more.">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
@@ -63,11 +63,11 @@ const KEY='k3store.v1';
 const MAIN=[
  {n:'k3nya.com',d:'The front door. KSh 1 gets you your key to everything here.',u:'/',e:'K',c:'#f26207'},
  {n:'K3 Pay',d:'Pay and get paid by M-Pesa, with a ✓✓ when the money really arrived.',u:'/pay/',e:'✓✓',c:'#1db954'},
+ {n:'HC timber',d:'Count logs for free. Or agree on each one with the buyer, seal it, and settle any amount.',u:'/hc/',e:'🪵',c:'#1c5c38',kids:[['Timber Calc, free','/hc/?free'],['With the buyer','/hc/'],['The original','/timber-calc/']]},
  {n:'Kitenzi',d:'Get a job done, or find paid work near you.',u:'/kitenzi/',e:'✅',c:'#16a34a'},
  {n:'RentPay',d:'Rent paid by M-Pesa, straight to the owner, with every shilling counted.',u:'/rent/',e:'🏠',c:'#be123c',kids:[['I pay rent','/rent/'],['I own a building','/rent/owner/'],['Find a home','/rent/homes/']]},
  {n:'Polaris',d:'The shop\'s book. Who owes you, what you sold, how the day closed.',u:'/Polaris/',e:'📒',c:'#2563eb',kids:[['Polaris, free','/Polaris/'],['Polaris Pro','/Polaris-Pro/']]},
  {n:'Viwanda',d:'Shops find the makers. Makers list their brand, KSh 1,500 a month.',u:'/Viwanda/',e:'🏭',c:'#0f766e'},
- {n:'Timber Calc',d:'Type each log, see the board feet and the price, print the receipt.',u:'/timber-calc/',e:'🪵',c:'#92400e'},
 ];
 const REST=[
  ['Shopping and stock',[
@@ -76,6 +76,7 @@ const REST=[
   {n:'K3 Trade',d:'A stock order both sides can prove. Count at the door, pay the seller directly.',u:'/trade/',e:'🧾',c:'#b45309'},
   {n:'Brands',d:'The brands K3 has verified.',u:'/brands/',e:'🏅',c:'#ca8a04'}]],
  ['Work and home',[
+  {n:'K3 Call',d:'Talk phone to phone on very little data. Free, and nobody can listen in.',u:'/call/',e:'📞',c:'#0c6b4f'},
   {n:'Optimizer',d:'Say what work you want. Paid tasks that fit come to you.',u:'/optimizer/',e:'🎯',c:'#f26207'},
   {n:'K3 Safi',d:'Show the room, get a price, book a clean.',u:'/safi/',e:'🧺',c:'#0284c7'}]],
 ];
