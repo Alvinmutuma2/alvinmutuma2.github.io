@@ -57,12 +57,32 @@ async function check(force) { if (document.hidden || !signed() || /^\/(join|desk
  const m = r.meets.find(x => ok('m' + x.id)); if (m) return meet(m); const o = r.offers.find(x => ok('o' + x.id) && x.code !== here); if (!o) return; if (o.status === 'new') call('/seen', { ids: [o.id] }); o.kind === 'stock' ? stock(o) : job(o) }
 // ---- somebody is calling you on K3: shows on whichever K3 page you have open ----
 let rung = {};
+// the K3 ring: K3's own two-note tone, made in the browser, so there is no sound file to load. Phones only let a page make sound after you have
+// touched it once, so the first tap anywhere on K3 wakes the speaker. Until then a call still shows and the phone still buzzes.
+let AC = null; const wake = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume() } catch (e) {} };
+['pointerdown', 'keydown', 'touchend'].forEach(t => addEventListener(t, wake, { passive: true, capture: true }));
+function note(f, at, len) { const o = AC.createOscillator(), o2 = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o2.type = 'triangle'; o.frequency.value = f; o2.frequency.value = f * 2;
+ const g2 = AC.createGain(); g2.gain.value = .18; o2.connect(g2).connect(g); o.connect(g).connect(AC.destination);
+ g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.32, at + .02); g.gain.setValueAtTime(.32, at + len - .06); g.gain.exponentialRampToValueAtTime(.001, at + len); [o, o2].forEach(x => { x.start(at); x.stop(at + len + .02) }) }
+let tone = null;
+function ringOn() { ringOff(); let n = 0; const once = () => { if (++n > 15) return ringOff(); // about 45 seconds, then it stops by itself
+  try { navigator.vibrate && navigator.vibrate([400, 200, 400]) } catch (e) {}
+  if (AC && AC.state === 'running') { const t = AC.currentTime + .05; [[784, 0], [659, .22], [784, .44], [659, .66], [784, 1.1], [659, 1.32], [784, 1.54], [659, 1.76]].forEach(([f, d]) => note(f, t + d, .2)) } };
+ once(); tone = setInterval(once, 3000) }
+function ringOff() { clearInterval(tone); tone = null; try { navigator.vibrate && navigator.vibrate(0) } catch (e) {} }
 async function ringing() { if (document.hidden || !signed() || /^\/(join|desk|call)\b/.test(location.pathname)) return; await need(); const c = await K3.call('k3call', '/waiting'); const o = document.getElementById('k3rg');
- if (!c || !c.id || rung[c.id]) { if (o && !(c && c.id)) o.remove(); return } if (o) return; const d = document.createElement('div'); d.id = 'k3rg'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-label', 'Incoming call');
+ if (!c || !c.id || rung[c.id]) { if (o && !(c && c.id)) { o.remove(); ringOff() } return } if (o) return; const d = document.createElement('div'); d.id = 'k3rg'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-label', 'Incoming call');
  d.style.cssText = 'position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));max-width:500px;margin:0 auto;z-index:80;background:#0b1f19;color:#fff;border:1px solid #24b37b;border-radius:18px;padding:14px 16px;font:16px/1.4 system-ui,sans-serif;box-shadow:0 10px 40px #000a';
- d.innerHTML = `<b style="font-size:19px">${c.video ? '🎥' : '📞'} ${esc(c.name || c.from)}</b><div style="color:#a5bdb2">${c.name ? esc(c.from) + ' · ' : ''}calling you on K3</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px"><button id="k3rn" style="min-height:48px;border-radius:13px;border:1px solid #2a4a3e;background:none;color:#fff;font:inherit;font-weight:600;cursor:pointer">Not now</button><a id="k3ry" href="/call/?c=${esc(c.id)}" style="min-height:48px;border-radius:13px;background:#24b37b;color:#04150e;font-weight:700;display:grid;place-items:center;text-decoration:none">Answer</a></div>`;
- document.body.appendChild(d); try { navigator.vibrate && navigator.vibrate([300, 200, 300, 200, 300]) } catch (e) {} d.querySelector('#k3rn').onclick = () => { rung[c.id] = 1; d.remove(); K3.call('k3call', '/no', { id: c.id }) } }
-setTimeout(ringing, 3500); setInterval(ringing, 12000);
+ const off = canRing() && Notification.permission !== 'granted', mute = !(AC && AC.state === 'running');
+ if (!document.getElementById('k3rgc')) { const s = document.createElement('style'); s.id = 'k3rgc'; s.textContent = '@keyframes k3rgp{0%{box-shadow:0 0 0 0 #24b37b99}70%{box-shadow:0 0 0 14px #24b37b00}100%{box-shadow:0 0 0 0 #24b37b00}}@keyframes k3rgs{from{transform:translateY(-120%)}to{transform:none}}#k3rg{animation:k3rgs .25s ease-out}#k3ry{animation:k3rgp 1.4s infinite}@media (prefers-reduced-motion:reduce){#k3rg,#k3ry{animation:none}}'; document.head.appendChild(s) }
+ d.innerHTML = `<div style="display:flex;gap:12px;align-items:center"><div aria-hidden="true" style="width:46px;height:46px;flex:none;border-radius:50%;background:#24b37b;color:#04150e;display:grid;place-items:center;font-size:22px">${c.video ? '🎥' : '📞'}</div><div style="min-width:0"><b style="font-size:19px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.name || c.from)}</b><div style="color:#a5bdb2">is calling on K3${c.name ? ' · ' + esc(c.from) : ''}${c.video ? ' · video' : ''}</div></div></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px"><button id="k3rn" style="min-height:48px;border-radius:13px;border:1px solid #2a4a3e;background:none;color:#fff;font:inherit;font-weight:600;cursor:pointer">Not now</button><a id="k3ry" href="/call/?c=${esc(c.id)}" style="min-height:48px;border-radius:13px;background:#24b37b;color:#04150e;font-weight:700;display:grid;place-items:center;text-decoration:none">Answer</a></div>
+ ${mute ? '<button id="k3rs" style="margin-top:8px;width:100%;min-height:40px;border:0;background:none;color:#a5bdb2;font:inherit;font-size:14px;cursor:pointer">🔈 Tap for sound</button>' : ''}${off ? '<button id="k3rp" style="margin-top:4px;width:100%;min-height:40px;border:0;background:none;color:#7fe0b4;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer">🔔 Ring my phone even when K3 is closed</button>' : ''}`;
+ document.body.appendChild(d); ringOn(); const done = () => { ringOff(); d.remove() };
+ d.querySelector('#k3rn').onclick = () => { rung[c.id] = 1; done(); K3.call('k3call', '/no', { id: c.id }) }; d.querySelector('#k3ry').onclick = () => { rung[c.id] = 1; ringOff() };
+ const s = d.querySelector('#k3rs'); if (s) s.onclick = () => { wake(); s.remove(); setTimeout(ringOn, 80) };
+ const p = d.querySelector('#k3rp'); if (p) p.onclick = async () => { p.disabled = true; const r = await ring(); p.textContent = r.ok ? '🔔 Done. K3 calls will ring your phone.' : r.error } }
+setTimeout(ringing, 2500); setInterval(ringing, 6000); document.addEventListener('visibilitychange', () => { if (!document.hidden) ringing() });
 window.K3Pop = { ring, unring, check: () => check(true), need };
 setTimeout(check, 2500); setInterval(check, 30000); document.addEventListener('visibilitychange', () => { if (!document.hidden) check() });
 })();
