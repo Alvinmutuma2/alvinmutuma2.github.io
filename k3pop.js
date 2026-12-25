@@ -58,7 +58,8 @@ async function check(force) { if (document.hidden || !signed() || /^\/(join|desk
 // ---- nobody can call you on K3 while K3 is closed until this phone says yes to alerts, so ask once, kindly, and again in three days ----
 function calls(r) { const ios = /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone && !('PushManager' in window);
  if (!r.push && canRing() && Notification.permission === 'granted') { ring(); return } // the phone already said yes once: switch on quietly, no question
- if (canRing() && Notification.permission === 'default' && !S.autoAsk) return; // the first tap anywhere on K3 asks; this sheet is only the reminder
+ let worked = false; try { worked = !!localStorage.getItem('k3call.worked') } catch (e) {} if (!worked) return; // asked only once a K3 call has worked on both ends; K3 Call asks first, this sheet is the reminder
+ if (!S.callAsk) { S.callAsk = Date.now() + 3 * 864e5; save(); return }
  if (r.push || S.callAsk > Date.now() || !(canRing() || ios) || (window.Notification && Notification.permission === 'denied')) return;
  show(`<div class="k">📞 K3 Call</div><h3>Get K3 calls on this phone</h3><p>When someone on K3 calls you, your phone rings with their name and an Answer button, even when K3 is closed. Nights stay quiet for tasks, never for calls.</p>${ios ? '<p style="margin-top:8px">On iPhone: tap <b>Share</b>, then <b>Add to Home Screen</b>. Open K3 from there and tap the button below.</p>' : ''}<button class="o" data-p="on">🔔 Turn on call alerts</button><button data-p="x">Not now</button>`,
   async a => { if (a === 'x') { S.callAsk = Date.now() + 3 * 864e5; save(); return close() } const q = await ring(); if (!q.ok) return err(q.error); S.rang = 1; S.callAsk = Date.now() + 3650 * 864e5; save();
@@ -91,14 +92,10 @@ async function ringing() { if (document.hidden || !signed() || /^\/(join|desk|ca
  const s = d.querySelector('#k3rs'); if (s) s.onclick = () => { wake(); s.remove(); setTimeout(ringOn, 80) };
  const p = d.querySelector('#k3rp'); if (p) p.onclick = async () => { p.disabled = true; const r = await ring(); p.textContent = r.ok ? '🔔 Done. K3 calls will ring your phone.' : r.error } }
 setTimeout(ringing, 2500); setInterval(ringing, 6000); document.addEventListener('visibilitychange', () => { if (!document.hidden) ringing() });
-// ---- call alerts switch themselves on. Phones only show the "Allow" question after a tap, so K3 asks at your first tap on any K3 page,
-// and a phone that already allowed K3 is switched on with no question at all, and kept on once a day in case the phone dropped it. ----
-function auto() { if (!signed() || !canRing() || /^\/(join|desk)\b/.test(location.pathname)) return; const p = Notification.permission;
- if (p === 'granted') { if (!(S.renew > Date.now())) { S.renew = Date.now() + 864e5; save(); need().then(ring).then(r => { if (!r || !r.ok) { S.renew = 0; save() } }) } return }
- if (p !== 'default' || S.autoAsk > Date.now()) return;
- const tap = () => { removeEventListener('pointerdown', tap, true); if (!signed() || Notification.permission !== 'default') return;
-  Notification.requestPermission().then(a => { if (a === 'granted') { S.rang = 1; S.autoAsk = Date.now() + 3650 * 864e5; save(); ring() } else { S.autoAsk = Date.now() + 3 * 864e5; save() } }) };
- addEventListener('pointerdown', tap, true) }
+// ---- a phone that already allowed K3 is switched on with no question, and kept on once a day in case the phone dropped it.
+// Nobody is asked here: K3 Call asks after the first call that works on both ends. ----
+function auto() { if (!signed() || !canRing() || Notification.permission !== 'granted' || /^\/(join|desk)\b/.test(location.pathname) || S.renew > Date.now()) return;
+ S.renew = Date.now() + 864e5; save(); need().then(ring).then(r => { if (!r || !r.ok) { S.renew = 0; save() } }) }
 setTimeout(auto, 1500);
 window.K3Pop = { ring, unring, check: () => check(true), need, auto };
 setTimeout(check, 2500); setInterval(check, 30000); document.addEventListener('visibilitychange', () => { if (!document.hidden) check() });
