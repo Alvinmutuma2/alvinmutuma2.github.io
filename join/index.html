@@ -72,13 +72,13 @@ async function call(path,opt={}){
 
 function render(){
  let body='',title='K3',back=false,bar='';
- if(S.v==='pay'){body=`<div class="av">K3</div><h1>Speak to the K3nyan</h1><p class="sub">Pay KSh 1 once and choose a PIN. After that, this phone never asks you again.</p>
-  <div class="card"><div class="row"><span>One-time key</span><b>KSh 1</b></div><div class="sub" style="text-align:left">By M-Pesa. Never charged again.</div></div>
+ if(S.v==='pay'){body=`<div class="av">K3</div><h1>${S.member&&!S.gift?'Welcome back':'Speak to the K3nyan'}</h1><p class="sub">${S.gift?'Pay KSh 1 once for someone, and they are in K3 for good.':S.member?'You are already in K3. You paid your KSh 1 once and you never pay it again. Sign in with your number and PIN.':'Type your number. Already in K3? You go straight to sign in, with no payment.'}</p>
+  ${S.member&&!S.gift?'':`<div class="card"><div class="row"><span>New to K3: one-time key</span><b>KSh 1</b></div><div class="sub" style="text-align:left">Paid once by M-Pesa, ever. Members are never charged again.</div></div>`}
   <p class="sub" style="font-size:14px"><a href="/terms/" style="color:inherit">Rules and refunds</a> · <a href="/privacy/" style="color:inherit">What K3 knows about you</a></p>
   <label for="ph">${S.gift?'M-Pesa number that pays':'Your M-Pesa number'}</label><input id="ph" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXX" value="${esc(S.phone||'')}">
   ${S.gift?`<label for="fr">Number the key is for</label><input id="fr" inputmode="tel" placeholder="07XX XXX XXX" value="${esc(S.gfor||'')}">`:''}
-  <div class="err" id="err"></div><button class="b o" data-a="pay" id="go">${S.gift?'Pay KSh 1 for them':'K3 Pay · KSh 1'}</button>
-  <button class="b g" data-a="signin">Already joined? Sign in</button><button class="b g" data-a="gift">${S.gift?'It\'s for me':'Pay for someone else'}</button>
+  <div class="err" id="err"></div><button class="b o" data-a="pay" id="go">${S.gift?'Pay KSh 1 for them':S.member?'Sign in':'Continue'}</button>
+  ${S.member&&!S.gift?'':'<button class="b g" data-a="signin">Already joined? Sign in with your key</button>'}<button class="b g" data-a="gift">${S.gift?'It\'s for me':'Pay for someone else'}</button>
   <div style="height:18px"></div><button class="b gl" data-a="gopen">🌍 K3 Global · ${usd}</button><p class="gl-note">Outside Kenya? Pay by card in US dollars.</p>`}
  else if(S.v==='gpay'){back=true;title='K3 Global';body=`<div class="av" style="background:#0C2340;box-shadow:inset 0 -5px 0 #78BE20">🌍</div><h1>K3 Global</h1><p class="sub" id="seatline" style="color:#e8c26a"></p><p class="sub">For brands outside Kenya. One payment by bank wire. Once it lands, your key and green tick are issued.</p>
   <div class="card"><div class="row"><span>One-time key</span><b>${usd}</b></div><div class="sub" style="text-align:left">About KSh 129 million. Paid by bank wire, confirmed by the K3nyan.</div>
@@ -137,7 +137,7 @@ async function stk(){
 // the phone's own password manager holds the number and PIN: offered on the next sign-in, and signs in by itself when it can
 function keepPin(pin){try{if(!/^\d{4}$/.test(String(pin||''))||!window.PasswordCredential||!navigator.credentials)return;navigator.credentials.store(new PasswordCredential({id:S.phone,password:String(pin),name:'K3 · '+S.phone})).catch(()=>{})}catch(e){}}
 async function savedPin(){try{if(!window.PasswordCredential||!navigator.credentials||S.v!=='pin')return;const c=await navigator.credentials.get({password:true,mediation:'optional'});if(c&&c.password&&String(c.id).replace(/\s/g,'')===S.phone&&S.v==='pin'&&$('pn')&&!$('pn').value){$('pn').value=c.password;A.pinin()}}catch(e){}}
-async function route(){const {ok,j}=await idc('/start',{phone:S.phone});if(!ok){err(j.error||'Try again.');return false}if(j.member){S.v=j.pin?'pin':'signin';render();if(!j.pin)err('');else savedPin();return true}return false}
+async function route(){const {ok,j}=await idc('/start',{phone:S.phone});if(!ok){err(j.error||'Try again.');return false}if(j.member){S.member=true;save();S.v=j.pin?'pin':'signin';render();if(!j.pin)err('');else savedPin();return true}return false}
 async function seatLine(){fetch(API+'/seats').then(r=>r.json()).then(s=>{const el=$('seatline');if(el)el.innerHTML=s.firstOpen?'Platinum-gold ticks start at № 002':'You\'ll hold platinum-gold tick № '+String(Math.max(2,s.taken+1)).padStart(3,'0')}).catch(()=>{})}
 async function card(){
  const b=$('go');if(b){b.disabled=true;b.textContent='Opening card checkout…'}
