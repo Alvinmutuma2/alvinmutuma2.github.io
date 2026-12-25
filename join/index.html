@@ -97,10 +97,10 @@ function render(){
   <label for="kc">Enter your key</label><input id="kc" autocapitalize="characters" autocomplete="off" placeholder="${isGL()?'GL':'K3'}-XXXXXX" value="${esc(S.newkey||'')}">
   <div class="err" id="err"></div><button class="b o" data-a="enter" id="go">Enter K3</button></div></div>`}
  else if(S.v==='gift'){back=true;title='Key ready';const l='Your K3 key is '+S.newkey+'. Sign in at https://k3nya.com/join with your number, '+S.gfor+', and choose your own PIN.';body=`<div class="av" style="background:var(--ok)">✓</div><h1>${esc(S.gfor)} is in K3</h1><p class="sub">Send them their key. Once they choose a PIN, K3 gives them a new key that only they can see.</p><div class="key" style="text-align:center"><div class="c">${esc(S.newkey)}</div></div><a class="b o" target="_blank" rel="noopener" href="https://wa.me/254${esc(S.gfor.slice(1))}?text=${encodeURIComponent(l)}">Send it on WhatsApp</a><button class="b" data-a="back">Done</button>`}
- else if(S.v==='pin'){back=true;title='Welcome back';body=`<h1 style="margin-top:26px">Welcome back</h1><p class="sub">${esc(S.phone)} is already in K3. Type your 4-digit PIN.</p><label for="pn">K3 PIN</label><input id="pn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="font-size:28px;letter-spacing:.5em;text-align:center"><div class="err" id="err"></div><button class="b o" data-a="pinin" id="go">Sign in</button><button class="b g" data-a="bykey">Forgot it? Use my K3 key</button>`}
+ else if(S.v==='pin'){back=true;title='Welcome back';body=`<h1 style="margin-top:26px">Welcome back</h1><p class="sub">${esc(S.phone)} is already in K3. Type your 4-digit PIN.</p><input type="text" name="username" autocomplete="username" value="${esc(S.phone)}" readonly hidden><label for="pn">K3 PIN</label><input id="pn" name="password" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" style="font-size:28px;letter-spacing:.5em;text-align:center"><div class="err" id="err"></div><button class="b o" data-a="pinin" id="go">Sign in</button><button class="b g" data-a="bykey">Forgot it? Use my K3 key</button>`}
  else if(S.v==='signin'){back=true;title='Sign in';body=`<p class="sub" style="text-align:left;margin-top:18px">Use your K3 key once. Then choose a PIN, so you never need the key again. Paid from the M-Pesa menu? Use the M-Pesa code from the SMS.</p>
   <label for="ph">Your M-Pesa number (or K3 Global email)</label><input id="ph" placeholder="07XX XXX XXX or you@example.com" value="${esc(isGL()?S.email||'':S.phone||'')}">
-  <label for="kc">K3 key or M-Pesa receipt</label><input id="kc" autocapitalize="characters" placeholder="K3-XXXXXX or UL6AX5AN8C">
+  <label for="kc">K3 key or M-Pesa receipt <span class="sub">(have a PIN? leave this empty)</span></label><input id="kc" autocapitalize="characters" placeholder="K3-XXXXXX or UL6AX5AN8C">
   <div class="err" id="err"></div><button class="b o" data-a="login" id="go">Sign in</button>`}
  else if(S.v==='chat'){title='The K3nyan';
   const vc=S.verified?`<div class="vchip">${TICK}<span style="flex:1"><b>Verified · K3 Global</b><br><span class="sub">${S.brand?esc(S.brand.name)+' is listed on k3nya.com/brands':'Your brand isn\'t listed yet'}</span></span><button class="b" style="width:auto;margin:0;min-height:40px;padding:6px 12px" data-a="brandopen">${S.brand?'Edit':'List brand'}</button></div>`:'';
@@ -134,7 +134,10 @@ async function stk(){
   S.id=j.id;S.v='wait';render();watch()}
  catch(e){const m="Can't reach K3 right now. Check your internet.";if(S.v==='pay'){err(m);if(b){b.disabled=false;b.textContent='K3 Pay · KSh 1'}}else{S.v='fail';S.reason=m;render()}}}
 // a number that is already in K3 never pays again and is never sold a second key
-async function route(){const {ok,j}=await idc('/start',{phone:S.phone});if(!ok){err(j.error||'Try again.');return false}if(j.member){S.v=j.pin?'pin':'signin';render();if(!j.pin)err('');return true}return false}
+// the phone's own password manager holds the number and PIN: offered on the next sign-in, and signs in by itself when it can
+function keepPin(pin){try{if(!/^\d{4}$/.test(String(pin||''))||!window.PasswordCredential||!navigator.credentials)return;navigator.credentials.store(new PasswordCredential({id:S.phone,password:String(pin),name:'K3 · '+S.phone})).catch(()=>{})}catch(e){}}
+async function savedPin(){try{if(!window.PasswordCredential||!navigator.credentials||S.v!=='pin')return;const c=await navigator.credentials.get({password:true,mediation:'optional'});if(c&&c.password&&String(c.id).replace(/\s/g,'')===S.phone&&S.v==='pin'&&$('pn')&&!$('pn').value){$('pn').value=c.password;A.pinin()}}catch(e){}}
+async function route(){const {ok,j}=await idc('/start',{phone:S.phone});if(!ok){err(j.error||'Try again.');return false}if(j.member){S.v=j.pin?'pin':'signin';render();if(!j.pin)err('');else savedPin();return true}return false}
 async function seatLine(){fetch(API+'/seats').then(r=>r.json()).then(s=>{const el=$('seatline');if(el)el.innerHTML=s.firstOpen?'Platinum-gold ticks start at № 002':'You\'ll hold platinum-gold tick № '+String(Math.max(2,s.taken+1)).padStart(3,'0')}).catch(()=>{})}
 async function card(){
  const b=$('go');if(b){b.disabled=true;b.textContent='Opening card checkout…'}
@@ -146,7 +149,7 @@ function watch(){clearInterval(poll);let n=0;poll=setInterval(async()=>{n++;
  if(S.v!=='wait'){clearInterval(poll);return}
  if(n>40){clearInterval(poll);S.v='fail';S.reason=isGL()?'We could not confirm the card payment yet. If you were charged, sign in later with your email.':'No answer from M-Pesa. Try again.';render();return}
  try{const {j}=await call('/status?id='+encodeURIComponent(S.id));
-  if(j.status==='paid'&&j.code){clearInterval(poll);S.newkey=j.code;S.receipt=j.receipt;if(S.gift){S.v='gift';return render()}if(isGL()){S.v='key';return render()}await login(S.phone,{code:j.code});if(S.token&&window.K3){await K3.setPin();onward()}}
+  if(j.status==='paid'&&j.code){clearInterval(poll);S.newkey=j.code;S.receipt=j.receipt;if(S.gift){S.v='gift';return render()}if(isGL()){S.v='key';return render()}await login(S.phone,{code:j.code});if(S.token&&window.K3){keepPin(await K3.setPin());onward()}}
   else if(j.status==='failed'){clearInterval(poll);S.v='fail';S.reason=j.reason||'Payment not completed';render()}}catch(e){}},3000)}
 async function login(phone,proof){
  const {ok,j}=await call('/login',{body:Object.assign({phone},proof)});
@@ -178,13 +181,13 @@ const A={
   save();$('go').disabled=true;let r;try{r=await route()}catch(e){r=null}if(r)return;const g=$('go');if(g)g.disabled=false;if(r===null)return err("Can't reach K3 right now. Check your internet.");stk()},
  gift:()=>{S.gift=!S.gift;render()},
  bykey:()=>{S.v='signin';render()},
- pinin:async()=>{const b=$('go');b.disabled=true;const {ok,j}=await idc('/pin-login',{phone:S.phone,pin:$('pn').value});if(!ok){b.disabled=false;$('pn').value='';return err(j.error||'Try again.')}await enter(j);onward()},
+ pinin:async()=>{const b=$('go');b.disabled=true;const pin=$('pn').value;const {ok,j}=await idc('/pin-login',{phone:S.phone,pin});if(!ok){b.disabled=false;$('pn').value='';return err(j.error||'Try again.')}keepPin(pin);await enter(j);onward()},
  again:()=>{if(isGL()){S.v='gpay';render();return}S.v='wait';render();stk()},
  back:()=>{clearInterval(poll);if(S.v==='brand'){S.v='chat';render();return}if(S.v==='gift')S.gift=false;S.v=(S.v==='fail'&&isGL())?'gpay':'pay';render()},
  signin:()=>{S.v='signin';render()},
  login:()=>{const raw=$('ph').value.trim(),k=$('kc').value.trim().toUpperCase();const em=raw.includes('@');const p=em?raw.toLowerCase():raw.replace(/\s/g,'');
   if(em){if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(p))return err('Enter a valid email address');S.email=p;S.mode='global'}else{if(!/^0[17]\d{8}$/.test(p))return err('Enter a Safaricom number like 0712345678');S.phone=p;S.mode='kenya'}
-  if(!k)return err('Enter your K3 key or M-Pesa receipt');const m=k.replace(/\s/g,'').match(/^(K3|GL)-?([A-Z0-9]{6})$/);login(p,m?{code:m[1]+'-'+m[2]}:{receipt:k}).then(async()=>{if(!S.token||!window.K3)return;const r=await K3.call('k3id','/me');if(!r.error&&!r.pin){const ok=await K3.setPin({fresh:true});if(ok){try{const n=JSON.parse(localStorage.getItem(KEY));S.code=S.key=n.code}catch(e){}save();render()}}onward()})},
+  if(!k){if(em)return err('Enter your K3 key');return idc('/start',{phone:p}).then(({ok,j})=>{if(ok&&j.member&&j.pin){S.v='pin';render();savedPin()}else err(ok&&j.member?'Enter your K3 key or M-Pesa receipt. After this once, you choose a PIN.':'Enter your K3 key or M-Pesa receipt')})}const m=k.replace(/\s/g,'').match(/^(K3|GL)-?([A-Z0-9]{6})$/);login(p,m?{code:m[1]+'-'+m[2]}:{receipt:k}).then(async()=>{if(!S.token||!window.K3)return;const r=await K3.call('k3id','/me');if(!r.error&&!r.pin){const ok=await K3.setPin({fresh:true});if(ok){keepPin(ok);try{const n=JSON.parse(localStorage.getItem(KEY));S.code=S.key=n.code}catch(e){}save();render()}}onward()})},
  copy:()=>{const k=S.newkey;try{navigator.clipboard.writeText(k).then(()=>alertMsg('Key copied'),()=>alertMsg('Copy blocked: type it in'))}catch(e){alertMsg('Copy blocked: type it in')}},
  enter:()=>{const k=$('kc').value.trim().toUpperCase();if(!k)return err('Paste or type your key');if(k!==S.newkey)return err("That key doesn't match. Check it and try again");login(isGL()?S.email:S.phone,{code:k})},
  join:async()=>{const {ok}=await call('/join',{body:{}});if(ok){S.joined=true;render()}},

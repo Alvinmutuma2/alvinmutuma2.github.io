@@ -54,7 +54,7 @@ async function unring() { const reg = await navigator.serviceWorker.getRegistrat
 const busy = () => box || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') && document.activeElement.value || document.querySelector('.overlay,.gd:not([hidden]),#gd:not([hidden]),#k3tc,#kpI,dialog[open],[role=dialog]:not([hidden])');
 async function check(force) { if (document.hidden || !signed() || /^\/(join|desk|optimizer|talk|call)\b/.test(location.pathname) ) return; if (busy() && !force) { clearTimeout(check.t); check.t = setTimeout(check, 3000); return } await need();
  const r = await call('/next'); if (r.error || busy()) return; N = r; const here = (new URLSearchParams(location.search).get('j') || new URLSearchParams(location.search).get('n') || '').toUpperCase(), ok = id => !(S.later[id] > Date.now());
- const m = r.meets.find(x => ok('m' + x.id)); if (m) return meet(m); const o = r.offers.find(x => ok('o' + x.id) && x.code !== here); if (!o) return calls(r); if (o.status === 'new') call('/seen', { ids: [o.id] }); o.kind === 'stock' ? stock(o) : job(o) }
+ const m = r.meets.find(x => ok('m' + x.id)); if (m) return meet(m); const o = r.offers.find(x => ok('o' + x.id) && x.code !== here); if (!o) { if (await pinAsk()) return; return calls(r) } if (o.status === 'new') call('/seen', { ids: [o.id] }); o.kind === 'stock' ? stock(o) : job(o) }
 // ---- nobody can call you on K3 while K3 is closed until this phone says yes to alerts, so ask once, kindly, and again in three days ----
 function calls(r) { const ios = /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone && !('PushManager' in window);
  if (!r.push && canRing() && Notification.permission === 'granted') { ring(); return } // the phone already said yes once: switch on quietly, no question
@@ -97,6 +97,15 @@ setTimeout(ringing, 2500); setInterval(ringing, 6000); document.addEventListener
 function auto() { if (!signed() || !canRing() || Notification.permission !== 'granted' || /^\/(join|desk)\b/.test(location.pathname) || S.renew > Date.now()) return;
  S.renew = Date.now() + 864e5; save(); need().then(ring).then(r => { if (!r || !r.ok) { S.renew = 0; save() } }) }
 setTimeout(auto, 1500);
-window.K3Pop = { ring, unring, check: () => check(true), need, auto };
+// ---- one K3 PIN instead of the key: every member who signed in with the key is asked, on any K3 page, once a day until it is done ----
+// Each person picks their own 4 numbers. A PIN everyone shares would let anyone who knows a number into that account, so easy ones (1234, 0000, years) are refused.
+async function pinAsk() { if (S.pinOk || S.pinAsk > Date.now()) return false; S.pinAsk = Date.now() + 864e5; save();
+ const m = await K3.call('k3id', '/me'); if (!m || m.error) return false; if (m.pin) { S.pinOk = 1; save(); return false }
+ show('<div class="k">🔑 One step</div><h3>Choose your K3 PIN</h3><p>4 numbers you pick, so you never type your K3 key again. On any phone, sign in with your number and this PIN. It is not your M-Pesa PIN.</p><button class="o" data-p="y">Choose my PIN</button><button data-p="n">Later</button>',
+  async a => { close(); if (a !== 'y') return; const p = await K3.setPin(); if (p) { S.pinOk = 1; save(); keep(p) } }); return true }
+// the phone keeps the number and PIN in its own password manager (Google or Apple), and offers them on the next sign-in, on any phone signed in to that account
+async function keep(pin, phone) { try { const id = phone || (K3.savedPhone && K3.savedPhone()); if (!id || !/^\d{4}$/.test(String(pin)) || !window.PasswordCredential || !navigator.credentials) return;
+ await navigator.credentials.store(new PasswordCredential({ id, password: String(pin), name: 'K3 · ' + id })) } catch (e) {} }
+window.K3Pop = { ring, unring, check: () => check(true), need, auto, keep };
 setTimeout(check, 2500); setInterval(check, 30000); document.addEventListener('visibilitychange', () => { if (!document.hidden) check() });
 })();
