@@ -1,5 +1,5 @@
 /* HC as an app: always the newest page when there is internet, the last one when there is not. Only pages are kept, never anyone's records. */
-const C='hc-8',S=['/hc/','/hc/app.js','/hc/voice.js','/hc/fr.js','/hc/pdf.js','/hc/book.js','/hc/market/','/hc/market/app.js','/hc/hc.css','/k3.js','/k3app.js','/lib/qrcode.min.js'];
+const C='hc-9',S=['/hc/','/hc/app.js','/hc/voice.js','/hc/fr.js','/hc/pdf.js','/hc/book.js','/hc/market/','/hc/market/app.js','/hc/hc.css','/k3.js','/k3app.js','/lib/qrcode.min.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(S)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('hc-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;const k=u.origin+u.pathname;
