@@ -36,3 +36,4 @@ textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radi
 .ear{text-align:center;background:var(--soft);border-radius:18px;padding:22px 10px;margin:14px 0;min-height:150px;display:grid;place-content:center;gap:8px}.ear .hero{line-height:1.15}
 .pw{border-top:1px solid var(--line);padding:12px 0;margin-top:14px}.pr{display:grid;grid-template-columns:1fr 128px;gap:12px;align-items:center;margin-top:8px}.pr label{margin:0;font-size:16px}.pr input{margin:0;text-align:right;font-variant-numeric:tabular-nums}.ln{border:0;background:none;color:var(--gt);font:inherit;font-weight:600;padding:12px 0;min-height:46px;text-align:left}.cj{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}.cj .b{margin:0;width:auto}
 .fix .mut b{font-size:inherit;display:inline}
+.ib.fr{font-size:14px;font-weight:800}
