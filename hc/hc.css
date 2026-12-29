@@ -55,3 +55,8 @@ html[lang^=fr] .drv h1{font-size:min(13.5vw,84px)}
 .sw{display:flex;align-items:center;gap:8px;overflow-x:auto;margin:-6px -16px 14px;padding:4px 16px 10px;border-bottom:1px solid var(--line)}.sw span,.sw .c{flex:none;white-space:nowrap}
 
 .nl>:last-child{white-space:nowrap}
+
+/* the yard */
+.yh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.yh>b:first-child{font-size:20px}.yc .yh>b:last-child{font-size:30px}.yh small{font-size:15px;font-weight:500;color:var(--mut);margin-left:6px}
+.stw{display:grid;grid-template-columns:64px 1fr 64px;gap:10px;align-items:center;text-align:center}.stw .b{margin:0;font-size:24px}.stw>b{font-size:30px}
+.cpy{display:grid;justify-items:start;justify-content:start;text-align:left;padding:12px 18px;height:auto}.cpy small{display:block;font-weight:400;font-size:15px;opacity:.85;margin-top:2px}[hidden]{display:none!important}
