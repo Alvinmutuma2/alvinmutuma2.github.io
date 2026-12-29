@@ -43,6 +43,7 @@ p{margin:0}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .row:first-child{border-top:0}
 .tag{font-size:12px;border-radius:999px;padding:2px 9px;border:1px solid var(--line);white-space:nowrap}
+.note .tag{white-space:normal}
 .tag.good{color:var(--good);border-color:currentColor}.tag.warn{color:var(--warn);border-color:currentColor}.tag.bad{color:var(--bad);border-color:currentColor}.tag.acc{background:var(--acc);color:#fff;border-color:var(--acc)}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:8px 12px;min-height:44px;font-size:14px}
@@ -95,6 +96,10 @@ const P=[
 ];
 const INSTORE=[{id:'tomato',brand:'Loose',name:'Tomatoes',size:'1 kg',cat:'Fresh',ws:60,instore:1},{id:'sukuma',brand:'Loose',name:'Sukuma',size:'1 bunch',cat:'Fresh',ws:15,instore:1}];
 const ALL=P.concat(INSTORE);
+// kg, and bag space in units (a small bag holds 4 units)
+const WT={mumias:[1,2],kabras:[1,2],kavagara:[2,3],jogoo:[2,3],pwani:[1,2],kensalt:[1,1],brook:[0.5,1],ketepa:[0.25,1],menengai:[1,2],vaseline:[0.25,1],kgas:[12,0],keringet:[19,0],tomato:[1,2],sukuma:[0.5,2]};
+const BAGS=[['small bag',4,10],['medium bag',10,20],['large bag',20,50],['heavy-duty sack',40,200]];
+const HOURS={s5:[0,24],s7:[8,19],s8:[8,19],s9:[7,20]};
 const MK={mumias:'Mumias Sugar',kabras:'Kabras Sugar',kavagara:'Kavagara Millers',jogoo:'Jogoo Millers',pwani:'Pwani Oil',kensalt:'Kensalt',brookside:'Brookside Dairy',ketepa:'Ketepa',menengai:'Menengai Soap',vaseline:'Vaseline',kgas:'K-Gas',keringet:'Keringet'};
 const prod=id=>ALL.find(p=>p.id===id);
 const label=p=>p.instore?p.name+' '+p.size:p.brand+' '+p.name.toLowerCase()+' '+p.size;
@@ -118,12 +123,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const now=()=>Date.now();
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 
+function daysFrom(n){const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function satAgo(n){const d=new Date();d.setDate(d.getDate()-((d.getDay()+1)%7)-7*(n-1));d.setHours(10,0,0,0);return d.getTime()}
 function fresh(){
  const ws={};P.forEach(p=>ws[p.id]=p.ws);INSTORE.forEach(p=>ws[p.id]=p.ws);
  const shops=SHOPDEF.map(([id,name,kind,dist,mu,items,share],i)=>{
   const items2={};items.forEach((pid,j)=>{const w=ws[pid];items2[pid]={price:r5(w*(1+mu+((i*7+j*3)%9-4)/100)),cost:w,qty:6+((i*5+j*11)%22),reorder:5};});
-  return {id,name,kind,dist,items:items2,share,wallet:kind==='gas'?0:3000,parcels:kind!=='gas',errands:true};
+  return {id,name,kind,dist,items:items2,share,wallet:kind==='gas'?0:3000,parcels:kind!=='gas',errands:true,hours:HOURS[id]||[7,21]};
  });
  const s1=shops[0];s1.items.mumias.qty=4;s1.items.pwani.qty=3;s1.items.brook.qty=14;shops[2].items.brook.qty=2;
  return {v:1,role:'shopper',tab:{shopper:'list',shop:'today',agent:'shops',brand:'prices'},tour:0,tourDone:false,
@@ -139,7 +145,7 @@ function fresh(){
   asked:[{shop:'s1',text:'Kensalt salt 1 kg',pid:'kensalt',n:4,status:'open'},{shop:'s1',text:'Omo washing powder 1 kg',pid:null,n:2,status:'open'}],
   deni:[{id:'d1',shop:'s1',name:'Mzee Otieno',amt:640,paid:false,k3:false},{id:'d2',shop:'s1',name:'Alice (K3)',amt:300,paid:false,k3:false}],
   alerts:[],approvals:[],restock:[],ads:{kabras:true},adViews:0,
-  closed:[],cart:[],cartWho:'Walk-in',cartOther:'',seal:0,priceLog:[],
+  closed:[],cart:[],cartWho:'Walk-in',cartOther:'',seal:0,priceLog:[],when:'now',whenOther:'',rain:false,runners:3,ownBag:false,k3margin:0.2,quote:'',auth:{mode:'finger',hash:null,other:''},pending:null,moves:[],batches:[{pid:'brook',qty:6,exp:daysFrom(9)},{pid:'ketepa',qty:4,exp:daysFrom(40)}],rcpt:'',rcptRows:null,rcptPhoto:'',
   past:[0,1,2,3].map(n=>({t:satAgo(n+1),items:[['mumias','kavagara','pwani','brook'],['mumias','kavagara','kensalt','ketepa'],['kavagara','pwani','brook','menengai'],['mumias','kavagara','brook','kgas']][n]})),
   popular:{jogoo:42,kavagara:37,mumias:33,brook:30,kabras:24,pwani:21,kensalt:19,ketepa:15,menengai:12,vaseline:9,kgas:8,keringet:6},
   circle:{name:'Kamakis shops circle',members:['s1','s3','s4','s6'],joined:true,friends:{s3:true,s4:false,s6:false},monthly:500,pot:1500,paid:{s1:false,s3:true,s4:true,s6:false},turn:'s4',log:[]}};
@@ -175,27 +181,59 @@ function area(pid,except){
 function suggest(pid,except){const w=S.ws[pid],a=area(pid,except);const base=a?a.med:w*1.22;return r5(Math.max(w*1.12,Math.min(base,w*1.32)))}
 function fair(pid,s){const a=area(pid,s.id);if(!a)return true;return s.items[pid].price<=Math.max(a.med*1.05,a.min)}
 
+/* ---------------- time, errands and bags ---------------- */
+function hourNow(){if(S.when==='now')return new Date().getHours();if(S.when==='other'){const h=parseInt(S.whenOther,10);return h>=0&&h<24?h:new Date().getHours()}return +S.when}
+const isOpen=(s,h)=>{const[a,b]=s.hours||[7,21];return h>=a&&h<b};
+function timeMult(h){if(h<6||h>=20)return[1.4,'night, for safety'];if(h<9)return[1,'morning'];if(h<16)return[0.9,'quiet hours'];return[1.2,'evening rush']}
+function errandCost(o){
+ const walkLines=o.lines.filter(l=>!l.missing&&!prod(l.pid).deliv),stops=Math.max(1,o.stops.length);
+ const far=o.stops.length?Math.max(...o.stops.map(i=>shop(i).dist)):0,routeM=2*far+150*(stops-1),km=routeM/1000;
+ const kg=walkLines.reduce((a,l)=>a+(WT[l.pid]||[1])[0],0);
+ const boda=km>2,minutes=(boda?km/0.4:routeM/80)+5*stops,transport=boda?Math.round(50+30*km):0;
+ const timePay=Math.round(minutes*2),load=Math.round(Math.max(0,kg-5)*5),extra=20*(stops-1);
+ const base=Math.max(60,timePay+transport+load+extra);
+ const h=hourNow(),[tm,tl]=timeMult(h),rm=S.rain?1.2:1,av=S.runners<=0?0:S.runners===1?1.15:S.runners===2?1:0.95;
+ const runner=av?r5(Math.min(base*1.5,base*tm*rm*av)):0,k3=r5(runner*S.k3margin),fee=runner+k3;
+ const own=Math.round(((boda?km/0.4:routeM/80)+5*stops)*S.tv+(boda?50+30*km:0)+(kg>8?50:0));
+ const bodaQuote=r5(50+30*Math.max(km/2,0.5)+30);
+ const pct=o.goods?fee/o.goods:1;
+ const worth=av&&(fee<=own||own>=150||kg>8)&&pct<=0.15;
+ const topUp=av&&pct>0.15?Math.ceil(fee/0.15-o.goods):0;
+ return {fee,runner,k3,base,timePay,transport,load,extra,minutes:Math.round(minutes),km:Math.round(km*10)/10,kg:Math.round(kg*10)/10,tm,tl,rm,av,own,bodaQuote,pct,worth,topUp,available:!!av};
+}
+function bagsFor(units){ // cheapest mix of bags for this many units
+ if(units<=0)return{cost:0,list:[]};const best=[{cost:0,list:[]}];
+ for(let u=1;u<=units;u++){let b=null;for(const[n,cap,pr]of BAGS){const prev=best[Math.max(0,u-cap)];const c=prev.cost+pr;if(!b||c<b.cost)b={cost:c,list:prev.list.concat(n)}}best[u]=b}
+ return best[units];
+}
+function bagLines(o){
+ if(S.ownBag&&S.mode==='pickup')return{cost:0,text:'Your own bag'};
+ const per={};o.lines.filter(l=>!l.missing&&!prod(l.pid).deliv).forEach(l=>{const k=l.via||l.shop;per[k]=(per[k]||0)+(WT[l.pid]||[1,2])[1]});
+ let cost=0;const parts=[];Object.entries(per).forEach(([k,u])=>{const b=bagsFor(u);cost+=b.cost;const c={};b.list.forEach(n=>c[n]=(c[n]||0)+1);parts.push(shop(k).name+': '+Object.entries(c).map(([n,q])=>q+' '+n+(q>1?'s':'')).join(', '))});
+ return{cost,text:parts.join(' · ')||'No bags needed'};
+}
 /* ---------------- planning Alice's basket ---------------- */
 function plans(){
  const want=S.list.map(prod).filter(Boolean);
  const walk=want.filter(p=>!p.deliv),deliv=want.filter(p=>p.deliv);
  const alt=p=>S.strict?[p.id]:P.filter(q=>q.cat===p.cat).map(q=>q.id);
  const best=(s,p)=>{let b=null;for(const id of alt(p)){const it=s.items[id];if(it&&it.qty>0&&(!b||it.price<b.price))b={pid:id,price:it.price,shop:s.id}}return b};
- const shopsWalk=S.shops.filter(s=>['duka','hub','beauty'].includes(s.kind));
- const dl=deliv.map(p=>{let b=null;S.shops.forEach(s=>{const x=best(s,p);if(x&&(!b||x.price<b.price))b=x});return b||{pid:p.id,missing:true}});
+ const H=hourNow(),open=S.shops.filter(s=>isOpen(s,H));
+ const shopsWalk=open.filter(s=>['duka','hub','beauty'].includes(s.kind));
+ const dl=deliv.map(p=>{let b=null;open.forEach(s=>{const x=best(s,p);if(x&&(!b||x.price<b.price))b=x});return b||{pid:p.id,missing:true}});
  const mins=d=>d*2/80;
  const out=[];
  // one stop
  shopsWalk.forEach(s=>{const ls=walk.map(p=>best(s,p));if(ls.every(Boolean))out.push({type:'One stop',stops:[s.id],lines:ls,walk:mins(s.dist)})});
  // hub: one pickup, partner shops fill gaps
- S.shops.filter(s=>s.kind==='hub').forEach(h=>{const ls=walk.map(p=>{const b=best(h,p);if(b)return b;let x=null;S.shops.filter(o=>o.share&&o.id!==h.id).forEach(o=>{const y=best(o,p);if(y&&(!x||y.price<x.price))x=Object.assign(y,{via:h.id})});return x});
+ open.filter(s=>s.kind==='hub').forEach(h=>{const ls=walk.map(p=>{const b=best(h,p);if(b)return b;let x=null;open.filter(o=>o.share&&o.id!==h.id).forEach(o=>{const y=best(o,p);if(y&&(!x||y.price<x.price))x=Object.assign(y,{via:h.id})});return x});
   out.push({type:'Hub pickup',stops:[h.id],lines:ls.map((l,i)=>l||{pid:walk[i].id,missing:true}),walk:mins(h.dist)})});
  // cheapest split
  const ls=walk.map(p=>{let b=null;shopsWalk.forEach(s=>{const x=best(s,p);if(x&&(!b||x.price<b.price))b=x});return b||{pid:p.id,missing:true}});
  const st=[...new Set(ls.filter(l=>!l.missing).map(l=>l.shop))];
  out.push({type:'Cheapest, several stops',stops:st,lines:ls,walk:st.length?mins(Math.max(...st.map(i=>shop(i).dist)))+(st.length-1)*3:0});
  out.forEach(o=>{o.lines=o.lines.concat(dl);o.goods=o.lines.filter(l=>!l.missing).reduce((t,l)=>t+l.price,0);o.missing=o.lines.filter(l=>l.missing).length;
-  o.errand=100+30*Math.max(0,o.stops.length-1);o.escrow=Math.ceil(o.goods*0.01);o.score=o.goods+o.walk*S.tv+o.missing*5000;
+  o.er=errandCost(o);o.errand=o.er.fee;o.escrow=Math.ceil(o.goods*0.01);o.score=o.goods+o.walk*S.tv+o.missing*5000;
   o.key=o.type+':'+o.stops.join(',')});
  out.sort((a,b)=>a.score-b.score);
  const seen=new Set();return out.filter(o=>{if(seen.has(o.key))return false;seen.add(o.key);return true}).slice(0,4);
@@ -212,7 +250,7 @@ function pairs(){const past=S.past||[],c={};past.forEach(b=>{if(b.items.some(i=>
 const ROLES=[['shopper','Shopper: Alice'],['shop',"Shop: Mama Njeri's"],['agent','Agent: Kevin'],['brand','Brand on Viwanda']];
 const TABS={
  shopper:[['list','My list'],['compare','Compare shops'],['pay','Checkout'],['orders','My orders'],['habits','Habits'],['money','My money']],
- shop:[['today','Today'],['till','Till'],['stock','Stock'],['prices','Prices'],['orders','Online orders'],['asked','Asked for'],['deni','Deni'],['close','Close the day'],['circle','Circle of shops'],['eshop','Online shop']],
+ shop:[['today','Today'],['till','Till'],['stockin','Stock in'],['stock','Stock'],['prices','Prices'],['orders','Online orders'],['asked','Asked for'],['deni','Deni'],['close','Close the day'],['circle','Circle of shops'],['eshop','Online shop']],
  agent:[['shops','My shops'],['approvals','Price requests']],
  brand:[['prices','Prices'],['demand','Demand'],['orders','Orders from shops'],['ads','Ads']]
 };
@@ -225,7 +263,7 @@ function render(){
  const tabs='<nav class="tabs" aria-label="Sections">'+TABS[S.role].map(([k,l])=>`<button data-act="tab" data-v="${k}" ${t===k?'aria-current="page"':''}>${l}${badge(S.role,k)}</button>`).join('')+'</nav>';
  const V={shopper:vShopper,shop:vShop,agent:vAgent,brand:vBrand}[S.role]||vShopper;
  document.getElementById('app').innerHTML='<p class="demo">Sample street: these shops, prices and people are made up so you can try every step. No money moves here. For real shops near you, use <a href="/list/">K3 List</a>; for your real shop book, <a href="/Polaris-Pro/">Polaris Pro</a>.</p>'+tabs+V(t);
- renderTour();save();
+ renderTour();renderCode();save();
 }
 function badge(role,k){
  let n=0;
@@ -262,34 +300,43 @@ function vShopper(t){
   const pl=plans(),now0=nearestPlan();
   const head='<tr><th class="name">Shop</th><th>Distance</th>'+want.map(p=>`<th>${esc(p.brand)}<br><span class="note">${esc(p.size)}</span></th>`).join('')+'<th>Has</th></tr>';
   const lowest=want.map(p=>Math.min(...S.shops.filter(s=>s.items[p.id]&&s.items[p.id].qty>0).map(s=>s.items[p.id].price)));
-  const rows=sh.sort((a,b)=>a.dist-b.dist).map(s=>`<tr><td class="name">${esc(s.name)}${s.kind==='hub'?' <span class="tag">Hub</span>':''}</td><td class="num">${s.dist} m</td>`+want.map((p,i)=>{const it=s.items[p.id];if(!it)return'<td class="note">none</td>';if(!it.qty)return'<td class="note">sold out</td>';return `<td class="num ${it.price===lowest[i]?'best':''}">${it.price}${fair(p.id,s)?'':' <span class="tag warn">high</span>'}</td>`}).join('')+`<td class="num">${want.filter(p=>s.items[p.id]&&s.items[p.id].qty).length}/${want.length}</td></tr>`).join('');
+  const H=hourNow();const rows=sh.sort((a,b)=>a.dist-b.dist).map(s=>`<tr><td class="name">${esc(s.name)}${s.kind==='hub'?' <span class="tag">Hub</span>':''}${isOpen(s,H)?'':' <span class="tag bad">closed</span>'}</td><td class="num">${s.dist} m</td>`+want.map((p,i)=>{const it=s.items[p.id];if(!it)return'<td class="note">none</td>';if(!it.qty)return'<td class="note">sold out</td>';return `<td class="num ${it.price===lowest[i]?'best':''}">${it.price}${fair(p.id,s)?'':' <span class="tag warn">high</span>'}</td>`}).join('')+`<td class="num">${want.filter(p=>s.items[p.id]&&s.items[p.id].qty).length}/${want.length}</td></tr>`).join('');
   return who('The best way to get Alice\u2019s list','Every K3 shop within reach, with their own prices. Green is the lowest. K3 weighs price, walking and stops.')+
   (ad?`<div class="card" style="flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap"><div><span class="tag">Ad</span> <b>${esc(label(ad))}</b><p class="note">From ${esc(MK[ad.mk])} on Viwanda. Sealed, at K3 shops near you.</p></div><button class="ghost" data-act="swapAd" data-v="${ad.id}">Try it instead</button></div>`:'')+
-  `<section class="card"><h2>Prices near Alice</h2><div class="scroll"><table>${head}${rows}</table></div></section>
+  `<section class="card"><h2>When and how</h2><div class="chips">${[['now','Now'],['7','7 am'],['12','Noon'],['18','6 pm'],['21','9 pm'],['other','Other time']].map(([v,l])=>`<button class="chip" data-act="when" data-v="${v}" aria-pressed="${S.when===v}">${l}</button>`).join('')}</div>
+   ${S.when==='other'?`<label class="f">Hour, 0 to 23<input id="whenOther" inputmode="numeric" value="${esc(S.whenOther)}"></label><button class="ghost" data-act="whenOther">Use this time</button>`:''}
+   <div class="chips"><button class="chip" data-act="rain" aria-pressed="${S.rain}">${S.rain?'Raining':'Not raining'}</button><span class="chip">Runners near you: <b class="num">&nbsp;${S.runners}</b></span><button class="ghost" data-act="runners" data-v="-1" aria-label="Fewer runners">−</button><button class="ghost" data-act="runners" data-v="1" aria-label="More runners">+</button></div>
+   <label class="f">Another delivery service quoted you (optional, KSh)<input id="quote" inputmode="numeric" value="${esc(S.quote)}" data-in="quote"></label>
+   <p class="note">Shopping at ${H}:00. Only shops open then are used. Runner prices move with the time of day, rain and how many runners are free.</p></section>
+  <section class="card"><h2>Prices near Alice</h2><div class="scroll"><table>${head}${rows}</table></div></section>
   <section class="card"><h2>K3's plans for this list</h2><p class="note">Today without K3: nearest shops and Pochi = ${money(now0.goods+now0.fees)} across ${now0.stops} stops.</p>
   <div class="grid">${pl.map((o,i)=>`<div class="card" style="background:var(--card2)"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>${o.type}</h3>${i===0?'<span class="tag good">Best</span>':''}</div>
    <p class="sub">${esc(o.stops.map(x=>shop(x).name).join(', ')||'No shop')}</p><b class="num" style="font-size:24px">${money(o.goods)}</b>
    <p class="note">Walk about ${Math.round(o.walk)} min · ${o.stops.length} stop${o.stops.length===1?'':'s'}${o.missing?` · <span class="tag bad">${o.missing} not found</span>`:''}${o.lines.some(l=>l.via)?' · partner shops fill gaps':''}</p>
-   <p class="note">Errand instead: +${money(o.errand)} runner, +${money(o.escrow)} escrow</p>
-   <div class="actions"><button class="go" data-act="pickPlan" data-v="${i}" data-m="pickup">Pick up</button><button class="ghost" data-act="pickPlan" data-v="${i}" data-m="errand">Send a runner</button></div></div>`).join('')}</div>
+   ${o.er.available?`<p class="note">Runner: ${money(o.errand)} (${o.er.km} km, ${o.er.kg} kg, ${o.er.minutes} min, ${o.er.tl}${S.rain?', rain':''}) + ${money(o.escrow)} escrow. Going yourself costs you about ${money(o.er.own)} in time${o.er.km>2?' and fare':''}.${S.quote?` Other service: ${money(+S.quote)}.`:''}</p>
+   <p class="note">${o.er.worth?'<span class="tag good">A runner makes sense</span>':o.er.topUp?`<span class="tag">Add ${money(o.er.topUp)} more to the basket and a runner makes sense</span>`:'<span class="tag">Picking up is better</span>'}</p>`:'<p class="note"><span class="tag bad">No runner free right now</span></p>'}
+   <div class="actions"><button class="go" data-act="pickPlan" data-v="${i}" data-m="pickup">Pick up</button><button class="${o.er.worth?'go':'ghost'}" data-act="pickPlan" data-v="${i}" data-m="errand" ${o.er.available?'':'disabled'}>Send a runner</button></div></div>`).join('')}</div>
    <p class="note">Gas and water are delivered by the seller with the best price. Prices in this demo are made up.</p></section>`;
  }
  if(t==='pay'){
   const o=S.plan;if(!o)return who('Checkout','Choose a plan on Compare shops first.')+'<button class="go" data-act="tab" data-v="compare">Compare shops</button>';
-  const extra=S.mode==='errand'?o.errand+o.escrow:0;const amt=o.goods+extra;const rs=routes(amt);const ch=rs.find(r=>r.k===S.payKey&&r.ok)||cheapest(rs);
+  const bg=bagLines(o);const extra=(S.mode==='errand'?o.errand+o.escrow:0)+bg.cost;const amt=o.goods+extra;const rs=routes(amt);const ch=rs.find(r=>r.k===S.payKey&&r.ok)||cheapest(rs);
   const base=pochi(o.goods)+(S.mode==='errand'?o.errand:0);const saved=Math.max(0,pochi(o.goods)-ch.charge);
   return who('One tap to pay',`${o.type} · ${S.mode==='errand'?'a runner brings it':'Alice picks up'}`)+
   `<div class="grid"><section class="card"><h2>The bill</h2>${o.lines.map(l=>{const p=prod(l.pid);return `<div class="row"><span>${esc(label(p))}${l.missing?' <span class="tag bad">not found</span>':''}<br><span class="note">${l.missing?'Added to shops\u2019 Asked for list':esc(shop(l.shop).name)+(l.via?' via '+esc(shop(l.via).name):'')}</span></span><span class="num">${l.missing?'—':money(l.price)}</span></div>`}).join('')}
+   <div class="row"><span>Carrier bags<br><span class="note">${esc(bg.text)}</span></span><span class="num">${money(bg.cost)}</span></div>
+   ${S.mode==='pickup'?`<button class="chip" data-act="ownBag" aria-pressed="${S.ownBag}">${S.ownBag?'I bring my own bag':'I\u2019ll bring my own bag'}</button>`:''}
+   ${S.mode==='errand'?`<details><summary>How the runner price is made</summary><div class="row"><span>Time, ${o.er.minutes} min at KSh 2 a minute</span><span class="num">${money(o.er.timePay)}</span></div>${o.er.transport?`<div class="row"><span>Boda, ${o.er.km} km</span><span class="num">${money(o.er.transport)}</span></div>`:''}<div class="row"><span>Weight, ${o.er.kg} kg (KSh 5 a kg over 5 kg)</span><span class="num">${money(o.er.load)}</span></div><div class="row"><span>Extra stops</span><span class="num">${money(o.er.extra)}</span></div><div class="row"><span>${o.er.tl} ×${o.er.tm}${S.rain?', rain ×1.2':''}, runners ×${o.er.av}</span><span class="num">${money(o.er.runner)} to the runner</span></div><div class="row"><span>K3 share</span><span class="num">${money(o.er.k3)}</span></div></details>`:''}
    ${S.mode==='errand'?`<div class="row"><span>Runner (${o.stops.length} stop${o.stops.length===1?'':'s'})</span><span class="num">${money(o.errand)}</span></div><div class="row"><span>Escrow, 1% (held until your code)</span><span class="num">${money(o.escrow)}</span></div>`:''}
    <div class="row"><b>Goods and services</b><b class="num">${money(amt)}</b></div><p class="note">Prices are locked when you approve. A shop can't change them without asking you.</p></section>
   <section class="card"><h2>Pay with</h2>${rs.map(r=>`<button class="chip" style="display:flex;justify-content:space-between;width:100%;border-radius:12px;${r.ok?'':'opacity:.55'}" data-act="payKey" data-v="${r.k}" aria-pressed="${ch.k===r.k}" ${r.ok?'':'disabled'}><span>${r.label}${r.why?' · '+r.why:''}${cheapest(rs).k===r.k?' · cheapest':''}</span><span class="num">fee ${money(r.charge)}</span></button>`).join('')}
    <p class="note">Same shopping on M-PESA alone (Pochi): fee ${money(pochi(o.goods))}. K3 promise: never more than that, minus a shilling.</p>
    <label class="chip" style="display:flex;gap:10px;align-items:center;border-radius:12px"><input type="checkbox" id="jarBox" data-in="jar" ${S.saveToJar?'checked':''} style="min-height:auto;width:22px;height:22px"> Put what I save (${money(saved)}) in my "${esc(S.alice.goal.name)}" jar</label>
    <div class="hero"><span class="sub">Alice pays</span><b class="big num">${money(amt+ch.charge)}</b><span class="sub">You save ${money(saved)} on fees${S.mode==='pickup'?'':''}</span></div>
-   <button class="go" data-act="approve">Approve with fingerprint</button><button class="ghost" data-act="tab" data-v="compare">Back to plans</button></section></div>`;
+   <button class="go" data-act="approve">${authLabel()}</button><button class="ghost" data-act="tab" data-v="compare">Back to plans</button></section></div>`;
  }
  if(t==='orders'){
-  const reqs=al.requests.map(r=>`<div class="card"><h3>${esc(shop(r.shop).name)} is asking ${money(r.amt)}</h3><p class="note">${esc(r.desc)}</p><div class="actions"><button class="go" data-act="reqPay" data-v="${r.id}">Approve with fingerprint</button><button class="ghost" data-act="reqNo" data-v="${r.id}">Decline</button></div></div>`).join('');
+  const reqs=al.requests.map(r=>`<div class="card"><h3>${esc(shop(r.shop).name)} is asking ${money(r.amt)}</h3><p class="note">${esc(r.desc)}</p><div class="actions"><button class="go" data-act="reqPay" data-v="${r.id}">${authLabel()}</button><button class="ghost" data-act="reqNo" data-v="${r.id}">Decline</button></div></div>`).join('');
   const os=S.orders.slice().reverse().map(o=>{const st=orderStep(o);return `<section class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>${o.type} · ${money(o.total)}</h3><span class="tag ${st.n>=3?'good':''}">${st.label}</span></div>
    ${['Paid','Packed and sealed','Ready'+(o.mode==='errand'?' / with runner':''),'Collected'].map((x,i)=>`<div class="step"><span class="dot ${st.n>i?'on':''}">${i+1}</span>${x}</div>`).join('')}
    ${o.mode==='errand'?'<p class="note">Runner: Brian, certified in person by K3. He never carries money: each shop is paid from escrow the moment he collects.</p>':''}
@@ -325,6 +372,9 @@ function vShopper(t){
   <section class="card"><h2>Items now, pay later</h2><p class="num">${money(c.used)} used of ${money(c.limit)}</p><div class="barw"><i style="width:${c.used/c.limit*100}%"></i></div>
    <p class="note">Borrow items, not cash: sealed goods from K3 shops, paid at month end. It can never be taken out as money. Your limit comes from ${al.rentOnTime} months of rent paid on time (RentPay) and ${c.onTime} on-time months here, and each on-time month adds KSh 500, up to KSh 10,000. The shop is paid at once; K3 carries the risk. Fee 1%.</p>
    <button class="go" data-act="repay" ${c.used&&al.balance>=c.used?'':'disabled'}>Repay ${money(c.used)} from balance</button></section>
+  <section class="card"><h2>How I approve payments</h2><div class="chips">${[['finger','Fingerprint'],['digits','4 digits'],['letters','4 letters'],['other','Other']].map(([k,l])=>`<button class="chip" data-act="authMode" data-v="${k}" aria-pressed="${S.auth.mode===k}">${l}</button>`).join('')}</div>
+   ${S.auth.mode==='digits'||S.auth.mode==='letters'?`<label class="f">Choose ${S.auth.mode==='digits'?'4 digits':'4 letters'}${S.auth.hash?' (a code is set; type a new one to change it)':''}<input id="newCode" maxlength="4" autocomplete="off" ${S.auth.mode==='digits'?'inputmode="numeric"':'autocapitalize="characters"'}></label><button class="go" data-act="saveCode">Save my code</button><p class="note">Letters are easy to remember as a word, like ${S.auth.mode==='letters'?'NJRI':'a date'}. K3 keeps only a scrambled copy.</p>`:''}
+   ${S.auth.mode==='other'?`<label class="f">What would you prefer?<input id="authOther" value="${esc(S.auth.other)}" placeholder="e.g. a pattern"></label><button class="ghost" data-act="authOther">Send to K3</button><p class="note">Until then, fingerprint is used.</p>`:''}</section>
   <section class="card"><h2>Where the money went</h2>${Object.entries(cats).map(([k,v])=>`<div><div style="display:flex;justify-content:space-between"><span>${k}</span><span class="num">${money(v)}</span></div><div class="barw"><i style="width:${v/mx*100}%"></i></div></div>`).join('')}</section></div>`;
  }
 }
@@ -364,6 +414,24 @@ function vShop(t){
    ${S.cartWho==='Other'?`<label class="f">Customer name<input id="cartOther" value="${esc(S.cartOther)}" placeholder="Name for deni"></label>`:''}
    <div class="actions"><button class="go" data-act="sell" data-v="cash" ${cart.length?'':'disabled'}>Cash</button><button class="go" data-act="sell" data-v="k3" ${cart.length?'':'disabled'}>${S.cartWho==='Alice (K3)'?'Request on Alice\u2019s phone':'K3 (customer scans)'}</button><button class="ghost" data-act="sell" data-v="deni" ${cart.length&&S.cartWho!=='Walk-in'?'':'disabled'}>Deni</button><button class="ghost" data-act="sell" data-v="credit" ${cart.length&&S.cartWho==='Alice (K3)'?'':'disabled'}>Items now, pay later (you're paid now)</button></div>
    <p class="note">Deni needs a name. Items now, pay later is for qualified K3 members: you are paid now and K3 collects at month end.</p></section></div>`;
+ }
+ if(t==='stockin'){
+  const rows=S.rcptRows,soon=(S.batches||[]).filter(b=>b.qty>0&&b.exp&&(new Date(b.exp)-new Date())/864e5<=14);
+  const opts=pid=>`<option value="">Not on my shelf yet</option>`+P.map(p=>`<option value="${p.id}" ${p.id===pid?'selected':''}>${esc(label(p))}</option>`).join('');
+  return who('Stock in','A delivery, a receipt or a count. Each one becomes stock lines that the till, online orders and the day\u2019s close all read.')+
+  `<div class="grid"><section class="card"><h2>From a receipt</h2>
+   <label class="f">Photo of the receipt (kept as proof)<input type="file" accept="image/*" id="rcptFile" data-in="photo"></label>${S.rcptPhoto?`<p class="note">Kept: ${esc(S.rcptPhoto)}</p>`:''}
+   <label class="f">The lines, one per item: qty x item @ cost each<textarea id="rcpt" rows="5" style="background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;color:inherit" data-in="rcpt">${esc(S.rcpt)}</textarea></label>
+   <div class="actions"><button class="ghost" data-act="rcptSample">Use a sample receipt</button><button class="go" data-act="rcptRead">Read the lines</button></div>
+   <p class="note">In Polaris Pro, Claude reads the photo into these lines for you to check. Here you type them or use the sample.</p></section>
+  ${rows?`<section class="card"><h2>Check before it goes into stock</h2>${rows.map((r,i)=>{const it=r.pid&&mine().items[r.pid];const up=it&&r.cost>it.cost;return `<div style="border-top:1px solid var(--line);padding:8px 0;display:flex;flex-direction:column;gap:6px"><span class="note">${esc(r.raw)}</span>
+    <label class="f">Item<select data-in="rRow" data-i="${i}" data-k="pid">${opts(r.pid)}</select></label>
+    <div class="actions"><label class="f">Qty<input class="num" style="width:80px" inputmode="numeric" data-in="rRow" data-i="${i}" data-k="qty" value="${r.qty}"></label><label class="f">Cost each<input class="num" style="width:90px" inputmode="numeric" data-in="rRow" data-i="${i}" data-k="cost" value="${r.cost}"></label><label class="f">Use by (optional)<input type="date" data-in="rRow" data-i="${i}" data-k="exp" value="${esc(r.exp||'')}"></label></div>
+    <span class="note">${r.pid?`Last cost ${it?it.cost:'—'} · maker price ${S.ws[r.pid]}${up?' · <span class="tag warn">cost went up</span>':''}${!it?' · <span class="tag">new on your shelf</span>':''}`:'<span class="tag bad">pick the item</span>'}</span></div>`}).join('')}
+   <button class="go" data-act="rcptApply">Add to stock</button><button class="ghost" data-act="rcptClear">Discard</button><p class="note">Your selling prices stay as they are. If a new cost leaves less than 10% margin, you get a suggestion to decide on.</p></section>`:''}
+  <section class="card"><h2>Count the shelf</h2><label class="f">Item<select id="cntItem">${Object.keys(mine().items).map(id=>`<option value="${id}">${esc(label(prod(id)))} (book says ${mine().items[id].qty})</option>`).join('')}</select></label><label class="f">What you counted<input id="cntQty" inputmode="numeric"></label><button class="go" data-act="count">Save the count</button><p class="note">The difference is recorded as a loss or a find, with its value.</p></section>
+  <section class="card"><h2>Sell first</h2>${soon.length?soon.map((b,i)=>`<div class="row"><span>${b.qty} ${esc(label(prod(b.pid)))}<br><span class="note">use by ${esc(b.exp)}</span></span><span class="actions"><button class="ghost" data-act="markdown" data-v="${b.pid}">Price ${mine().items[b.pid]?r5(mine().items[b.pid].price*0.9):''} (−10%)</button></span></div>`).join(''):'<p class="sub">Nothing near its date.</p>'}</section>
+  <section class="card"><h2>Stock movements</h2>${(S.moves||[]).slice(-12).reverse().map(m=>`<div class="row"><span>${m.q>0?'+':''}${m.q} ${esc(label(prod(m.pid)))}<br><span class="note">${esc(m.src)}</span></span><span class="num">${m.q>0?'in':m.src.startsWith('Count')?'adjust':'out'}</span></div>`).join('')||'<p class="sub">Nothing yet.</p>'}</section></div>`;
  }
  if(t==='stock'){
   const low=items.filter(id=>s.items[id].qty<=s.items[id].reorder&&!prod(id).instore);
@@ -471,6 +539,17 @@ function vBrand(t){
  }
 }
 
+/* ---------------- approving with a code ---------------- */
+const hash=t=>{let h=5381;for(const c of String(t).toUpperCase())h=((h<<5)+h+c.charCodeAt(0))|0;return String(h)};
+function authLabel(){const m=S.auth.mode;return m==='digits'&&S.auth.hash?'Approve with my 4-digit code':m==='letters'&&S.auth.hash?'Approve with my 4-letter code':'Approve with fingerprint'}
+let passed=false;
+function needCode(a,v){const m=S.auth.mode;if(passed||!(m==='digits'||m==='letters'))return false;if(!S.auth.hash){toast('Set your 4-character code in My money first');return true}S.pending={a,v:v||''};render();return true}
+function renderCode(){
+ const l=document.getElementById('layer');l.querySelectorAll('.codebox').forEach(x=>x.remove());if(!S.pending)return;
+ const d=document.createElement('div');d.className='overlay codebox';const m=S.auth.mode;
+ d.innerHTML=`<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="cH"><h2 id="cH">Enter your 4-${m==='digits'?'digit':'letter'} code</h2><label class="f">Code<input id="codeIn" maxlength="4" autocomplete="off" ${m==='digits'?'inputmode="numeric"':'autocapitalize="characters"'} style="letter-spacing:8px;font-size:22px"></label><p class="note" id="codeErr" role="alert"></p><div class="actions"><button class="go" data-act="codeOk">Approve</button><button class="ghost" data-act="codeCancel">Cancel</button></div></div>`;
+ l.appendChild(d);setTimeout(()=>{const i=document.getElementById('codeIn');if(i)i.focus()},30);
+}
 /* ---------------- guided tour ---------------- */
 const TOUR=[
  ['Welcome to the K3 demo','Four people use one system. Switch between them at the top. Everything you do in one view shows up in the others.','shopper','list'],
@@ -488,7 +567,7 @@ function renderTour(){
 
 /* ---------------- actions ---------------- */
 const uid=()=>Math.random().toString(36).slice(2,8);
-function addSale(shopId,lines,method,whoName){S.sales.push({id:uid(),shop:shopId,lines,method,who:whoName,t:now()});const s=shop(shopId);lines.forEach(l=>{if(s.items[l.pid])s.items[l.pid].qty=Math.max(0,s.items[l.pid].qty-l.qty)})}
+function addSale(shopId,lines,method,whoName){S.sales.push({id:uid(),shop:shopId,lines,method,who:whoName,t:now()});const s=shop(shopId);lines.forEach(l=>{if(s.items[l.pid])s.items[l.pid].qty=Math.max(0,s.items[l.pid].qty-l.qty);if(shopId==='s1'){(S.moves=S.moves||[]).push({pid:l.pid,q:-l.qty,src:'Sold, '+(method==='cash'?'cash':method==='deni'?'deni':'K3')+' · '+whoName});const b=(S.batches||[]).find(x=>x.pid===l.pid&&x.qty>0);if(b)b.qty=Math.max(0,b.qty-l.qty)}})}
 function payAlice(amt,fee,base,cat,key){
  const al=S.alice;
  if(key==='credit')al.credit.used+=amt; else if(key==='k3')al.balance-=amt+fee;
@@ -507,12 +586,22 @@ function act(a,el){
  case'tourSkip':S.tourDone=true;break;
  case'toggleItem':S.list=S.list.includes(v)?S.list.filter(x=>x!==v):S.list.concat(v);S.plan=null;break;
  case'strict':S.strict=v==='1';S.plan=null;break;
+ case'when':S.when=v;S.plan=null;break;
+ case'whenOther':{S.whenOther=document.getElementById('whenOther').value.trim();S.plan=null;break}
+ case'rain':S.rain=!S.rain;S.plan=null;break;
+ case'runners':S.runners=Math.max(0,Math.min(9,S.runners+(+v)));S.plan=null;break;
+ case'ownBag':S.ownBag=!S.ownBag;break;
+ case'authMode':S.auth.mode=v;if(v==='finger'||v==='other')S.auth.hash=null;break;
+ case'saveCode':{const c=document.getElementById('newCode').value.trim().toUpperCase();const ok=S.auth.mode==='digits'?/^\d{4}$/.test(c):/^[A-Z]{4}$/.test(c);if(!ok)return toast(S.auth.mode==='digits'?'Use exactly 4 digits':'Use exactly 4 letters, A to Z');S.auth.hash=hash(c);toast('Code saved. Payments now ask for it.');break}
+ case'authOther':S.auth.other=document.getElementById('authOther').value.trim();toast('Thanks. K3 will look at it.');break;
+ case'codeOk':{const c=(document.getElementById('codeIn').value||'').trim().toUpperCase();if(hash(c)!==S.auth.hash){document.getElementById('codeErr').textContent='That code is not right. Try again.';return}const p=S.pending;S.pending=null;passed=true;try{act(p.a,{dataset:{v:p.v}})}finally{passed=false}render();return}
+ case'codeCancel':S.pending=null;break;
  case'useUsual':{const past=S.past||[],cnt={};past.forEach(b=>b.items.forEach(id=>cnt[id]=(cnt[id]||0)+1));S.list=Object.keys(cnt).filter(id=>cnt[id]>=Math.ceil(past.length/2));S.plan=null;S.tab.shopper='compare';toast('Your usual list is ready');break}
  case'askOther':{const i=document.getElementById('askOther');const txt=i.value.trim();if(!txt)return toast('Type what you want first');const ex=S.asked.find(x=>x.shop==='s1'&&x.text.toLowerCase()===txt.toLowerCase());ex?ex.n++:S.asked.push({shop:'s1',text:txt,pid:null,n:1,status:'open'});toast('Sent to nearby shops\u2019 Asked for lists');break}
  case'swapAd':{const p=prod(v);S.list=S.list.filter(id=>prod(id).cat!==p.cat).concat(v);S.plan=null;toast('Swapped to '+label(p));break}
  case'pickPlan':{S.plan=plans()[+v];S.mode=el.dataset.m;S.payKey=null;S.tab.shopper='pay';break}
  case'payKey':S.payKey=v;break;
- case'approve':{const o=S.plan;if(!o)break;const extra=S.mode==='errand'?o.errand+o.escrow:0,amt=o.goods+extra,rs=routes(amt),ch=rs.find(r=>r.k===S.payKey&&r.ok)||cheapest(rs);
+ case'approve':{const o=S.plan;if(!o)break;if(needCode('approve'))break;const extra=(S.mode==='errand'?o.errand+o.escrow:0)+bagLines(o).cost,amt=o.goods+extra,rs=routes(amt),ch=rs.find(r=>r.k===S.payKey&&r.ok)||cheapest(rs);
   if(ch.k==='k3'&&S.alice.balance<amt+ch.charge)return toast('Top up first, or pick another way');
   o.lines.filter(l=>l.missing).forEach(l=>{const p=prod(l.pid);const ex=S.asked.find(x=>x.shop==='s1'&&x.pid===p.id);ex?ex.n++:S.asked.push({shop:'s1',text:label(p),pid:p.id,n:1,status:'open'})});
   const groups={};o.lines.filter(l=>!l.missing).forEach(l=>{const k=l.shop;(groups[k]=groups[k]||{shop:k,hub:l.via||null,lines:[]}).lines.push(l)});
@@ -522,7 +611,7 @@ function act(a,el){
   S.past=(S.past||[]).concat({t:now(),items:o.lines.filter(l=>!l.missing).map(l=>l.pid)}).slice(-20);
   S.plan=null;S.tab.shopper='orders';toast('Paid. Shops are packing.');break}
  case'collect':{const o=S.orders.find(x=>x.id===v);o.done=true;o.parts.forEach(p=>{const sh=shop(p.shop);const val=p.lines.reduce((a,l)=>a+l.price,0);if(p.hub&&p.shop!==p.hub){sh.wallet+=Math.round(val*0.98);shop(p.hub).wallet+=Math.round(val*0.02)}else sh.wallet+=val;p.status='handed over';addSale(p.shop,p.lines.map(l=>({pid:l.pid,qty:1,price:l.price,usual:l.price})),'k3','Alice (online)')});toast('Collected. Shops were paid from escrow.');break}
- case'reqPay':{const r=S.alice.requests.find(x=>x.id===v);const rs=routes(r.amt),ch=cheapest(rs);if(S.alice.balance<r.amt+ch.charge&&ch.k==='k3')return toast('Top up first');payAlice(r.amt,ch.charge,pochi(r.amt),'Groceries',ch.k);addSale(r.shop,r.lines,'k3','Alice (K3)');shop(r.shop).wallet+=r.amt;S.alice.requests=S.alice.requests.filter(x=>x.id!==v);toast('Paid with '+ch.label+'. Fee '+money(ch.charge));break}
+ case'reqPay':{if(needCode('reqPay',v))break;const r=S.alice.requests.find(x=>x.id===v);const rs=routes(r.amt),ch=cheapest(rs);if(S.alice.balance<r.amt+ch.charge&&ch.k==='k3')return toast('Top up first');payAlice(r.amt,ch.charge,pochi(r.amt),'Groceries',ch.k);addSale(r.shop,r.lines,'k3','Alice (K3)');shop(r.shop).wallet+=r.amt;S.alice.requests=S.alice.requests.filter(x=>x.id!==v);toast('Paid with '+ch.label+'. Fee '+money(ch.charge));break}
  case'reqNo':S.alice.requests=S.alice.requests.filter(x=>x.id!==v);toast('Declined');break;
  case'jarAdd':if(S.alice.balance>=200){S.alice.balance-=200;S.alice.jar+=200}else toast('Not enough balance');break;
  case'jarOut':if(S.alice.jar>=200){S.alice.jar-=200;S.alice.balance+=200}else toast('Less than 200 in the jar');break;
@@ -547,7 +636,7 @@ function act(a,el){
  case'restock':{const low=Object.keys(s.items).filter(id=>s.items[id].qty<=s.items[id].reorder&&!prod(id).instore);const byMk={};low.forEach(id=>{const mk=prod(id).mk;(byMk[mk]=byMk[mk]||[]).push({pid:id,qty:12,cost:S.ws[id]})});
   Object.entries(byMk).forEach(([mk,lines])=>{const total=Math.round(lines.reduce((a,l)=>a+l.qty*l.cost,0)*(S.circle&&S.circle.joined?0.97:1));const fee=20;let credit=false;if(s.wallet>=total+fee)s.wallet-=total+fee;else credit=true;S.restock.push({id:uid(),shop:'s1',mk,lines,total:credit?Math.ceil(total*1.02):total,status:'sent',credit})});
   toast('Orders sent to '+Object.keys(byMk).length+' maker'+(Object.keys(byMk).length===1?'':'s')+' on Viwanda');break}
- case'receive':{const r=S.restock.find(x=>x.id===v);r.lines.forEach(l=>{const it=s.items[l.pid];it.cost=Math.round((it.cost*it.qty+l.cost*l.qty)/(it.qty+l.qty));it.qty+=l.qty});r.status='received';toast('Stock in. Costs updated.');break}
+ case'receive':{const r=S.restock.find(x=>x.id===v);r.lines.forEach(l=>{(S.moves=S.moves||[]).push({pid:l.pid,q:l.qty,src:'Viwanda delivery from '+MK[r.mk]});const it=s.items[l.pid];it.cost=Math.round((it.cost*it.qty+l.cost*l.qty)/(it.qty+l.qty));it.qty+=l.qty});r.status='received';toast('Stock in. Costs updated.');break}
  case'pack':case'agentPack':{const o=a==='pack'?S.orders.find(x=>x.id===v):S.orders.find(x=>x.parts.some(p=>p.shop==='s1'&&(p.status==='new'||p.status==='share')));if(!o)break;const p=o.parts.find(x=>x.shop==='s1');p.status='sealed';p.seal=SEALS[(S.seal++)%SEALS.length];toast('Sealed with '+p.seal+(a==='agentPack'?' by Kevin':''));break}
  case'ready':{const o=S.orders.find(x=>x.id===v);o.parts.find(x=>x.shop==='s1').status='ready';toast('Alice can collect now');break}
  case'askPlus':S.asked[+v].n++;break;
@@ -559,6 +648,12 @@ function act(a,el){
  case'deniAdd':{const n=document.getElementById('dName').value.trim(),m=parseInt(document.getElementById('dAmt').value,10);if(!n||!(m>0))return toast('Add a name and an amount');S.deni.push({id:uid(),shop:'s1',name:n,amt:m,paid:false,k3:false});break}
  case'closeDay':{const exp=+v,c=parseInt(document.getElementById('counted').value,10);const cc=isNaN(c)?exp:c;S.closed.push({day:today(),cash:cc,gap:cc-exp});S.sales=S.sales.filter(x=>x.shop!=='s1');toast('Day closed. Gap '+money(cc-exp));break}
  case'shopSet':s[v]=!s[v];break;
+ case'rcptSample':S.rcpt='Wanjiku Wholesale, '+today()+'\n12 x Mumias sugar 1kg @ 150\n10 x Pwani oil 1L @ 305\n24 x Brookside milk 500ml @ 54\n6 x Kensalt 1kg @ 41\n2 x Omo 1kg @ 230';S.rcptPhoto=S.rcptPhoto||'';break;
+ case'rcptRead':{const txt=(document.getElementById('rcpt')||{}).value||S.rcpt;S.rcpt=txt;const rows=[];txt.split('\n').forEach(line=>{const m=line.match(/^\s*(\d+)\s*[x×*]?\s*(.+?)\s*@\s*(\d+)/i);if(!m)return;const name=m[2].toLowerCase();const p=P.find(p=>name.includes(p.brand.toLowerCase()))||P.find(p=>name.includes(p.name.toLowerCase()));rows.push({raw:line.trim(),pid:p?p.id:'',qty:+m[1],cost:+m[3],exp:''})});if(!rows.length)return toast('No lines like "12 x Mumias sugar 1kg @ 150" found');S.rcptRows=rows;break}
+ case'rcptClear':S.rcptRows=null;break;
+ case'rcptApply':{const rows=(S.rcptRows||[]).filter(r=>r.pid&&r.qty>0&&r.cost>0);if(!rows.length)return toast('Pick the item on each line first');rows.forEach(r=>{let it=s.items[r.pid];if(!it){it=s.items[r.pid]={price:suggest(r.pid,'s1'),cost:r.cost,qty:0,reorder:5};S.alerts.push({id:uid(),shop:'s1',pid:r.pid,sug:it.price,text:`New on your shelf: ${label(prod(r.pid))}. Price set to the suggestion, ${it.price}. Change it if you like.`})}else{it.cost=Math.round((it.cost*it.qty+r.cost*r.qty)/(it.qty+r.qty)||r.cost)}it.qty+=r.qty;S.moves.push({pid:r.pid,q:r.qty,src:'Receipt'+(S.rcptPhoto?' (photo kept)':'')});if(r.exp)S.batches.push({pid:r.pid,qty:r.qty,exp:r.exp});if((it.price-it.cost)/it.price<0.1){const sg=r5(it.cost*1.18);S.alerts.push({id:uid(),shop:'s1',pid:r.pid,sug:sg,text:`${label(prod(r.pid))} now costs you ${it.cost}. Your price ${it.price} leaves under 10%.`})}});const skipped=(S.rcptRows||[]).length-rows.length;S.rcptRows=null;S.rcpt='';S.rcptPhoto='';toast(rows.length+' lines added to stock'+(skipped?', '+skipped+' left out':''));break}
+ case'count':{const id=document.getElementById('cntItem').value,n=parseInt(document.getElementById('cntQty').value,10);if(!(n>=0))return toast('Type what you counted');const it=s.items[id],d=n-it.qty;it.qty=n;S.moves.push({pid:id,q:d,src:'Count: '+(d<0?'missing, worth '+money(-d*it.cost):d>0?'found':'matches the book')});toast(d?(d<0?(-d)+' missing, '+money(-d*it.cost):d+' more than the book'):'Matches the book');break}
+ case'markdown':{const it=s.items[v];it.price=r5(it.price*0.9);toast('Marked down. Sell these first.');break}
  case'friend':S.circle.friends[v]=!S.circle.friends[v];break;
  case'circleJoin':S.circle.joined=!S.circle.joined;if(S.circle.joined&&!S.circle.members.includes('s1'))S.circle.members.unshift('s1');if(!S.circle.joined)S.circle.members=S.circle.members.filter(x=>x!=='s1');toast(S.circle.joined?'You joined the circle':'You left the circle');break;
  case'sendStock':{const m=shop(v),pid=el.dataset.p,pay=6*Math.round(s.items[pid].cost*1.05);if(s.items[pid].qty<6)break;s.items[pid].qty-=6;m.items[pid].qty+=6;m.wallet-=pay;s.wallet+=pay;S.circle.log.push(`Sent 6 ${label(prod(pid))} to ${m.name}`);toast('Sent. '+money(pay)+' moved to your K3 wallet.');break}
@@ -578,6 +673,10 @@ function act(a,el){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;act(b.dataset.act,b)});
 document.addEventListener('change',e=>{const t=e.target,k=t.dataset.in;if(!k)return;const s=mine();
  if(k==='tv')S.tv=+t.value;
+ if(k==='rcpt'){S.rcpt=t.value;return}
+ if(k==='photo'){S.rcptPhoto=t.files&&t.files[0]?t.files[0].name:'';}
+ if(k==='rRow'){const r=S.rcptRows[+t.dataset.i],key=t.dataset.k;r[key]=key==='qty'||key==='cost'?(parseInt(t.value,10)||0):t.value}
+ if(k==='quote'){S.quote=String(parseInt(t.value,10)||'');S.plan=null}
  if(k==='jar')S.saveToJar=t.checked;
  if(k==='brandSel')S.brandSel=t.value;
  if(k==='price'){const n=parseInt(t.value,10);if(n>0){s.items[t.dataset.v].price=n;toast('Price saved')}}
