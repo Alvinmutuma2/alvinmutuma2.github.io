@@ -283,7 +283,7 @@ const who=(t,s)=>`<div class="who"><div><h1>${t}</h1><p class="sub">${s}</p></di
 const WA=t=>'https://wa.me/254759610468?text='+encodeURIComponent(t);
 function k3(text,chips){S.chat.push({who:'k3',text,chips:chips||[]})}
 function me(text){S.chat.forEach(m=>m.chips=[]);S.chat.push({who:'me',text})}
-function startChat(){S.chat=[];S.flow=null;k3('Hi, I\u2019m K3. I\u2019ll set this up with you, one question at a time.\nWhat brings you here?',[['I run a shop','owner'],['I shop for my home','shopper'],['Show me first','demo'],['Other','other']])}
+function startChat(){S.chat=[];S.flow=null;k3('Hi, I\u2019m K3. I\u2019ll set this up with you, one question at a time.\nWhat brings you here?',[['I run a shop','owner'],['I shop for my home','shopper'],['Cheapest way to pay my bills','bills'],['Show me first','demo'],['Other','other']])}
 const SELL=['mumias','kabras','kavagara','jogoo','pwani','kensalt','brook','ketepa','menengai','vaseline'];
 function flow(key,val){
  const st=S.setup;
@@ -304,10 +304,11 @@ function flow(key,val){
  if(key==='shopper'){me('I shop for my home');S.flow='list';k3('Great. What do you buy most weeks? Tap your brands, then Done.',P.filter(p=>!p.deliv).map(p=>[(S.list.includes(p.id)?'✓ ':'')+label(p),'buy:'+p.id]).concat([['Done','buyDone']]));return}
  if(key.startsWith('buy:')){const id=key.slice(4);S.list=S.list.includes(id)?S.list.filter(x=>x!==id):S.list.concat(id);S.chat[S.chat.length-1].chips=P.filter(p=>!p.deliv).map(p=>[(S.list.includes(p.id)?'✓ ':'')+label(p),'buy:'+p.id]).concat([['Done','buyDone']]);return}
  if(key==='buyDone'){if(!S.list.length){k3('Tap at least one brand first.',S.chat[S.chat.length-1].chips);return}me('Done');const pl=plans()[0];
-  k3(pl?`The best way right now: ${pl.type}, ${pl.stops.map(x=>shop(x).name).join(', ')}, ${money(pl.goods)}.\n${pl.er.worth?'A runner makes sense today, for '+money(pl.errand)+'.':'Picking up is better today; a runner would be '+money(pl.errand)+'.'}`:'No open shop has these right now.',[['Show me the shops','goCompare'],['Pay it now','goPick'],['How do I approve payments?','auth']]);return}
+  k3(pl?`The best way right now: ${pl.type}, ${pl.stops.map(x=>shop(x).name).join(', ')}, ${money(pl.goods)}.\n${pl.er.worth?'A runner makes sense today, for '+money(pl.errand)+'.':'Picking up is better today; a runner would be '+money(pl.errand)+'.'}`:'No open shop has these right now.',[['Show me the shops','goCompare'],['Pay it now','goPick'],['How do I approve payments?','auth'],['Cheapest way to pay my bills','bills']]);return}
  if(key==='goCompare'){S.role='shopper';S.tab.shopper='compare';return}
  if(key==='goPick'){S.plan=plans()[0];S.mode='pickup';S.role='shopper';S.tab.shopper='pay';return}
  if(key==='auth'){me('How do I approve payments?');k3('With your fingerprint, 4 digits, or 4 letters you choose, like a short word. Set it in My money.',[['Set it now','goMoney']]);return}
+ if(key==='bills'){location.href='/pay/save/';return}
  if(key==='goMoney'){S.role='shopper';S.tab.shopper='money';return}
  if(key==='demo'){me('Show me first');S.tourDone=false;S.tour=0;return}
  if(key==='other'){me('Other');S.flow='free';k3('Tell me in your own words, below. I\u2019ll answer, or point you to the right place.');return}

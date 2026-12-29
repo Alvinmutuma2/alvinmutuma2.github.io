@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K3 Pay · the cheapest way to pay any bill</title>
+<meta name="description" content="Tell K3 what you are paying: a paybill, a till, Pochi, a phone or a bank account. K3 works out the cheapest way and what you save against M-Pesa alone, for one bill or your whole month.">
+<link rel="canonical" href="https://k3nya.com/pay/save/">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="/k3ui.css">
+<style>
+.num{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.big{font-size:34px;font-weight:600;line-height:1.1}
+.way{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0}
+.way.best{border-color:var(--or);background:#1d130b}
+.way small{display:block;color:var(--mut);font-size:13px}
+.save{color:var(--ok);font-weight:600}
+.bill{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.bill>div{flex:1}
+.x{border:1px solid var(--line);background:none;color:var(--ink);border-radius:10px;min-width:44px;min-height:44px;cursor:pointer}
+</style></head><body>
+<div class="app"><header><button class="ib" id="bk" aria-label="Back">‹</button><b>Cheapest way to pay</b><button class="ib" id="hp" aria-label="How it is worked out">?</button><button class="ib" id="rs" aria-label="Start over">↺</button></header><main id="m"><p class="mut">Loading…</p></main></div>
+<div class="gd" id="gd" hidden><div class="gb" id="gb"></div></div>
+<script src="/k3pop.js?v=12251400" defer></script>
+<script>
+{
+'use strict';
+const $=i=>document.getElementById(i),m=$('m');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ksh=n=>'KSh '+Math.round(n).toLocaleString('en-KE');
+const band=(a,t)=>{for(const[mx,f]of t)if(a<=mx)return f;return t[t.length-1][1]};
+/* Safaricom and bank charges, December 2026. Checked against Safaricom's tariff pages and published 2026 guides. */
+const SEND=a=>band(a,[[100,0],[500,7],[1000,13],[1500,23],[2500,33],[3500,53],[5000,57],[7500,78],[10000,90],[15000,100],[20000,105],[250000,108]]);
+const POCHI_FREE_UNTIL=new Date('2027-01-31T23:59:59+03:00');
+const POCHI=a=>a<=200&&new Date()<=POCHI_FREE_UNTIL?0:SEND(a);
+const PAYBILL=a=>band(a,[[100,0],[500,5],[1000,10],[1500,15],[2500,20],[3500,25],[5000,34],[7500,42],[10000,48],[15000,57],[20000,62],[25000,67],[30000,72],[35000,83],[40000,99],[45000,103],[250000,108]]);
+// what K3 pays when it pays for you, from its own M-Pesa business account
+const K3_TO_PAYBILL=a=>band(a,[[100,0],[500,3],[1000,5],[1500,8],[2500,10],[3500,13],[5000,17],[7500,21],[10000,24],[15000,29],[20000,31],[25000,34],[30000,36],[35000,42],[40000,50],[45000,52],[250000,54]]);
+const K3_TO_PHONE=a=>a>25000?54:band(a,[[100,0],[1500,5],[5000,9],[20000,11],[25000,13]]);
+const K3_TO_TILL=a=>Math.min(200,Math.ceil(a*0.0027));
+const PESALINK=a=>a<=1000?0:20; // flat-fee banks: KCB, Co-op, NCBA, Absa, Stanbic
+// what it costs to fill your K3 balance, shared over what you pay
+const FILL={bank:a=>Math.min(Math.ceil(a*0.004),20),mpesa:a=>a<=500?0:Math.min(200,Math.ceil(a*0.0055))};
+const TYPES={paybill:'Paybill',till:'Till (Buy Goods)',phone:'Send to a phone',pochi:'Pochi la Biashara',bank:'A bank account'};
+let S;try{S=JSON.parse(localStorage.getItem('k3save.1'))}catch(e){}
+const fresh=()=>({v:'ask',h:[],cur:{type:'',amt:'',name:'',charge:'yes',times:1},fill:'bank',bank:true,bills:[]});
+if(!S||!S.cur||!Array.isArray(S.bills))S=fresh();
+const save=()=>{try{localStorage.setItem('k3save.1',JSON.stringify(S))}catch(e){}};
+
+function ways(b){
+ const a=+b.amt,t=b.type,out=[];
+ let gen=0,genSay='';
+ if(t==='paybill'){gen=b.charge==='no'?0:PAYBILL(a);genSay=b.charge==='no'?'This paybill is free for you':'M-Pesa paybill charge'}
+ if(t==='till'){gen=0;genSay='Tills are free for the one paying'}
+ if(t==='phone'){gen=SEND(a);genSay='M-Pesa send money'}
+ if(t==='pochi'){gen=POCHI(a);genSay=a<=200&&new Date()<=POCHI_FREE_UNTIL?'Free up to KSh 200 until 31 January 2027':'Pochi costs the same as sending money'}
+ if(t==='bank'){gen=PAYBILL(a);genSay='M-Pesa to the bank\u2019s paybill'}
+ out.push({k:'mpesa',t:'Straight from M-Pesa',sub:genSay,fee:gen});
+ const pipe=t==='paybill'?(b.charge==='no'?null:K3_TO_PAYBILL(a)):t==='till'?K3_TO_TILL(a):t==='phone'||t==='pochi'?K3_TO_PHONE(a):t==='bank'?PESALINK(a):null;
+ if(pipe!=null){
+  const fill=FILL[S.fill](a);
+  out.push({k:'k3',t:'From your K3 balance',sub:`K3 pays it for you (${ksh(pipe)}), plus your share of filling K3 by ${S.fill==='bank'?'bank (PesaLink)':'M-Pesa'} (${ksh(fill)})`,fee:pipe+fill});
+ }
+ if(t==='bank'&&S.bank)out.push({k:'pesalink',t:'Your bank app, by PesaLink',sub:'Free up to KSh 1,000, then KSh 20 at most banks',fee:PESALINK(a)});
+ out.sort((x,y)=>x.fee-y.fee||(x.k==='mpesa'?-1:1));
+ return {out,gen,best:out[0]};
+}
+function advice(b,w){
+ const name=b.name||TYPES[b.type].toLowerCase(),s=w.gen-w.best.fee;
+ if(w.best.k==='mpesa')return w.gen===0?`Pay ${esc(name)} straight from M-Pesa. It costs you nothing, so K3 can't beat it.`:`Pay ${esc(name)} straight from M-Pesa. It is already the cheapest.`;
+ return `Pay ${esc(name)} ${w.best.k==='k3'?'from your K3 balance':'from your bank app by PesaLink'}: ${ksh(w.best.fee)} instead of ${ksh(w.gen)}. You save <span class="save">${ksh(s)}</span>${b.times>1?`, or ${ksh(s*b.times)} a month at ${b.times} times`:''}.`;
+}
+function parse(txt){
+ const t=txt.toLowerCase().replace(/,/g,''),c=Object.assign({},S.cur);
+ const n=t.match(/(\d+(?:\.\d+)?)\s*(k\b|000)?/);if(n){let v=parseFloat(n[1]);if(n[2]==='k')v*=1000;c.amt=String(Math.round(v))}
+ if(/\btill\b|buy goods|supermarket|shop/.test(t))c.type='till';
+ else if(/pochi/.test(t))c.type='pochi';
+ else if(/send|mum|mom|dad|brother|sister|friend|\b07\d|\b01\d|phone/.test(t))c.type='phone';
+ else if(/bank account|to (my|the) bank|sacco|pesalink/.test(t))c.type='bank';
+ else if(/paybill|kplc|token|power|water|school|fees|rent|dstv|gotv|sha\b|nhif|insurance|zuku|wifi|internet/.test(t))c.type='paybill';
+ const nm=[['kplc','KPLC tokens'],['token','KPLC tokens'],['water','Water'],['school','School fees'],['fees','School fees'],['rent','Rent'],['dstv','DStv'],['gotv','GOtv'],['wifi','Internet'],['internet','Internet'],['zuku','Zuku'],['mum','Send to mum'],['mom','Send to mum'],['supermarket','Supermarket']].find(([k])=>t.includes(k));
+ if(nm)c.name=nm[1];
+ if(/every day|daily/.test(t))c.times=30;else if(/every week|weekly/.test(t))c.times=4;else if(/twice/.test(t))c.times=2;
+ return c;
+}
+const go=(v)=>{S.h.push(S.v);S.h=S.h.slice(-20);S.v=v;R();scrollTo(0,0)};
+function month(){
+ let g=0,k=0;const rows=S.bills.map(b=>{const w=ways(b);g+=w.gen*b.times;k+=w.best.fee*b.times;return{b,w}});
+ return{rows,g,k,s:g-k};
+}
+const V={
+ ask(){const c=S.cur;return `<h1>What are you paying?</h1><p class="mut">Say it your way, like "KPLC 2,000" or "send mum 3k every week". K3 works out the cheapest way.</p>
+  <form id="sf"><label for="say">Tell K3</label><input id="say" placeholder="e.g. school fees 25,000 paybill" autocomplete="off"><button class="b o">Work it out</button></form>
+  <h2>Or pick</h2><div class="chips">${Object.entries(TYPES).map(([k,l])=>`<button class="chip ${c.type===k?'on':''}" data-a="type" data-x="${k}" aria-pressed="${c.type===k}">${l}</button>`).join('')}<button class="chip" data-a="other">Other</button></div>
+  ${c.type?`<label for="amt">Amount (KSh)</label><input id="amt" inputmode="numeric" value="${esc(c.amt)}"><label for="nm">What is it for? (optional)</label><input id="nm" value="${esc(c.name)}" placeholder="e.g. KPLC tokens">
+  ${c.type==='paybill'?`<label>Does this paybill charge you a fee?</label><div class="chips">${[['yes','Yes, I see a charge'],['no','No, it is free'],['unsure','Not sure']].map(([k,l])=>`<button class="chip ${c.charge===k?'on':''}" data-a="charge" data-x="${k}">${l}</button>`).join('')}</div>`:''}
+  <label>How often a month?</label><div class="chips">${[1,2,4,30].map(n=>`<button class="chip ${+c.times===n?'on':''}" data-a="times" data-x="${n}">${n===1?'Once':n===2?'Twice':n===4?'Every week':'Every day'}</button>`).join('')}</div>
+  <button class="b o" data-a="show">Show me the cheapest way</button>`:''}
+  <h2>How you fill K3</h2><div class="chips"><button class="chip ${S.fill==='bank'?'on':''}" data-a="fill" data-x="bank">From my bank (PesaLink)</button><button class="chip ${S.fill==='mpesa'?'on':''}" data-a="fill" data-x="mpesa">From M-Pesa</button></div>
+  <div class="chips"><button class="chip ${S.bank?'on':''}" data-a="bankapp">${S.bank?'I have a bank app':'No bank app'}</button></div>
+  <button class="b" data-a="month">My month of bills${S.bills.length?` (${S.bills.length})`:''}</button>`},
+ result(){const b=S.cur,w=ways(b);return `<h1>${esc(b.name||TYPES[b.type])}, ${ksh(+b.amt)}</h1><p class="mut">${TYPES[b.type]}${b.times>1?` · ${b.times} times a month`:''}${b.charge==='unsure'&&b.type==='paybill'?' · counted as if it charges you':''}</p>
+  <div class="card move"><div class="w">K3 says</div><div class="s">${advice(b,w)}</div></div>
+  ${w.out.map((x,i)=>`<div class="way ${i===0?'best':''}"><div><b>${esc(x.t)}</b><small>${esc(x.sub)}</small></div><div class="num">${ksh(x.fee)}</div></div>`).join('')}
+  <p class="mut">K3 adds no fee of its own in these numbers. If it ever does, it stays under the M-Pesa price.</p>
+  <button class="b o" data-a="add">Add to my month of bills</button><button class="b" data-a="again">Work out another</button>`},
+ month(){const M=month();return `<h1>My month of bills</h1>
+  ${S.bills.length?`<div class="card move"><div class="w">With K3 each month</div><div class="big num">${ksh(M.s)} saved</div><p class="mut" style="margin:4px 0 0">Fees ${ksh(M.k)} instead of ${ksh(M.g)} on M-Pesa alone · <b class="save">${ksh(M.s*12)} a year</b></p></div>
+  ${M.rows.map(({b,w},i)=>`<div class="bill"><div><b>${esc(b.name||TYPES[b.type])}</b> <span class="num">${ksh(+b.amt)}</span>${b.times>1?` ×${b.times}`:''}<br><span class="mut">${w.best.k==='mpesa'?'Straight from M-Pesa':w.best.k==='k3'?'From K3 balance':'Bank app, PesaLink'} · ${ksh(w.best.fee*b.times)}${w.gen>w.best.fee?` · saves <span class="save">${ksh((w.gen-w.best.fee)*b.times)}</span>`:''}</span></div><button class="x" data-a="del" data-x="${i}" aria-label="Remove ${esc(b.name||TYPES[b.type])}">✕</button></div>`).join('')}
+  <button class="b" data-a="copy">Copy my savings to share</button>`:'<p class="mut">No bills yet. Add one, or start from a typical month.</p>'}
+  <button class="b o" data-a="again">Add a bill</button><button class="b" data-a="typical">Use a typical Nairobi month</button>${S.bills.length?'<button class="b" data-a="clear">Clear my bills</button>':''}`}
+};
+function R(){m.innerHTML=V[S.v]();save();const f=$('sf');if(f)f.onsubmit=e=>{e.preventDefault();const t=$('say').value.trim();if(!t)return;S.cur=parse(t);if(S.cur.type&&+S.cur.amt>0){if(S.cur.type==='paybill'&&!/charge|free/.test(t.toLowerCase()))S.cur.charge='unsure';go('result')}else R()}}
+function grab(){const a=$('amt'),n=$('nm');if(a)S.cur.amt=String(parseInt(a.value.replace(/\D/g,''),10)||'');if(n)S.cur.name=n.value.trim().slice(0,40)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,x=b.dataset.x;grab();
+ if(a==='type'){if(S.cur.type!==x)S.cur.name='';S.cur.type=x;if(x!=='paybill')S.cur.charge='yes'}
+ if(a==='other'){location.href='/chat?q='+encodeURIComponent('What is the cheapest way to pay this? ');return}
+ if(a==='charge')S.cur.charge=x;
+ if(a==='times')S.cur.times=+x;
+ if(a==='fill')S.fill=x;
+ if(a==='bankapp')S.bank=!S.bank;
+ if(a==='show'){if(!(+S.cur.amt>0)){alertBox('Type the amount first');return}go('result');return}
+ if(a==='add'){S.bills.push(Object.assign({},S.cur));S.cur=fresh().cur;go('month');return}
+ if(a==='again'){S.cur=fresh().cur;go('ask');return}
+ if(a==='month'){go('month');return}
+ if(a==='del')S.bills.splice(+x,1);
+ if(a==='clear')S.bills=[];
+ if(a==='typical')S.bills=[{type:'paybill',amt:'2000',name:'KPLC tokens',charge:'yes',times:1},{type:'paybill',amt:'800',name:'Water',charge:'yes',times:1},{type:'bank',amt:'15000',name:'Rent',charge:'yes',times:1},{type:'paybill',amt:'25000',name:'School fees',charge:'yes',times:1},{type:'phone',amt:'3000',name:'Send to mum',charge:'yes',times:2},{type:'pochi',amt:'300',name:'Vegetables',charge:'yes',times:12},{type:'till',amt:'2500',name:'Supermarket',charge:'yes',times:2}];
+ if(a==='copy'){const M=month();const t=`K3 saves me ${ksh(M.s)} a month on bills (${ksh(M.s*12)} a year) against M-Pesa alone. Check yours: k3nya.com/pay/save`;navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>alertBox('Copied. Paste it on WhatsApp.')).catch(()=>alertBox(t));return}
+ R()});
+function alertBox(t){$('gb').innerHTML=`<p>${esc(t)}</p><button class="b o" id="gx">OK</button>`;$('gd').hidden=false;$('gx').onclick=()=>{$('gd').hidden=true}}
+$('bk').onclick=()=>{if(S.h.length){S.v=S.h.pop();R();scrollTo(0,0)}else location.href='/pay/'};
+$('rs').onclick=()=>{S=fresh();R()};
+$('hp').onclick=()=>{$('gb').innerHTML=`<h1>How K3 works it out</h1>
+ <p><b>Straight from M-Pesa</b> uses Safaricom's December 2026 charges: send money and Pochi from KSh 7 to KSh 108 (Pochi is free up to KSh 200 until 31 January 2027), paybills from KSh 5 to KSh 108 when the paybill makes you pay, and tills free for the one paying.</p>
+ <p><b>From your K3 balance</b> K3 pays for you from its own M-Pesa business account, where sending is cheaper: KSh 3 to KSh 54 to a paybill, KSh 5 to KSh 13 to a phone up to KSh 25,000, and 0.27% to a till. Add your share of filling K3: by bank (PesaLink, KSh 20 a top-up, about 0.4%), or by M-Pesa (free up to KSh 500 a top-up, then 0.55%).</p>
+ <p><b>Your bank app by PesaLink</b> is free up to KSh 1,000 and KSh 20 above at KCB, Co-op, NCBA, Absa and Stanbic. Other banks may charge more.</p>
+ <p class="mut">Charges change. K3 checks them, but look at your M-Pesa or bank screen before you confirm a big payment.</p><button class="b o" id="gx">Got it</button>`;$('gd').hidden=false;$('gx').onclick=()=>{$('gd').hidden=true}};
+$('gd').onclick=e=>{if(e.target.id==='gd')$('gd').hidden=true};
+addEventListener('popstate',()=>{});
+R();
+}
+</script>
+</body></html>
