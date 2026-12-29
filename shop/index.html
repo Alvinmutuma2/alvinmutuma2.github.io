@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K3 Shop · prices, brands and paying, for shoppers and shops</title><meta name="description" content="Try K3 shopping on a sample street: compare shop prices by brand, pay the cheapest way, take items now and pay later, run a shop till and stock, restock from makers, and join a circle of shops."><link rel="canonical" href="https://k3nya.com/shop/">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0c;--card:#17181a;--card2:#101113;--ink:#f3f3f1;--mute:#a3a4a8;--line:#2b2c30;--acc:#f26207;--good:#3ccf7a;--warn:#ffc46b;--bad:#ff8f86}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'IBM Plex Sans',system-ui,sans-serif;overflow-x:clip}
+.num{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:1240px;margin:auto;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.logo{font-weight:700;font-size:18px;margin-right:6px}
+.roles{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;order:3;flex-basis:100%;padding-bottom:2px}.roles .pill{flex:none;white-space:nowrap}.logo{flex:1}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 14px;min-height:44px;font-size:14px;font-weight:500}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ghost{border:1px solid var(--line);background:transparent;border-radius:10px;padding:9px 12px;min-height:44px;font-size:14px}
+.go{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:11px 16px;min-height:44px;font-weight:600;font-size:15px}
+.go:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:1240px;margin:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.who{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.08;font-weight:700;letter-spacing:-.01em}
+h2{margin:0 0 8px;font-size:19px;font-weight:600}
+h3{margin:0 0 6px;font-size:16px;font-weight:600}
+p{margin:0}
+.sub{color:var(--mute);font-size:14px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+.tabs button{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 13px;min-height:44px;font-size:14px}
+.tabs button[aria-current=page]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc);font-weight:600}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:24px;font-weight:600;margin-top:2px}
+.kpi span{font-size:13px;color:var(--mute)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.row:first-child{border-top:0}
+.tag{font-size:12px;border-radius:999px;padding:2px 9px;border:1px solid var(--line);white-space:nowrap}
+.tag.good{color:var(--good);border-color:currentColor}.tag.warn{color:var(--warn);border-color:currentColor}.tag.bad{color:var(--bad);border-color:currentColor}.tag.acc{background:var(--acc);color:#fff;border-color:var(--acc)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:8px 12px;min-height:44px;font-size:14px}
+.chip[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card2))}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+input,select{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.best{color:var(--good);font-weight:600}
+.barw{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.barw i{display:block;height:100%;background:var(--acc)}
+.note{font-size:13px;color:var(--mute)}
+.big{font-size:clamp(30px,5vw,46px);font-weight:600;line-height:1.05}
+.hero{background:#1d130b;border:1.5px solid var(--acc);color:var(--ink);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.hero .sub{color:#ffc79f}
+.demo{background:#1d130b;border:1px solid #5a2d0c;border-radius:12px;padding:10px 14px;font-size:14px;color:#ffd2b3}.demo a{color:#ffa56b}
+.logo i{font-style:normal;color:var(--acc)}.logo{text-decoration:none;color:inherit}
+.step{display:flex;gap:10px;align-items:center;font-size:14px}
+.dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;flex:none}
+.dot.on{background:var(--good);border-color:var(--good);color:var(--bg)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:20}
+.dialog{background:var(--card);color:var(--ink);border-radius:16px;max-width:520px;width:100%;padding:20px;display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:92vw}
+@media (prefers-reduced-motion:no-preference){.toast{animation:up .2s ease-out}@keyframes up{from{transform:translate(-50%,10px);opacity:0}}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="bar" id="bar"></div></header>
+<main id="app"><p>Loading the K3 demo…</p></main>
+<div id="layer"></div>
+<script>
+{
+/* ---------------- catalogue: sealed, branded goods only online ---------------- */
+const P=[
+ {id:'mumias',brand:'Mumias',name:'Sugar',size:'1 kg',cat:'Sugar',mk:'mumias',ws:140},
+ {id:'kabras',brand:'Kabras',name:'Sugar',size:'1 kg',cat:'Sugar',mk:'kabras',ws:135},
+ {id:'kavagara',brand:'Kavagara',name:'Maize flour',size:'2 kg',cat:'Flour',mk:'kavagara',ws:170},
+ {id:'jogoo',brand:'Jogoo',name:'Maize flour',size:'2 kg',cat:'Flour',mk:'jogoo',ws:165},
+ {id:'pwani',brand:'Pwani',name:'Cooking oil',size:'1 L',cat:'Oil',mk:'pwani',ws:300},
+ {id:'kensalt',brand:'Kensalt',name:'Salt',size:'1 kg',cat:'Salt',mk:'kensalt',ws:40},
+ {id:'brook',brand:'Brookside',name:'Long-life milk',size:'500 ml',cat:'Milk',mk:'brookside',ws:55},
+ {id:'ketepa',brand:'Ketepa',name:'Tea leaves',size:'250 g',cat:'Tea',mk:'ketepa',ws:95},
+ {id:'menengai',brand:'Menengai',name:'Bar soap',size:'1 kg',cat:'Soap',mk:'menengai',ws:230},
+ {id:'vaseline',brand:'Vaseline',name:'Petroleum jelly',size:'250 ml',cat:'Beauty',mk:'vaseline',ws:150},
+ {id:'kgas',brand:'K-Gas',name:'Gas refill',size:'6 kg',cat:'Gas',mk:'kgas',ws:1050,deliv:1},
+ {id:'keringet',brand:'Keringet',name:'Sealed water',size:'18.9 L',cat:'Water',mk:'keringet',ws:380,deliv:1}
+];
+const INSTORE=[{id:'tomato',brand:'Loose',name:'Tomatoes',size:'1 kg',cat:'Fresh',ws:60,instore:1},{id:'sukuma',brand:'Loose',name:'Sukuma',size:'1 bunch',cat:'Fresh',ws:15,instore:1}];
+const ALL=P.concat(INSTORE);
+const MK={mumias:'Mumias Sugar',kabras:'Kabras Sugar',kavagara:'Kavagara Millers',jogoo:'Jogoo Millers',pwani:'Pwani Oil',kensalt:'Kensalt',brookside:'Brookside Dairy',ketepa:'Ketepa',menengai:'Menengai Soap',vaseline:'Vaseline',kgas:'K-Gas',keringet:'Keringet'};
+const prod=id=>ALL.find(p=>p.id===id);
+const label=p=>p.instore?p.name+' '+p.size:p.brand+' '+p.name.toLowerCase()+' '+p.size;
+const short=p=>p.instore?p.name:p.brand;
+const SHOPDEF=[
+ ['s1',"Mama Njeri's Shop",'duka',120,0.24,['mumias','kavagara','pwani','brook','ketepa','menengai','tomato','sukuma'],false],
+ ['s2','Wanjiku Mini-mart','hub',320,0.17,['mumias','kabras','kavagara','jogoo','pwani','brook','ketepa','menengai','vaseline'],true],
+ ['s3','Baraka Stores','duka',260,0.28,['kabras','jogoo','pwani','kensalt','brook','tomato'],true],
+ ['s4','Kamau Duka','duka',480,0.21,['mumias','kavagara','kensalt','ketepa','vaseline','sukuma'],true],
+ ['s5','Corner Shop 24','duka',610,0.32,['mumias','jogoo','pwani','kensalt','menengai','brook'],false],
+ ['s6','Jirani Stores','duka',740,0.19,['kabras','kavagara','pwani','kensalt','ketepa','vaseline'],true],
+ ['s7','Gas Point','gas',900,0.10,['kgas'],false],
+ ['s8','City Gas','gas',1300,0.08,['kgas'],false],
+ ['s9','Clear Water Point','water',540,0.12,['keringet'],false],
+ ['s10','Rafiki Beauty','beauty',700,0.25,['vaseline'],true]
+];
+const SEALS=['K3-4821','K3-7730','K3-1194','K3-5508','K3-6612','K3-3047'];
+const r5=n=>Math.round(n/5)*5;
+const money=n=>'KSh '+Math.round(n).toLocaleString('en-KE');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>Date.now();
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+
+function satAgo(n){const d=new Date();d.setDate(d.getDate()-((d.getDay()+1)%7)-7*(n-1));d.setHours(10,0,0,0);return d.getTime()}
+function fresh(){
+ const ws={};P.forEach(p=>ws[p.id]=p.ws);INSTORE.forEach(p=>ws[p.id]=p.ws);
+ const shops=SHOPDEF.map(([id,name,kind,dist,mu,items,share],i)=>{
+  const items2={};items.forEach((pid,j)=>{const w=ws[pid];items2[pid]={price:r5(w*(1+mu+((i*7+j*3)%9-4)/100)),cost:w,qty:6+((i*5+j*11)%22),reorder:5};});
+  return {id,name,kind,dist,items:items2,share,wallet:kind==='gas'?0:3000,parcels:kind!=='gas',errands:true};
+ });
+ const s1=shops[0];s1.items.mumias.qty=4;s1.items.pwani.qty=3;s1.items.brook.qty=14;shops[2].items.brook.qty=2;
+ return {v:1,role:'shopper',tab:{shopper:'list',shop:'today',agent:'shops',brand:'prices'},tour:0,tourDone:false,
+  ws,shops,brandSel:'mumias',
+  list:['mumias','kavagara','pwani','kensalt','kgas'],strict:true,tv:3,
+  plan:null,mode:'pickup',payKey:null,saveToJar:true,
+  alice:{balance:5000,jar:350,goal:{name:'School shoes',target:2500},credit:{limit:1500,used:0,onTime:3},rentOnTime:5,history:[
+   {amt:340,fee:2,base:7,cat:'Groceries'},{amt:1140,fee:5,base:23,cat:'Groceries'},{amt:560,fee:3,base:13,cat:'Groceries'},{amt:2300,fee:10,base:33,cat:'Groceries'},{amt:1211,fee:5,base:23,cat:'Gas and water'},{amt:920,fee:4,base:13,cat:'Groceries'},{amt:450,fee:2,base:7,cat:'Beauty'}],
+   requests:[]},
+  orders:[],sales:[
+   {id:'x1',shop:'s1',lines:[{pid:'mumias',qty:2,price:170,usual:170},{pid:'brook',qty:3,price:70,usual:70}],method:'cash',who:'Walk-in',t:now()-36e5*3},
+   {id:'x2',shop:'s1',lines:[{pid:'kavagara',qty:1,price:215,usual:215},{pid:'tomato',qty:1,price:80,usual:80}],method:'k3',who:'Peter (K3)',t:now()-36e5*2}],
+  asked:[{shop:'s1',text:'Kensalt salt 1 kg',pid:'kensalt',n:4,status:'open'},{shop:'s1',text:'Omo washing powder 1 kg',pid:null,n:2,status:'open'}],
+  deni:[{id:'d1',shop:'s1',name:'Mzee Otieno',amt:640,paid:false,k3:false},{id:'d2',shop:'s1',name:'Alice (K3)',amt:300,paid:false,k3:false}],
+  alerts:[],approvals:[],restock:[],ads:{kabras:true},adViews:0,
+  closed:[],cart:[],cartWho:'Walk-in',cartOther:'',seal:0,priceLog:[],
+  past:[0,1,2,3].map(n=>({t:satAgo(n+1),items:[['mumias','kavagara','pwani','brook'],['mumias','kavagara','kensalt','ketepa'],['kavagara','pwani','brook','menengai'],['mumias','kavagara','brook','kgas']][n]})),
+  popular:{jogoo:42,kavagara:37,mumias:33,brook:30,kabras:24,pwani:21,kensalt:19,ketepa:15,menengai:12,vaseline:9,kgas:8,keringet:6},
+  circle:{name:'Kamakis shops circle',members:['s1','s3','s4','s6'],joined:true,friends:{s3:true,s4:false,s6:false},monthly:500,pot:1500,paid:{s1:false,s3:true,s4:true,s6:false},turn:'s4',log:[]}};
+}
+let S;
+function save(){try{localStorage.setItem('k3shop.1',JSON.stringify(S))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem('k3shop.1')||'null');return d&&d.v===1?d:null}catch(e){return null}}
+const shop=id=>S.shops.find(s=>s.id===id);
+const mine=()=>shop('s1');
+
+/* ---------------- fees: the cheapest-route game ---------------- */
+const band=(a,t)=>{for(const[m,f]of t)if(a<=m)return f;return t[t.length-1][1]};
+const pochi=a=>band(a,[[200,0],[500,7],[1000,13],[1500,23],[2500,33],[3500,53],[5000,57],[7500,78],[10000,90],[15000,100],[20000,105],[1e12,108]]);
+const k3till=a=>band(a,[[200,0],[500,1],[1000,7],[1500,10],[2500,17],[3500,24],[5000,33],[7500,50],[10000,59],[15000,70],[20000,75],[25000,80],[1e12,85]]);
+function routes(a){
+ const al=S.alice,c=al.credit;
+ return [
+  {k:'k3',label:'K3 balance',fee:Math.min(Math.ceil(a*0.004),20),ok:al.balance>=a,why:al.balance>=a?'':'Not enough balance'},
+  {k:'mpesa',label:'M-PESA prompt',fee:k3till(a),ok:true,why:''},
+  {k:'bank',label:'Bank (PesaLink)',fee:a<=1000?0:20,ok:true,why:''},
+  {k:'visa',label:'Visa card',fee:Math.ceil(a*0.029),ok:true,why:''},
+  {k:'credit',label:'Items now, pay at month end',fee:Math.ceil(a*0.01),ok:c.limit-c.used>=a,why:c.limit-c.used>=a?'':'Over your items limit'}
+ ].map(r=>{const promise=Math.max(0,pochi(a)-1);return Object.assign(r,{charge:Math.min(r.fee,r.k==='credit'||r.k==='visa'?r.fee:promise)})});
+}
+const cheapest=rs=>rs.filter(r=>r.ok&&r.k!=='credit').sort((a,b)=>a.charge-b.charge)[0];
+
+/* ---------------- prices across the area ---------------- */
+function area(pid,except){
+ const ps=S.shops.filter(s=>s.id!==except&&s.items[pid]).map(s=>s.items[pid].price).sort((a,b)=>a-b);
+ if(!ps.length)return null;
+ return {min:ps[0],max:ps[ps.length-1],med:ps[Math.floor(ps.length/2)],n:ps.length};
+}
+function suggest(pid,except){const w=S.ws[pid],a=area(pid,except);const base=a?a.med:w*1.22;return r5(Math.max(w*1.12,Math.min(base,w*1.32)))}
+function fair(pid,s){const a=area(pid,s.id);if(!a)return true;return s.items[pid].price<=Math.max(a.med*1.05,a.min)}
+
+/* ---------------- planning Alice's basket ---------------- */
+function plans(){
+ const want=S.list.map(prod).filter(Boolean);
+ const walk=want.filter(p=>!p.deliv),deliv=want.filter(p=>p.deliv);
+ const alt=p=>S.strict?[p.id]:P.filter(q=>q.cat===p.cat).map(q=>q.id);
+ const best=(s,p)=>{let b=null;for(const id of alt(p)){const it=s.items[id];if(it&&it.qty>0&&(!b||it.price<b.price))b={pid:id,price:it.price,shop:s.id}}return b};
+ const shopsWalk=S.shops.filter(s=>['duka','hub','beauty'].includes(s.kind));
+ const dl=deliv.map(p=>{let b=null;S.shops.forEach(s=>{const x=best(s,p);if(x&&(!b||x.price<b.price))b=x});return b||{pid:p.id,missing:true}});
+ const mins=d=>d*2/80;
+ const out=[];
+ // one stop
+ shopsWalk.forEach(s=>{const ls=walk.map(p=>best(s,p));if(ls.every(Boolean))out.push({type:'One stop',stops:[s.id],lines:ls,walk:mins(s.dist)})});
+ // hub: one pickup, partner shops fill gaps
+ S.shops.filter(s=>s.kind==='hub').forEach(h=>{const ls=walk.map(p=>{const b=best(h,p);if(b)return b;let x=null;S.shops.filter(o=>o.share&&o.id!==h.id).forEach(o=>{const y=best(o,p);if(y&&(!x||y.price<x.price))x=Object.assign(y,{via:h.id})});return x});
+  out.push({type:'Hub pickup',stops:[h.id],lines:ls.map((l,i)=>l||{pid:walk[i].id,missing:true}),walk:mins(h.dist)})});
+ // cheapest split
+ const ls=walk.map(p=>{let b=null;shopsWalk.forEach(s=>{const x=best(s,p);if(x&&(!b||x.price<b.price))b=x});return b||{pid:p.id,missing:true}});
+ const st=[...new Set(ls.filter(l=>!l.missing).map(l=>l.shop))];
+ out.push({type:'Cheapest, several stops',stops:st,lines:ls,walk:st.length?mins(Math.max(...st.map(i=>shop(i).dist)))+(st.length-1)*3:0});
+ out.forEach(o=>{o.lines=o.lines.concat(dl);o.goods=o.lines.filter(l=>!l.missing).reduce((t,l)=>t+l.price,0);o.missing=o.lines.filter(l=>l.missing).length;
+  o.errand=100+30*Math.max(0,o.stops.length-1);o.escrow=Math.ceil(o.goods*0.01);o.score=o.goods+o.walk*S.tv+o.missing*5000;
+  o.key=o.type+':'+o.stops.join(',')});
+ out.sort((a,b)=>a.score-b.score);
+ const seen=new Set();return out.filter(o=>{if(seen.has(o.key))return false;seen.add(o.key);return true}).slice(0,4);
+}
+function nearestPlan(){ // what Alice does today without K3: nearest shops, Pochi
+ const want=S.list.map(prod).filter(Boolean);let goods=0,fees=0,stops=new Set();
+ want.forEach(p=>{const ss=S.shops.filter(s=>s.items[p.id]&&s.items[p.id].qty>0).sort((a,b)=>a.dist-b.dist);if(ss[0]){goods+=ss[0].items[p.id].price;stops.add(ss[0].id)}});
+ stops.forEach(()=>{});fees=pochi(goods);return {goods,fees,stops:stops.size};
+}
+
+function popularity(){const p=Object.assign({},S.popular||{});S.sales.forEach(x=>x.lines.forEach(l=>{if(!prod(l.pid).instore)p[l.pid]=(p[l.pid]||0)+l.qty}));S.orders.forEach(o=>o.parts.forEach(pt=>pt.lines.forEach(l=>p[l.pid]=(p[l.pid]||0)+1)));return p}
+function pairs(){const past=S.past||[],c={};past.forEach(b=>{if(b.items.some(i=>S.list.includes(i)))b.items.forEach(i=>{if(!S.list.includes(i))c[i]=(c[i]||0)+1})});return Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,2)}
+/* ---------------- rendering ---------------- */
+const ROLES=[['shopper','Shopper: Alice'],['shop',"Shop: Mama Njeri's"],['agent','Agent: Kevin'],['brand','Brand on Viwanda']];
+const TABS={
+ shopper:[['list','My list'],['compare','Compare shops'],['pay','Checkout'],['orders','My orders'],['habits','Habits'],['money','My money']],
+ shop:[['today','Today'],['till','Till'],['stock','Stock'],['prices','Prices'],['orders','Online orders'],['asked','Asked for'],['deni','Deni'],['close','Close the day'],['circle','Circle of shops'],['eshop','Online shop']],
+ agent:[['shops','My shops'],['approvals','Price requests']],
+ brand:[['prices','Prices'],['demand','Demand'],['orders','Orders from shops'],['ads','Ads']]
+};
+let toastT;
+function toast(m){const l=document.getElementById('layer');l.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=m;l.appendChild(d);clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),3200)}
+function render(){
+ const bar=document.getElementById('bar');
+ bar.innerHTML='<a class="logo" href="/" aria-label="k3nya.com home">K<i>3</i> Shop</a><nav class="roles" aria-label="Who are you">'+ROLES.map(([k,l])=>`<button class="pill" data-act="role" data-v="${k}" aria-pressed="${S.role===k}">${l}</button>`).join('')+'</nav><button class="ghost" data-act="tour">Guide</button><button class="ghost" data-act="reset">Start over</button>';
+ const t=S.tab[S.role];
+ const tabs='<nav class="tabs" aria-label="Sections">'+TABS[S.role].map(([k,l])=>`<button data-act="tab" data-v="${k}" ${t===k?'aria-current="page"':''}>${l}${badge(S.role,k)}</button>`).join('')+'</nav>';
+ const V={shopper:vShopper,shop:vShop,agent:vAgent,brand:vBrand}[S.role]||vShopper;
+ document.getElementById('app').innerHTML='<p class="demo">Sample street: these shops, prices and people are made up so you can try every step. No money moves here. For real shops near you, use <a href="/list/">K3 List</a>; for your real shop book, <a href="/Polaris-Pro/">Polaris Pro</a>.</p>'+tabs+V(t);
+ renderTour();save();
+}
+function badge(role,k){
+ let n=0;
+ if(role==='shop'&&k==='orders')n=S.orders.filter(o=>o.parts.some(p=>p.shop==='s1'&&p.status==='new')).length+S.orders.filter(o=>o.parts.some(p=>p.shop==='s1'&&p.status==='share')).length;
+ if(role==='shop'&&k==='today')n=S.alerts.filter(a=>a.shop==='s1'&&!a.done).length+S.approvals.filter(a=>a.status==='open').length;
+ if(role==='shopper'&&k==='orders')n=S.alice.requests.length;
+ if(role==='brand'&&k==='orders')n=S.restock.filter(r=>r.mk===prod(S.brandSel).mk&&r.status==='sent').length;
+ if(role==='agent'&&k==='shops')n=S.orders.filter(o=>o.parts.some(p=>p.shop==='s1'&&p.status==='new')).length;
+ return n?` <span class="tag acc">${n}</span>`:'';
+}
+const who=(t,s)=>`<div class="who"><div><h1>${t}</h1><p class="sub">${s}</p></div></div>`;
+
+/* ===== SHOPPER ===== */
+function vShopper(t){
+ const al=S.alice;
+ if(t==='list'){
+  const groups=[...new Set(P.map(p=>p.cat))];
+  return who('What Alice wants this week','Pick brands once. K3 finds the shops, the cheapest way to pay, and keeps the savings.')+
+  `<div class="grid"><section class="card"><h2>Brands on my list</h2>${groups.map(g=>`<div><h3>${g}</h3><div class="chips">${P.filter(p=>p.cat===g).map(p=>`<button class="chip" data-act="toggleItem" data-v="${p.id}" aria-pressed="${S.list.includes(p.id)}">${esc(p.brand)} ${esc(p.size)}</button>`).join('')}</div></div>`).join('')}
+  <p class="note">Online is sealed, branded goods only for now. Fresh produce and meat stay in-store.</p></section>
+  <section class="card"><h2>My rules</h2>
+   <div class="chips"><button class="chip" data-act="strict" data-v="1" aria-pressed="${S.strict}">My brand only</button><button class="chip" data-act="strict" data-v="0" aria-pressed="${!S.strict}">Any brand if cheaper</button></div>
+   <label class="f">My time is worth (KSh a minute, used to weigh walking)<select data-in="tv">${[1,3,5,10].map(v=>`<option value="${v}" ${S.tv==v?'selected':''}>${v}</option>`).join('')}</select></label>
+   <label class="f">Something not listed? Ask the shops for it<input id="askOther" placeholder="e.g. Omo washing powder 1 kg"></label>
+   <button class="ghost" data-act="askOther">Ask nearby shops</button>
+   <div class="hero"><span class="sub">On my list</span><b class="big num">${S.list.length} items</b><span class="sub">${esc(S.list.map(id=>label(prod(id))).join(' · ')||'Nothing yet')}</span></div>
+   <button class="go" data-act="tab" data-v="compare" ${S.list.length?'':'disabled'}>Compare shops near me</button></section></div>`;
+ }
+ if(t==='compare'){
+  if(!S.list.length)return who('Compare shops','Add something to your list first.');
+  S.adViews++;
+  const want=S.list.map(prod);const sh=S.shops.filter(s=>want.some(p=>s.items[p.id]));
+  const ad=Object.keys(S.ads).filter(k=>S.ads[k]).map(prod).filter(p=>want.some(w=>w.cat===p.cat&&w.id!==p.id))[0];
+  const pl=plans(),now0=nearestPlan();
+  const head='<tr><th class="name">Shop</th><th>Distance</th>'+want.map(p=>`<th>${esc(p.brand)}<br><span class="note">${esc(p.size)}</span></th>`).join('')+'<th>Has</th></tr>';
+  const lowest=want.map(p=>Math.min(...S.shops.filter(s=>s.items[p.id]&&s.items[p.id].qty>0).map(s=>s.items[p.id].price)));
+  const rows=sh.sort((a,b)=>a.dist-b.dist).map(s=>`<tr><td class="name">${esc(s.name)}${s.kind==='hub'?' <span class="tag">Hub</span>':''}</td><td class="num">${s.dist} m</td>`+want.map((p,i)=>{const it=s.items[p.id];if(!it)return'<td class="note">none</td>';if(!it.qty)return'<td class="note">sold out</td>';return `<td class="num ${it.price===lowest[i]?'best':''}">${it.price}${fair(p.id,s)?'':' <span class="tag warn">high</span>'}</td>`}).join('')+`<td class="num">${want.filter(p=>s.items[p.id]&&s.items[p.id].qty).length}/${want.length}</td></tr>`).join('');
+  return who('The best way to get Alice\u2019s list','Every K3 shop within reach, with their own prices. Green is the lowest. K3 weighs price, walking and stops.')+
+  (ad?`<div class="card" style="flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap"><div><span class="tag">Ad</span> <b>${esc(label(ad))}</b><p class="note">From ${esc(MK[ad.mk])} on Viwanda. Sealed, at K3 shops near you.</p></div><button class="ghost" data-act="swapAd" data-v="${ad.id}">Try it instead</button></div>`:'')+
+  `<section class="card"><h2>Prices near Alice</h2><div class="scroll"><table>${head}${rows}</table></div></section>
+  <section class="card"><h2>K3's plans for this list</h2><p class="note">Today without K3: nearest shops and Pochi = ${money(now0.goods+now0.fees)} across ${now0.stops} stops.</p>
+  <div class="grid">${pl.map((o,i)=>`<div class="card" style="background:var(--card2)"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>${o.type}</h3>${i===0?'<span class="tag good">Best</span>':''}</div>
+   <p class="sub">${esc(o.stops.map(x=>shop(x).name).join(', ')||'No shop')}</p><b class="num" style="font-size:24px">${money(o.goods)}</b>
+   <p class="note">Walk about ${Math.round(o.walk)} min · ${o.stops.length} stop${o.stops.length===1?'':'s'}${o.missing?` · <span class="tag bad">${o.missing} not found</span>`:''}${o.lines.some(l=>l.via)?' · partner shops fill gaps':''}</p>
+   <p class="note">Errand instead: +${money(o.errand)} runner, +${money(o.escrow)} escrow</p>
+   <div class="actions"><button class="go" data-act="pickPlan" data-v="${i}" data-m="pickup">Pick up</button><button class="ghost" data-act="pickPlan" data-v="${i}" data-m="errand">Send a runner</button></div></div>`).join('')}</div>
+   <p class="note">Gas and water are delivered by the seller with the best price. Prices in this demo are made up.</p></section>`;
+ }
+ if(t==='pay'){
+  const o=S.plan;if(!o)return who('Checkout','Choose a plan on Compare shops first.')+'<button class="go" data-act="tab" data-v="compare">Compare shops</button>';
+  const extra=S.mode==='errand'?o.errand+o.escrow:0;const amt=o.goods+extra;const rs=routes(amt);const ch=rs.find(r=>r.k===S.payKey&&r.ok)||cheapest(rs);
+  const base=pochi(o.goods)+(S.mode==='errand'?o.errand:0);const saved=Math.max(0,pochi(o.goods)-ch.charge);
+  return who('One tap to pay',`${o.type} · ${S.mode==='errand'?'a runner brings it':'Alice picks up'}`)+
+  `<div class="grid"><section class="card"><h2>The bill</h2>${o.lines.map(l=>{const p=prod(l.pid);return `<div class="row"><span>${esc(label(p))}${l.missing?' <span class="tag bad">not found</span>':''}<br><span class="note">${l.missing?'Added to shops\u2019 Asked for list':esc(shop(l.shop).name)+(l.via?' via '+esc(shop(l.via).name):'')}</span></span><span class="num">${l.missing?'—':money(l.price)}</span></div>`}).join('')}
+   ${S.mode==='errand'?`<div class="row"><span>Runner (${o.stops.length} stop${o.stops.length===1?'':'s'})</span><span class="num">${money(o.errand)}</span></div><div class="row"><span>Escrow, 1% (held until your code)</span><span class="num">${money(o.escrow)}</span></div>`:''}
+   <div class="row"><b>Goods and services</b><b class="num">${money(amt)}</b></div><p class="note">Prices are locked when you approve. A shop can't change them without asking you.</p></section>
+  <section class="card"><h2>Pay with</h2>${rs.map(r=>`<button class="chip" style="display:flex;justify-content:space-between;width:100%;border-radius:12px;${r.ok?'':'opacity:.55'}" data-act="payKey" data-v="${r.k}" aria-pressed="${ch.k===r.k}" ${r.ok?'':'disabled'}><span>${r.label}${r.why?' · '+r.why:''}${cheapest(rs).k===r.k?' · cheapest':''}</span><span class="num">fee ${money(r.charge)}</span></button>`).join('')}
+   <p class="note">Same shopping on M-PESA alone (Pochi): fee ${money(pochi(o.goods))}. K3 promise: never more than that, minus a shilling.</p>
+   <label class="chip" style="display:flex;gap:10px;align-items:center;border-radius:12px"><input type="checkbox" id="jarBox" data-in="jar" ${S.saveToJar?'checked':''} style="min-height:auto;width:22px;height:22px"> Put what I save (${money(saved)}) in my "${esc(S.alice.goal.name)}" jar</label>
+   <div class="hero"><span class="sub">Alice pays</span><b class="big num">${money(amt+ch.charge)}</b><span class="sub">You save ${money(saved)} on fees${S.mode==='pickup'?'':''}</span></div>
+   <button class="go" data-act="approve">Approve with fingerprint</button><button class="ghost" data-act="tab" data-v="compare">Back to plans</button></section></div>`;
+ }
+ if(t==='orders'){
+  const reqs=al.requests.map(r=>`<div class="card"><h3>${esc(shop(r.shop).name)} is asking ${money(r.amt)}</h3><p class="note">${esc(r.desc)}</p><div class="actions"><button class="go" data-act="reqPay" data-v="${r.id}">Approve with fingerprint</button><button class="ghost" data-act="reqNo" data-v="${r.id}">Decline</button></div></div>`).join('');
+  const os=S.orders.slice().reverse().map(o=>{const st=orderStep(o);return `<section class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>${o.type} · ${money(o.total)}</h3><span class="tag ${st.n>=3?'good':''}">${st.label}</span></div>
+   ${['Paid','Packed and sealed','Ready'+(o.mode==='errand'?' / with runner':''),'Collected'].map((x,i)=>`<div class="step"><span class="dot ${st.n>i?'on':''}">${i+1}</span>${x}</div>`).join('')}
+   ${o.mode==='errand'?'<p class="note">Runner: Brian, certified in person by K3. He never carries money: each shop is paid from escrow the moment he collects.</p>':''}
+   ${o.parts.map(p=>`<div class="row"><span>${esc(shop(p.shop).name)}<br><span class="note">${p.seal?'Seal '+p.seal+' · photo before and after sealing':'Waiting to pack'}</span></span><span class="tag">${p.status==='share'?'sending to hub':p.status}</span></div>`).join('')}
+   ${st.n===2?`<p class="note">Your code for the ${o.mode==='errand'?'runner':'shop'}: <b class="num">${o.code}</b>. Check the seals match the photos first.</p><button class="go" data-act="collect" data-v="${o.id}">Seals OK, give my code</button>`:''}</section>`}).join('');
+  return who('Alice\u2019s orders and requests','Requests from shops land here. Orders show every step, with seals.')+(reqs||'')+(os||'<p class="sub">No orders yet.</p>');
+ }
+ if(t==='habits'){
+  const past=S.past||[],cnt={};past.forEach(b=>b.items.forEach(id=>cnt[id]=(cnt[id]||0)+1));
+  const usual=Object.keys(cnt).filter(id=>cnt[id]>=Math.ceil(past.length/2)).sort((a,b)=>cnt[b]-cnt[a]);
+  const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],dc={};past.forEach(b=>{const d=new Date(b.t).getDay();dc[d]=(dc[d]||0)+1});const day=Object.keys(dc).sort((a,b)=>dc[b]-dc[a])[0];
+  const last=past.length?Math.max(...past.map(b=>b.t)):0,since=last?Math.floor((now()-last)/864e5):null;
+  const pop=popularity(),top=Object.keys(pop).filter(id=>prod(id)&&!prod(id).instore).sort((a,b)=>pop[b]-pop[a]).slice(0,6),mx=Math.max(1,...top.map(id=>pop[id]));
+  const pr=pairs();
+  return who('What K3 has learned','From Alice’s own baskets on this phone, and what sells at shops near her. Only she sees her habits.')+
+  `<div class="grid"><section class="hero"><span class="sub">Your usual, from ${past.length} baskets</span><b style="font-size:22px;line-height:1.3">${esc(usual.map(id=>label(prod(id))).join(' · ')||'Not enough baskets yet')}</b><span class="sub">You usually shop on ${day!=null?DAYS[day]:'—'}${since!=null?` · last basket ${since} day${since===1?'':'s'} ago`:''}</span><button class="go" data-act="useUsual" ${usual.length?'':'disabled'}>Make my usual list</button></section>
+  <section class="card"><h2>Popular near you this week</h2>${top.map(id=>`<div><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span>${esc(label(prod(id)))}</span><button class="ghost" data-act="toggleItem" data-v="${id}" aria-pressed="${S.list.includes(id)}">${S.list.includes(id)?'On my list':'Add'}</button></div><div class="barw"><i style="width:${pop[id]/mx*100}%"></i></div></div>`).join('')}<p class="note">Counts of sealed items sold at K3 shops within about 1 km. No names.</p></section>
+  <section class="card"><h2>Usually goes with your list</h2>${pr.length?pr.map(id=>`<div class="row"><span>${esc(label(prod(id)))}</span><button class="ghost" data-act="toggleItem" data-v="${id}">Add</button></div>`).join(''):'<p class="sub">Nothing missing from your usual pairs.</p>'}</section></div>`;
+ }
+ if(t==='money'){
+  const h=al.history,fees=h.reduce((t,x)=>t+x.fee,0),base=h.reduce((t,x)=>t+x.base,0),saved=base-fees;
+  const lvl=saved>=300?'Gold saver':saved>=150?'Silver saver':'Bronze saver',next=saved>=300?null:saved>=150?300:150;
+  const cats={};h.forEach(x=>cats[x.cat]=(cats[x.cat]||0)+x.amt);const mx=Math.max(1,...Object.values(cats));
+  const c=al.credit,g=al.goal;
+  return who('Alice\u2019s money this month','Savings beat M-PESA alone, they go in a jar, and on-time months grow her items limit.')+
+  `<div class="grid"><section class="hero"><span class="sub">December on K3 · ${lvl}</span><b class="big num">${money(saved)} saved</b><span class="sub">You paid ${money(fees)} in fees. Same shopping on M-PESA alone: ${money(base)}.</span><span class="sub">${next?`${money(next-saved)} more to reach the next level`:'Top level this month'} · ${h.length} payments</span></section>
+  <section class="card"><h2>My jar: ${esc(g.name)}</h2><div class="barw" role="img" aria-label="${Math.round(al.jar/g.target*100)} percent of goal"><i style="width:${Math.min(100,al.jar/g.target*100)}%"></i></div><p class="num">${money(al.jar)} of ${money(g.target)}</p>
+   <div class="actions"><button class="ghost" data-act="jarAdd">Move KSh 200 in</button><button class="ghost" data-act="jarOut">Take KSh 200 out</button></div>
+   <label class="f">Rename the goal<input id="goalName" value="${esc(g.name)}"></label><button class="ghost" data-act="goalName">Save name</button></section>
+  <section class="card"><h2>K3 balance</h2><b class="num" style="font-size:26px">${money(al.balance)}</b>
+   <div class="row"><span>Top up 500 by M-PESA prompt</span><span class="num">fee KSh 0</span></div><div class="row"><span>Top up 5,000 from bank (PesaLink)</span><span class="num">fee KSh 20</span></div>
+   <div class="actions"><button class="go" data-act="topup" data-v="500">Top up 500</button><button class="ghost" data-act="topup" data-v="5000">Top up 5,000</button></div></section>
+  <section class="card"><h2>Items now, pay later</h2><p class="num">${money(c.used)} used of ${money(c.limit)}</p><div class="barw"><i style="width:${c.used/c.limit*100}%"></i></div>
+   <p class="note">Borrow items, not cash: sealed goods from K3 shops, paid at month end. It can never be taken out as money. Your limit comes from ${al.rentOnTime} months of rent paid on time (RentPay) and ${c.onTime} on-time months here, and each on-time month adds KSh 500, up to KSh 10,000. The shop is paid at once; K3 carries the risk. Fee 1%.</p>
+   <button class="go" data-act="repay" ${c.used&&al.balance>=c.used?'':'disabled'}>Repay ${money(c.used)} from balance</button></section>
+  <section class="card"><h2>Where the money went</h2>${Object.entries(cats).map(([k,v])=>`<div><div style="display:flex;justify-content:space-between"><span>${k}</span><span class="num">${money(v)}</span></div><div class="barw"><i style="width:${v/mx*100}%"></i></div></div>`).join('')}</section></div>`;
+ }
+}
+function orderStep(o){
+ if(o.done)return{n:4,label:'Collected'};
+ if(o.parts.every(p=>p.status==='ready'))return{n:2,label:o.mode==='errand'?'With runner':'Ready'};
+ if(o.parts.some(p=>p.seal))return{n:1,label:'Packing'};
+ return{n:1,label:'Paid, waiting to pack'};
+}
+
+/* ===== SHOP (Polaris Pro) ===== */
+function salesToday(){return S.sales.filter(x=>x.shop==='s1')}
+function vShop(t){
+ const s=mine();const items=Object.keys(s.items);
+ if(t==='today'){
+  const ss=salesToday(),tot=ss.reduce((a,x)=>a+x.lines.reduce((b,l)=>b+l.qty*l.price,0),0),prof=ss.reduce((a,x)=>a+x.lines.reduce((b,l)=>b+l.qty*(l.price-(s.items[l.pid]?s.items[l.pid].cost:0)),0),0);
+  const low=items.filter(id=>s.items[id].qty<=s.items[id].reorder);
+  const al=S.alerts.filter(a=>a.shop==='s1'&&!a.done),ap=S.approvals.filter(a=>a.status==='open');
+  return who("Mama Njeri's Shop today",'Polaris Pro: till, stock, prices, deni and online orders in one book.')+
+  `<div class="kpis"><div class="kpi"><span>Sales</span><b class="num">${ss.length}</b></div><div class="kpi"><span>Takings</span><b class="num">${money(tot)}</b></div><div class="kpi"><span>Profit</span><b class="num">${money(prof)}</b></div><div class="kpi"><span>K3 wallet</span><b class="num">${money(s.wallet)}</b></div></div>
+  <div class="grid"><section class="card"><h2>Needs you</h2>
+   ${al.map(a=>`<div class="row"><span>${esc(a.text)}</span><span class="actions"><button class="go" data-act="useSuggest" data-v="${a.pid}" data-a="${a.id}">Set ${money(a.sug)}</button><button class="ghost" data-act="alertKeep" data-v="${a.id}">Keep my price</button></span></div>`).join('')}
+   ${ap.map(a=>`<div class="row"><span>Agent Kevin suggests ${esc(label(prod(a.pid)))} at ${money(a.price)} (now ${money(s.items[a.pid].price)}). ${esc(a.why)}</span><span class="actions"><button class="go" data-act="apYes" data-v="${a.id}">Approve</button><button class="ghost" data-act="apNo" data-v="${a.id}">Decline</button></span></div>`).join('')}
+   ${low.map(id=>`<div class="row"><span>Low stock: ${esc(label(prod(id)))}, ${s.items[id].qty} left</span><button class="ghost" data-act="tab" data-v="stock">Restock</button></div>`).join('')}
+   ${S.asked.filter(a=>a.shop==='s1'&&a.status==='open').map(a=>`<div class="row"><span>${a.n} customers asked for ${esc(a.text)}</span><button class="ghost" data-act="tab" data-v="asked">See</button></div>`).join('')}
+   ${!al.length&&!ap.length&&!low.length?'<p class="sub">All clear.</p>':''}</section>
+  <section class="card"><h2>Latest sales</h2>${ss.slice(-6).reverse().map(x=>`<div class="row"><span>${esc(x.who)} · ${x.method==='k3'?'K3':x.method==='credit'?'Items now, pay later':x.method==='deni'?'Deni':'Cash'}<br><span class="note">${esc(x.lines.map(l=>l.qty+' × '+short(prod(l.pid))).join(', '))}</span></span><span class="num">${money(x.lines.reduce((b,l)=>b+l.qty*l.price,0))}</span></div>`).join('')}</section></div>`;
+ }
+ if(t==='till'){
+  const cart=S.cart,tot=cart.reduce((a,l)=>a+l.qty*l.price,0);
+  const whoOpts=['Walk-in','Alice (K3)','Other'];
+  return who('Till','Tap items, change a price if you must (it is recorded), then choose how they pay.')+
+  `<div class="grid"><section class="card"><h2>Items</h2><div class="chips">${items.map(id=>{const p=prod(id),it=s.items[id];return `<button class="chip" data-act="cartAdd" data-v="${id}" ${it.qty?'':'disabled'}>${esc(p.brand)} ${esc(p.size)} · <span class="num">${it.price}</span>${it.qty?'':' · sold out'}</button>`}).join('')}</div></section>
+  <section class="card"><h2>This sale</h2>${cart.length?cart.map((l,i)=>`<div class="row"><span>${esc(label(prod(l.pid)))}${l.price!==l.usual?`<br><span class="note" style="color:var(--warn)">usual ${l.usual}, charged ${l.price}</span>`:''}</span><span class="actions"><label class="f">Qty<input class="num" style="width:70px" inputmode="numeric" data-in="cqty" data-i="${i}" value="${l.qty}"></label><label class="f">Price<input class="num" style="width:90px" inputmode="numeric" data-in="cprice" data-i="${i}" value="${l.price}"></label><button class="ghost" data-act="cartDel" data-v="${i}" aria-label="Remove">Remove</button></span></div>`).join(''):'<p class="sub">Tap items to add them.</p>'}
+   <div class="row"><b>Total</b><b class="num">${money(tot)}</b></div>
+   <div class="chips">${whoOpts.map(w=>`<button class="chip" data-act="cartWho" data-v="${w}" aria-pressed="${S.cartWho===w}">${w}</button>`).join('')}</div>
+   ${S.cartWho==='Other'?`<label class="f">Customer name<input id="cartOther" value="${esc(S.cartOther)}" placeholder="Name for deni"></label>`:''}
+   <div class="actions"><button class="go" data-act="sell" data-v="cash" ${cart.length?'':'disabled'}>Cash</button><button class="go" data-act="sell" data-v="k3" ${cart.length?'':'disabled'}>${S.cartWho==='Alice (K3)'?'Request on Alice\u2019s phone':'K3 (customer scans)'}</button><button class="ghost" data-act="sell" data-v="deni" ${cart.length&&S.cartWho!=='Walk-in'?'':'disabled'}>Deni</button><button class="ghost" data-act="sell" data-v="credit" ${cart.length&&S.cartWho==='Alice (K3)'?'':'disabled'}>Items now, pay later (you're paid now)</button></div>
+   <p class="note">Deni needs a name. Items now, pay later is for qualified K3 members: you are paid now and K3 collects at month end.</p></section></div>`;
+ }
+ if(t==='stock'){
+  const low=items.filter(id=>s.items[id].qty<=s.items[id].reorder&&!prod(id).instore);
+  const mine2=S.restock.filter(r=>r.shop==='s1');
+  return who('Stock','Every sale takes stock down. Every delivery puts it back up. Low stock becomes an order.')+
+  `<section class="card"><h2>On the shelf</h2><div class="scroll"><table><tr><th class="name">Item</th><th>Qty</th><th>Cost</th><th>Price</th><th>Margin</th><th>Reorder at</th></tr>${items.map(id=>{const it=s.items[id],p=prod(id);return `<tr><td class="name">${esc(label(p))}${p.instore?' <span class="tag">in-store only</span>':''}</td><td class="num ${it.qty<=it.reorder?'':''}">${it.qty}${it.qty<=it.reorder?' <span class="tag warn">low</span>':''}</td><td class="num">${it.cost}</td><td class="num">${it.price}</td><td class="num">${Math.round((it.price-it.cost)/it.price*100)}%</td><td><input class="num" style="width:70px" inputmode="numeric" data-in="reorder" data-v="${id}" value="${it.reorder}" aria-label="Reorder level for ${esc(label(p))}"></td></tr>`}).join('')}</table></div></section>
+  <div class="grid"><section class="card"><h2>Restock from Viwanda</h2>${low.length?low.map(id=>`<div class="row"><span>${esc(label(prod(id)))}<br><span class="note">From ${esc(MK[prod(id).mk])} at ${money(S.ws[id])} each</span></span><span class="num">order 12</span></div>`).join('')+`<p class="note">Total ${money(low.reduce((a,id)=>a+12*S.ws[id],0))}, paid from your K3 wallet by PesaLink (KSh 20 each maker). Short? Use stock credit: 14 days, 2%.${S.circle&&S.circle.joined?' Circle price: 3% off.':''}</p><button class="go" data-act="restock">Order now</button>`:'<p class="sub">Nothing is low.</p>'}</section>
+  <section class="card"><h2>Deliveries</h2>${mine2.length?mine2.slice().reverse().map(r=>`<div class="row"><span>${esc(MK[r.mk])} · ${r.lines.map(l=>l.qty+' × '+prod(l.pid).brand).join(', ')}<br><span class="note">${r.credit?'Stock credit, due in 14 days':'Paid'} · ${money(r.total)}</span></span>${r.status==='delivered'?`<button class="go" data-act="receive" data-v="${r.id}">Receive into stock</button>`:`<span class="tag ${r.status==='received'?'good':''}">${r.status}</span>`}</div>`).join(''):'<p class="sub">No deliveries yet.</p>'}</section></div>`;
+ }
+ if(t==='prices'){
+  return who('Prices','Your price, always. Polaris shows the maker\u2019s price and what nearby shops charge, then suggests.')+
+  `<section class="card"><div class="scroll"><table><tr><th class="name">Item</th><th>Maker price</th><th>Near you</th><th>Suggested</th><th>Your price</th><th>Margin</th><th></th></tr>${items.filter(id=>!prod(id).instore).map(id=>{const it=s.items[id],a=area(id,'s1'),sg=suggest(id,'s1');return `<tr><td class="name">${esc(label(prod(id)))}</td><td class="num">${S.ws[id]}</td><td class="num">${a?a.min+'–'+a.max:'—'}</td><td class="num">${sg}</td><td><input class="num" style="width:90px" inputmode="numeric" data-in="price" data-v="${id}" value="${it.price}" aria-label="Your price for ${esc(label(prod(id)))}"></td><td class="num">${Math.round((it.price-S.ws[id])/it.price*100)}%</td><td>${fair(id,s)?'<span class="tag good">fair price</span>':`<button class="ghost" data-act="useSuggest" data-v="${id}">Use ${sg}</button>`}</td></tr>`}).join('')}</table></div>
+  <p class="note">"Fair price" shows to shoppers when you are at or near the area's middle price. Shops marked high still sell, but K3 shows shoppers cheaper options.</p></section>`;
+ }
+ if(t==='orders'){
+  const mineO=S.orders.filter(o=>o.parts.some(p=>p.shop==='s1'));
+  return who('Online orders','Pack, photograph, seal. The money is already paid in, and comes to you at handover.')+
+  (mineO.length?mineO.slice().reverse().map(o=>{const p=o.parts.find(x=>x.shop==='s1');return `<section class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><h3>${p.status==='share'?'Stock share for '+esc(shop(p.hub).name):'Alice'} · ${o.mode==='errand'?'runner collects':'pickup'}</h3><span class="tag">${p.status}</span></div>
+   ${p.lines.map(l=>`<div class="row"><span>${esc(label(prod(l.pid)))}</span><span class="num">${money(l.price)}</span></div>`).join('')}
+   ${p.status==='new'||p.status==='share'?`<button class="go" data-act="pack" data-v="${o.id}">Packed, photographed and sealed</button>`:p.status==='sealed'?`<p class="note">Seal ${p.seal}</p><button class="go" data-act="ready" data-v="${o.id}">Ready for ${o.mode==='errand'?'the runner':'Alice'}</button>`:`<p class="note">Seal ${p.seal} · paid ${money(p.lines.reduce((a,l)=>a+l.price,0))} into your K3 wallet ${o.done?'':'at handover'}</p>`}</section>`}).join(''):'<p class="sub">No online orders yet. Ask Alice to choose a plan that includes your shop, or share your stock with the hub.</p>');
+ }
+ if(t==='asked'){
+  const as=S.asked.filter(a=>a.shop==='s1');
+  return who('Asked for, didn\u2019t have','Every "do you have…?" is money. Count it, then stock it.')+
+  `<div class="grid"><section class="card"><h2>Requests</h2>${as.map((a,i)=>`<div class="row"><span><b class="num">${a.n}×</b> ${esc(a.text)}<br><span class="note">${a.status==='open'?(a.pid?'On Viwanda from '+esc(MK[prod(a.pid).mk]):'Not on Viwanda yet'):a.status}</span></span><span class="actions"><button class="ghost" data-act="askPlus" data-v="${S.asked.indexOf(a)}">+1</button>${a.status==='open'?(a.pid?`<button class="go" data-act="askStock" data-v="${S.asked.indexOf(a)}">Add 12 to next order</button>`:`<button class="ghost" data-act="askFind" data-v="${S.asked.indexOf(a)}">Ask Viwanda to find a maker</button>`):''}</span></div>`).join('')}</section>
+  <section class="card"><h2>Someone just asked</h2><label class="f">What did they ask for?<input id="askNew" placeholder="e.g. Kensalt 500 g"></label><button class="go" data-act="askNew">Record it</button><p class="note">Brands see these counts, without names, so they know what to supply here.</p></section></div>`;
+ }
+ if(t==='deni'){
+  const ds=S.deni.filter(d=>d.shop==='s1');const open=ds.filter(d=>!d.paid);
+  return who('Deni book','Who owes what. Qualified K3 members can let K3 carry their deni, so you are paid today.')+
+  `<div class="grid"><section class="card"><h2>Owed to you: ${money(open.filter(d=>!d.k3).reduce((a,d)=>a+d.amt,0))}</h2>${ds.map(d=>`<div class="row"><span>${esc(d.name)}<br><span class="note">${d.paid?'Cleared':d.k3?'K3 carries it now, you were paid':'Open'}</span></span><span class="actions"><b class="num">${money(d.amt)}</b>${!d.paid&&!d.k3?`<button class="ghost" data-act="deniPaid" data-v="${d.id}">Mark paid</button>${d.name.includes('(K3)')?`<button class="go" data-act="deniK3" data-v="${d.id}">Let K3 carry it</button>`:''}`:''}</span></div>`).join('')}</section>
+  <section class="card"><h2>New deni</h2><label class="f">Name<input id="dName"></label><label class="f">Amount (KSh)<input id="dAmt" inputmode="numeric"></label><button class="go" data-act="deniAdd">Add to book</button></section></div>`;
+ }
+ if(t==='close'){
+  const ss=salesToday(),by={cash:0,k3:0,deni:0,credit:0};ss.forEach(x=>by[x.method]+=x.lines.reduce((b,l)=>b+l.qty*l.price,0));
+  const changes=ss.flatMap(x=>x.lines.filter(l=>l.price!==l.usual).map(l=>`${short(prod(l.pid))}: usual ${l.usual}, charged ${l.price}`));
+  return who('Close the day','Count the cash. Polaris shows the gap, the profit and every changed price.')+
+  `<div class="grid"><section class="card"><h2>What you should have</h2>${[['Cash in the drawer',by.cash],['K3 (in your wallet)',by.k3],['Items now, pay later (paid by K3)',by.credit],['Deni given today',by.deni]].map(([k,v])=>`<div class="row"><span>${k}</span><span class="num">${money(v)}</span></div>`).join('')}
+   <label class="f">Cash you counted<input id="counted" inputmode="numeric" placeholder="${by.cash}"></label><button class="go" data-act="closeDay" data-v="${by.cash}">Close the day</button></section>
+  <section class="card"><h2>Changed prices today</h2>${changes.length?changes.map(c=>`<p>${esc(c)}</p>`).join(''):'<p class="sub">None.</p>'}<h2>Earlier days</h2>${S.closed.length?S.closed.slice().reverse().map(c=>`<div class="row"><span>${c.day}</span><span class="num">${money(c.cash)} counted · gap ${money(c.gap)}</span></div>`).join(''):'<p class="sub">No closed days yet.</p>'}</section></div>`;
+ }
+ if(t==='circle'){
+  const c=S.circle,mem=c.members.map(shop);
+  const offers=[];mem.filter(m=>m.id!=='s1'&&c.friends[m.id]).forEach(m=>Object.keys(m.items).forEach(pid=>{const it=m.items[pid],mi=s.items[pid];if(it.qty<=it.reorder&&mi&&mi.qty>=8&&!prod(pid).instore)offers.push({m,pid})}));
+  const want={};mem.forEach(m=>Object.keys(m.items).forEach(pid=>{if(!prod(pid).instore&&m.items[pid].qty<=m.items[pid].reorder)want[pid]=(want[pid]||0)+12}));
+  const allPaid=c.members.every(id=>c.paid[id]);
+  return who(esc(c.name),'Shops that trust each other: share stock, order from makers together for a group price, and run a monthly stock pot.')+
+  `<div class="grid"><section class="card"><h2>Members</h2>${mem.map(m=>`<div class="row"><span>${esc(m.name)}${m.id==='s1'?' (you)':''}<br><span class="note">${m.id===c.turn?'Gets the pot this month · ':''}${c.paid[m.id]?'paid this month':'not paid yet'}</span></span>${m.id==='s1'?'':`<button class="chip" data-act="friend" data-v="${m.id}" aria-pressed="${!!c.friends[m.id]}">${c.friends[m.id]?'Friend shop':'Make friend shop'}</button>`}</div>`).join('')}
+   <button class="${c.joined?'ghost':'go'}" data-act="circleJoin">${c.joined?'Leave the circle':'Join the circle'}</button><p class="note">Friend shops see each other's low stock and can send stock at cost plus 5%.</p></section>
+  <section class="card"><h2>Friends running low</h2>${offers.length?offers.map(o=>`<div class="row"><span>${esc(o.m.name)} has ${o.m.items[o.pid].qty} ${esc(label(prod(o.pid)))} left. You have ${s.items[o.pid].qty}.</span><button class="go" data-act="sendStock" data-v="${o.m.id}" data-p="${o.pid}">Send 6 for ${money(6*Math.round(s.items[o.pid].cost*1.05))}</button></div>`).join(''):'<p class="sub">No friend shop is short of something you have plenty of.</p>'}</section>
+  <section class="card"><h2>Ordering together</h2>${Object.keys(want).length?Object.keys(want).map(pid=>`<div class="row"><span>${esc(label(prod(pid)))}</span><span class="num">${want[pid]} units${want[pid]>=24?' · <span class="tag good">group price</span>':''}</span></div>`).join(''):'<p class="sub">Nobody in the circle is low right now.</p>'}<p class="note">Members' restock orders go to makers together. In this sample, circle members get 3% off every Viwanda order.</p></section>
+  <section class="card"><h2>Stock pot: ${money(c.pot)}</h2><p class="note">Each shop puts ${money(c.monthly)} a month in. One shop a month takes the whole pot as stock money, no interest. The order rotates.</p>
+   <button class="go" data-act="potPay" ${c.joined&&!c.paid.s1?'':'disabled'}>${c.paid.s1?'You paid this month':'Pay my '+money(c.monthly)+' from my K3 wallet'}</button>
+   ${allPaid?'':`<p class="note">Waiting for ${esc(c.members.filter(id=>!c.paid[id]).map(id=>shop(id).name).join(', '))}.</p><button class="ghost" data-act="potRemind">Remind them</button>`}<button class="go" data-act="potOut" ${allPaid?'':'disabled'}>Pay the pot to ${esc(shop(c.turn).name)}</button></section></div>`;
+ }
+ if(t==='eshop'){
+  const on=items.filter(id=>!prod(id).instore&&s.items[id].qty>0),inst=items.filter(id=>prod(id).instore);
+  return who('Your online shop','Built from your price list automatically. Share the link on WhatsApp status.')+
+  `<div class="grid"><section class="card"><p class="note num">k3nya.com/shop/mama-njeri</p><h2>Mama Njeri's Shop · ${s.dist} m from Alice</h2>${on.map(id=>`<div class="row"><span>${esc(label(prod(id)))}${fair(id,s)?' <span class="tag good">fair price</span>':''}</span><span class="num">${money(s.items[id].price)}</span></div>`).join('')}<p class="note">In store only: ${inst.map(id=>esc(prod(id).name)).join(', ')||'none'}. Fresh food stays offline for safety.</p></section>
+  <section class="card"><h2>Settings</h2>${[['share','Let nearby K3 shops sell my stock (hub orders)'],['parcels','I receive parcels for neighbours'],['errands','Runners can collect orders here']].map(([k,l])=>`<button class="chip" style="border-radius:12px;text-align:left" data-act="shopSet" data-v="${k}" aria-pressed="${!!s[k]}">${l}: ${s[k]?'On':'Off'}</button>`).join('')}<p class="note">With sharing on, when Wanjiku Mini-mart is missing an item you have, it sells yours. You get your price, the hub keeps 2%.</p></section></div>`;
+ }
+}
+
+/* ===== AGENT ===== */
+function vAgent(t){
+ const shs=['s1','s3','s4'].map(shop);
+ if(t==='shops'){
+  return who('Kevin runs the online side of 3 shops','He packs orders, watches stock and suggests prices. The owner always decides prices.')+
+  `<div class="grid">${shs.map(s=>{const orders=S.orders.filter(o=>o.parts.some(p=>p.shop===s.id&&(p.status==='new'||p.status==='share')));const low=Object.keys(s.items).filter(id=>s.items[id].qty<=s.items[id].reorder);const high=Object.keys(s.items).filter(id=>!prod(id).instore&&!fair(id,s));
+   return `<section class="card"><h2>${esc(s.name)}</h2><div class="row"><span>Orders to pack</span><b class="num">${orders.length}</b></div><div class="row"><span>Low stock</span><b class="num">${low.length}</b></div><div class="row"><span>Prices above the area</span><b class="num">${high.length}</b></div>
+   ${orders.length&&s.id==='s1'?`<button class="go" data-act="agentPack">Pack and seal for Mama Njeri</button>`:''}
+   ${high.slice(0,2).map(id=>`<button class="ghost" data-act="agentSuggest" data-s="${s.id}" data-v="${id}">Suggest ${esc(prod(id).brand)} at ${suggest(id,s.id)}</button>`).join('')}
+   </section>`}).join('')}</div><p class="note">Kevin earns KSh 20 an order and 5% of what shops pay for Pro. He can pack and suggest; only the owner can change prices.</p>`;
+ }
+ if(t==='approvals'){
+  return who('Price suggestions sent','Owners approve or decline from their Today screen.')+`<section class="card">${S.approvals.length?S.approvals.slice().reverse().map(a=>`<div class="row"><span>${esc(shop(a.shop).name)}: ${esc(label(prod(a.pid)))} at ${money(a.price)}</span><span class="tag ${a.status==='approved'?'good':a.status==='declined'?'bad':''}">${a.status}</span></div>`).join(''):'<p class="sub">None yet.</p>'}</section>`;
+ }
+}
+
+/* ===== BRAND (Viwanda) ===== */
+function vBrand(t){
+ const mk=prod(S.brandSel).mk,mine3=P.filter(p=>p.mk===mk);
+ const sel=`<label class="f">You are<select data-in="brandSel">${P.map(p=>`<option value="${p.id}" ${S.brandSel===p.id?'selected':''}>${esc(MK[p.mk])} (${esc(p.brand)} ${esc(p.size)})</option>`).join('')}</select></label>`;
+ const p=prod(S.brandSel);const stockists=S.shops.filter(s=>s.items[p.id]);
+ if(t==='prices'){
+  return who(esc(MK[mk])+' on Viwanda','Change your price once. Every K3 shop that stocks you is told, with a suggested new shelf price.')+
+  `<div class="grid"><section class="card">${sel}<h2>${esc(label(p))}</h2><div class="row"><span>Your price to shops</span><b class="num">${money(S.ws[p.id])}</b></div><div class="row"><span>Shops stocking it</span><b class="num">${stockists.length}</b></div><div class="row"><span>Shelf prices</span><b class="num">${(area(p.id)||{min:'—'}).min}–${(area(p.id)||{max:'—'}).max}</b></div>
+   <label class="f">New price to shops (KSh)<input id="newWs" inputmode="numeric" value="${S.ws[p.id]}"></label><button class="go" data-act="publishWs">Publish new price</button></section>
+  <section class="card"><h2>Price history</h2>${S.priceLog.filter(l=>l.pid===p.id).map(l=>`<div class="row"><span>${l.from} → ${l.to}</span><span class="note">${l.shops} shops told</span></div>`).join('')||'<p class="sub">No changes yet.</p>'}</section></div>`;
+ }
+ if(t==='demand'){
+  const sold={};S.sales.forEach(x=>x.lines.forEach(l=>{if(prod(l.pid).mk===mk)sold[l.pid]=(sold[l.pid]||0)+l.qty}));
+  const asks=S.asked.filter(a=>a.pid&&prod(a.pid).mk===mk);
+  const cat=p.cat,rivals=P.filter(q=>q.cat===cat);
+  return who('What shoppers want','Counts only, never names. Shops agreed to share these when they joined.')+`<div class="grid">${sel?`<section class="card">${sel}<h2>Sold through K3 shops</h2>${mine3.map(q=>`<div class="row"><span>${esc(label(q))}</span><b class="num">${sold[q.id]||0}</b></div>`).join('')}</section>`:''}
+  <section class="card"><h2>Asked for, not on the shelf</h2>${asks.map(a=>`<div class="row"><span>${esc(shop(a.shop).name)}: ${esc(a.text)}</span><b class="num">${a.n}</b></div>`).join('')||'<p class="sub">No open requests.</p>'}</section>
+  <section class="card"><h2>${cat}: who is on Alice-type lists</h2>${rivals.map(q=>`<div class="row"><span>${esc(q.brand)}</span><span class="num">${S.list.includes(q.id)?'on the list':'—'}</span></div>`).join('')}</section></div>`;
+ }
+ if(t==='orders'){
+  const rs=S.restock.filter(r=>r.mk===mk);
+  return who('Orders from shops','Paid by PesaLink, or by bank-funded stock credit. Dispatch, then mark delivered.')+`${sel}<section class="card">${rs.length?rs.slice().reverse().map(r=>`<div class="row"><span>${esc(shop(r.shop).name)} · ${r.lines.map(l=>l.qty+' × '+prod(l.pid).brand+' '+prod(l.pid).size).join(', ')}<br><span class="note">${money(r.total)} · ${r.credit?'stock credit':'paid'}</span></span>${r.status==='sent'?`<button class="go" data-act="dispatch" data-v="${r.id}">Dispatch and deliver</button>`:`<span class="tag">${r.status}</span>`}</div>`).join(''):'<p class="sub">No orders for this maker yet. Make an item low in a shop and restock it.</p>'}</section>`;
+ }
+ if(t==='ads'){
+  return who('Ads on K3','Shown next to price comparisons, marked "Ad". Only for sealed products shops actually stock.')+`<div class="grid"><section class="card">${sel}<h2>${esc(label(p))}</h2><button class="chip" style="border-radius:12px" data-act="adToggle" aria-pressed="${!!S.ads[p.id]}">Promote to shoppers comparing ${esc(p.cat.toLowerCase())}: ${S.ads[p.id]?'On':'Off'}</button><p class="note">Compare views so far in this demo: <b class="num">${S.adViews}</b>. An ad never changes the order of prices.</p></section></div>`;
+ }
+}
+
+/* ---------------- guided tour ---------------- */
+const TOUR=[
+ ['Welcome to the K3 demo','Four people use one system. Switch between them at the top. Everything you do in one view shows up in the others.','shopper','list'],
+ ['Alice, the shopper','She picks brands once. Compare shops shows every K3 shop\u2019s prices and the best plan: one stop, a hub pickup, or several stops. Habits learns her usual list and what is popular nearby.','shopper','compare'],
+ ["Mama Njeri's shop",'Polaris Pro: the till, stock, prices with suggestions, deni, online orders and closing the day. Her circle of shops shares stock, orders together and runs a monthly stock pot.','shop','today'],
+ ['Kevin, the agent','He runs the online side of several shops: packing, watching stock and suggesting prices. Owners approve prices.','agent','shops'],
+ ['A brand on Viwanda','Change the price to shops and every stockist is told. See demand, receive restock orders, run clearly marked ads.','brand','prices']
+];
+function renderTour(){
+ const l=document.getElementById('layer');l.querySelectorAll('.overlay').forEach(x=>x.remove());
+ if(S.tourDone)return;const [h,b]=TOUR[S.tour];
+ const d=document.createElement('div');d.className='overlay';d.innerHTML=`<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="tourH"><p class="note">Step ${S.tour+1} of ${TOUR.length}</p><h2 id="tourH">${h}</h2><p>${b}</p><div class="actions"><button class="ghost" data-act="tourBack" ${S.tour?'':'disabled'}>Back</button><button class="go" data-act="tourNext">${S.tour===TOUR.length-1?'Start using it':'Next'}</button><button class="ghost" data-act="tourSkip">Skip</button></div></div>`;
+ l.appendChild(d);
+}
+
+/* ---------------- actions ---------------- */
+const uid=()=>Math.random().toString(36).slice(2,8);
+function addSale(shopId,lines,method,whoName){S.sales.push({id:uid(),shop:shopId,lines,method,who:whoName,t:now()});const s=shop(shopId);lines.forEach(l=>{if(s.items[l.pid])s.items[l.pid].qty=Math.max(0,s.items[l.pid].qty-l.qty)})}
+function payAlice(amt,fee,base,cat,key){
+ const al=S.alice;
+ if(key==='credit')al.credit.used+=amt; else if(key==='k3')al.balance-=amt+fee;
+ al.history.push({amt,fee,base,cat});
+ if(S.saveToJar){const sv=Math.max(0,base-fee);if(al.balance>=sv){al.balance-=sv;al.jar+=sv}}
+}
+function act(a,el){
+ const v=el.dataset.v,s=mine();
+ switch(a){
+ case'role':S.role=v;break;
+ case'tab':S.tab[S.role]=v;break;
+ case'reset':try{localStorage.removeItem('k3shop.1')}catch(e){}S=fresh();toast('Demo reset');break;
+ case'tour':S.tourDone=false;S.tour=0;break;
+ case'tourNext':if(S.tour===TOUR.length-1){S.tourDone=true;S.role='shopper';S.tab.shopper='list'}else{S.tour++;const t=TOUR[S.tour];S.role=t[2];S.tab[t[2]]=t[3]}break;
+ case'tourBack':if(S.tour){S.tour--;const t=TOUR[S.tour];S.role=t[2];S.tab[t[2]]=t[3]}break;
+ case'tourSkip':S.tourDone=true;break;
+ case'toggleItem':S.list=S.list.includes(v)?S.list.filter(x=>x!==v):S.list.concat(v);S.plan=null;break;
+ case'strict':S.strict=v==='1';S.plan=null;break;
+ case'useUsual':{const past=S.past||[],cnt={};past.forEach(b=>b.items.forEach(id=>cnt[id]=(cnt[id]||0)+1));S.list=Object.keys(cnt).filter(id=>cnt[id]>=Math.ceil(past.length/2));S.plan=null;S.tab.shopper='compare';toast('Your usual list is ready');break}
+ case'askOther':{const i=document.getElementById('askOther');const txt=i.value.trim();if(!txt)return toast('Type what you want first');const ex=S.asked.find(x=>x.shop==='s1'&&x.text.toLowerCase()===txt.toLowerCase());ex?ex.n++:S.asked.push({shop:'s1',text:txt,pid:null,n:1,status:'open'});toast('Sent to nearby shops\u2019 Asked for lists');break}
+ case'swapAd':{const p=prod(v);S.list=S.list.filter(id=>prod(id).cat!==p.cat).concat(v);S.plan=null;toast('Swapped to '+label(p));break}
+ case'pickPlan':{S.plan=plans()[+v];S.mode=el.dataset.m;S.payKey=null;S.tab.shopper='pay';break}
+ case'payKey':S.payKey=v;break;
+ case'approve':{const o=S.plan;if(!o)break;const extra=S.mode==='errand'?o.errand+o.escrow:0,amt=o.goods+extra,rs=routes(amt),ch=rs.find(r=>r.k===S.payKey&&r.ok)||cheapest(rs);
+  if(ch.k==='k3'&&S.alice.balance<amt+ch.charge)return toast('Top up first, or pick another way');
+  o.lines.filter(l=>l.missing).forEach(l=>{const p=prod(l.pid);const ex=S.asked.find(x=>x.shop==='s1'&&x.pid===p.id);ex?ex.n++:S.asked.push({shop:'s1',text:label(p),pid:p.id,n:1,status:'open'})});
+  const groups={};o.lines.filter(l=>!l.missing).forEach(l=>{const k=l.shop;(groups[k]=groups[k]||{shop:k,hub:l.via||null,lines:[]}).lines.push(l)});
+  const parts=Object.values(groups).map(g=>({shop:g.shop,hub:g.hub,lines:g.lines,status:g.shop==='s1'?(g.hub?'share':'new'):'ready',seal:g.shop==='s1'?null:SEALS[(S.seal++)%SEALS.length]}));
+  const id=uid();S.orders.push({id,type:o.type,mode:S.mode,parts,total:amt+ch.charge,code:String(1000+Math.floor(Math.random()*9000)),done:false,pay:ch.label});
+  payAlice(amt,ch.charge,pochi(o.goods),o.lines.some(l=>prod(l.pid).deliv)?'Gas and water':'Groceries',ch.k);
+  S.past=(S.past||[]).concat({t:now(),items:o.lines.filter(l=>!l.missing).map(l=>l.pid)}).slice(-20);
+  S.plan=null;S.tab.shopper='orders';toast('Paid. Shops are packing.');break}
+ case'collect':{const o=S.orders.find(x=>x.id===v);o.done=true;o.parts.forEach(p=>{const sh=shop(p.shop);const val=p.lines.reduce((a,l)=>a+l.price,0);if(p.hub&&p.shop!==p.hub){sh.wallet+=Math.round(val*0.98);shop(p.hub).wallet+=Math.round(val*0.02)}else sh.wallet+=val;p.status='handed over';addSale(p.shop,p.lines.map(l=>({pid:l.pid,qty:1,price:l.price,usual:l.price})),'k3','Alice (online)')});toast('Collected. Shops were paid from escrow.');break}
+ case'reqPay':{const r=S.alice.requests.find(x=>x.id===v);const rs=routes(r.amt),ch=cheapest(rs);if(S.alice.balance<r.amt+ch.charge&&ch.k==='k3')return toast('Top up first');payAlice(r.amt,ch.charge,pochi(r.amt),'Groceries',ch.k);addSale(r.shop,r.lines,'k3','Alice (K3)');shop(r.shop).wallet+=r.amt;S.alice.requests=S.alice.requests.filter(x=>x.id!==v);toast('Paid with '+ch.label+'. Fee '+money(ch.charge));break}
+ case'reqNo':S.alice.requests=S.alice.requests.filter(x=>x.id!==v);toast('Declined');break;
+ case'jarAdd':if(S.alice.balance>=200){S.alice.balance-=200;S.alice.jar+=200}else toast('Not enough balance');break;
+ case'jarOut':if(S.alice.jar>=200){S.alice.jar-=200;S.alice.balance+=200}else toast('Less than 200 in the jar');break;
+ case'goalName':{const n=document.getElementById('goalName').value.trim();if(n)S.alice.goal.name=n;break}
+ case'topup':{const n=+v;S.alice.balance+=n-(n>1000?20:0);toast('Topped up '+money(n)+(n>1000?' (KSh 20 PesaLink fee)':' (free)'));break}
+ case'repay':{const c=S.alice.credit;if(S.alice.balance<c.used)break;S.alice.balance-=c.used;c.used=0;c.onTime++;c.limit=Math.min(10000,c.limit+500);toast('Repaid on time. Limit now '+money(c.limit));break}
+ case'cartAdd':{const it=s.items[v];const ex=S.cart.find(l=>l.pid===v);ex?ex.qty++:S.cart.push({pid:v,qty:1,price:it.price,usual:it.price});break}
+ case'cartDel':S.cart.splice(+v,1);break;
+ case'cartWho':S.cartWho=v;break;
+ case'sell':{const lines=S.cart.map(l=>({...l}));const tot=lines.reduce((t,l)=>t+l.qty*l.price,0);if(!lines.length)break;
+  let whoN=S.cartWho==='Other'?(document.getElementById('cartOther')||{}).value||'':S.cartWho;whoN=whoN.trim();
+  if(v==='deni'&&(!whoN||whoN==='Walk-in'))return toast('Deni needs a name');
+  if(v==='k3'&&S.cartWho==='Alice (K3)'){S.alice.requests.push({id:uid(),shop:'s1',amt:tot,lines,desc:lines.map(l=>l.qty+' × '+label(prod(l.pid))).join(', ')});S.cart=[];toast('Request sent to Alice\u2019s phone. Approve it in Shopper > My orders.');break}
+  if(v==='credit'){const c=S.alice.credit;if(c.limit-c.used<tot)return toast('Over Alice\u2019s credit limit');c.used+=Math.ceil(tot*1.01);s.wallet+=tot;}
+  if(v==='k3')s.wallet+=tot;
+  if(v==='deni')S.deni.push({id:uid(),shop:'s1',name:whoN,amt:tot,paid:false,k3:false});
+  addSale('s1',lines,v,whoN||'Walk-in');S.cart=[];toast('Sale recorded. Stock updated.');break}
+ case'useSuggest':{const sg=suggest(v,'s1');s.items[v].price=sg;if(el.dataset.a){const al=S.alerts.find(x=>x.id===el.dataset.a);if(al){al.done=true;s.items[v].price=al.sug}}toast('Price set');break}
+ case'alertKeep':{const al=S.alerts.find(x=>x.id===v);al.done=true;break}
+ case'apYes':{const ap=S.approvals.find(x=>x.id===v);ap.status='approved';shop(ap.shop).items[ap.pid].price=ap.price;toast('Approved. Your price changed.');break}
+ case'apNo':{const ap=S.approvals.find(x=>x.id===v);ap.status='declined';break}
+ case'restock':{const low=Object.keys(s.items).filter(id=>s.items[id].qty<=s.items[id].reorder&&!prod(id).instore);const byMk={};low.forEach(id=>{const mk=prod(id).mk;(byMk[mk]=byMk[mk]||[]).push({pid:id,qty:12,cost:S.ws[id]})});
+  Object.entries(byMk).forEach(([mk,lines])=>{const total=Math.round(lines.reduce((a,l)=>a+l.qty*l.cost,0)*(S.circle&&S.circle.joined?0.97:1));const fee=20;let credit=false;if(s.wallet>=total+fee)s.wallet-=total+fee;else credit=true;S.restock.push({id:uid(),shop:'s1',mk,lines,total:credit?Math.ceil(total*1.02):total,status:'sent',credit})});
+  toast('Orders sent to '+Object.keys(byMk).length+' maker'+(Object.keys(byMk).length===1?'':'s')+' on Viwanda');break}
+ case'receive':{const r=S.restock.find(x=>x.id===v);r.lines.forEach(l=>{const it=s.items[l.pid];it.cost=Math.round((it.cost*it.qty+l.cost*l.qty)/(it.qty+l.qty));it.qty+=l.qty});r.status='received';toast('Stock in. Costs updated.');break}
+ case'pack':case'agentPack':{const o=a==='pack'?S.orders.find(x=>x.id===v):S.orders.find(x=>x.parts.some(p=>p.shop==='s1'&&(p.status==='new'||p.status==='share')));if(!o)break;const p=o.parts.find(x=>x.shop==='s1');p.status='sealed';p.seal=SEALS[(S.seal++)%SEALS.length];toast('Sealed with '+p.seal+(a==='agentPack'?' by Kevin':''));break}
+ case'ready':{const o=S.orders.find(x=>x.id===v);o.parts.find(x=>x.shop==='s1').status='ready';toast('Alice can collect now');break}
+ case'askPlus':S.asked[+v].n++;break;
+ case'askStock':{const q=S.asked[+v];const id=q.pid;if(!s.items[id])s.items[id]={price:suggest(id,'s1'),cost:S.ws[id],qty:0,reorder:5};else s.items[id].qty=0;q.status='added to next order';S.tab.shop='stock';toast('Added. It now shows in Restock.');break}
+ case'askFind':S.asked[+v].status='Viwanda is looking for a maker';break;
+ case'askNew':{const txt=document.getElementById('askNew').value.trim();if(!txt)return toast('Type what they asked for');const m=P.find(p=>txt.toLowerCase().includes(p.brand.toLowerCase()));S.asked.push({shop:'s1',text:txt,pid:m?m.id:null,n:1,status:'open'});break}
+ case'deniPaid':S.deni.find(d=>d.id===v).paid=true;break;
+ case'deniK3':{const d=S.deni.find(x=>x.id===v);const c=S.alice.credit;if(c.limit-c.used<d.amt)return toast('Over Alice\u2019s credit limit');d.k3=true;c.used+=Math.ceil(d.amt*1.01);s.wallet+=d.amt;toast('You were paid '+money(d.amt)+'. K3 collects from Alice.');break}
+ case'deniAdd':{const n=document.getElementById('dName').value.trim(),m=parseInt(document.getElementById('dAmt').value,10);if(!n||!(m>0))return toast('Add a name and an amount');S.deni.push({id:uid(),shop:'s1',name:n,amt:m,paid:false,k3:false});break}
+ case'closeDay':{const exp=+v,c=parseInt(document.getElementById('counted').value,10);const cc=isNaN(c)?exp:c;S.closed.push({day:today(),cash:cc,gap:cc-exp});S.sales=S.sales.filter(x=>x.shop!=='s1');toast('Day closed. Gap '+money(cc-exp));break}
+ case'shopSet':s[v]=!s[v];break;
+ case'friend':S.circle.friends[v]=!S.circle.friends[v];break;
+ case'circleJoin':S.circle.joined=!S.circle.joined;if(S.circle.joined&&!S.circle.members.includes('s1'))S.circle.members.unshift('s1');if(!S.circle.joined)S.circle.members=S.circle.members.filter(x=>x!=='s1');toast(S.circle.joined?'You joined the circle':'You left the circle');break;
+ case'sendStock':{const m=shop(v),pid=el.dataset.p,pay=6*Math.round(s.items[pid].cost*1.05);if(s.items[pid].qty<6)break;s.items[pid].qty-=6;m.items[pid].qty+=6;m.wallet-=pay;s.wallet+=pay;S.circle.log.push(`Sent 6 ${label(prod(pid))} to ${m.name}`);toast('Sent. '+money(pay)+' moved to your K3 wallet.');break}
+ case'potPay':{const c=S.circle;if(c.paid.s1||s.wallet<c.monthly)return toast('Not enough in your K3 wallet');s.wallet-=c.monthly;c.pot+=c.monthly;c.paid.s1=true;toast('Paid into the stock pot');break}
+ case'potRemind':{const c=S.circle;const late=c.members.filter(id=>!c.paid[id]&&id!=='s1');late.forEach(id=>{c.paid[id]=true;c.pot+=c.monthly});toast(late.length?late.map(id=>shop(id).name).join(', ')+' paid after the reminder':'Only you are left to pay');break}
+ case'potOut':{const c=S.circle;shop(c.turn).wallet+=c.pot;toast(money(c.pot)+' paid to '+shop(c.turn).name);c.pot=0;c.members.forEach(id=>c.paid[id]=false);const i=c.members.indexOf(c.turn);c.turn=c.members[(i+1)%c.members.length];break}
+ case'agentSuggest':{const sh=el.dataset.s;S.approvals.push({id:uid(),shop:sh,pid:v,price:suggest(v,sh),why:'Nearby shops charge less, and you are losing online orders.',status:sh==='s1'?'open':'approved'});if(sh!=='s1')shop(sh).items[v].price=suggest(v,sh);toast(sh==='s1'?'Sent to Mama Njeri to approve':'Owner approved');break}
+ case'publishWs':{const n=parseInt(document.getElementById('newWs').value,10);const p=prod(S.brandSel);if(!(n>0))return toast('Enter a price');const from=S.ws[p.id];S.ws[p.id]=n;let told=0;
+  S.shops.forEach(sh=>{if(sh.items[p.id]){told++;const sg=suggest(p.id,sh.id);if(sh.id==='s1')S.alerts.push({id:uid(),shop:'s1',pid:p.id,sug:Math.max(sg,r5(n*1.15)),text:`${MK[p.mk]} changed ${p.brand} ${p.size} from ${from} to ${n}. Your margin is now ${Math.round((sh.items[p.id].price-n)/sh.items[p.id].price*100)}%.`});}});
+  S.priceLog.push({pid:p.id,from,to:n,shops:told});toast(told+' shops told, with a suggested shelf price');break}
+ case'dispatch':S.restock.find(x=>x.id===v).status='delivered';toast('Delivered. The shop receives it into stock.');break;
+ case'adToggle':S.ads[S.brandSel]=!S.ads[S.brandSel];break;
+ default:return;
+ }
+ render();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;act(b.dataset.act,b)});
+document.addEventListener('change',e=>{const t=e.target,k=t.dataset.in;if(!k)return;const s=mine();
+ if(k==='tv')S.tv=+t.value;
+ if(k==='jar')S.saveToJar=t.checked;
+ if(k==='brandSel')S.brandSel=t.value;
+ if(k==='price'){const n=parseInt(t.value,10);if(n>0){s.items[t.dataset.v].price=n;toast('Price saved')}}
+ if(k==='reorder'){const n=parseInt(t.value,10);if(n>=0)s.items[t.dataset.v].reorder=n}
+ if(k==='cqty'){const n=parseInt(t.value,10);if(n>0)S.cart[+t.dataset.i].qty=n}
+ if(k==='cprice'){const n=parseInt(t.value,10);if(n>0)S.cart[+t.dataset.i].price=n}
+ render()});
+function start(d){S=(d&&d.v===1)?d:(load()||fresh());render()}
+const h=window.claude&&window.claude.hot;
+if(h&&h.snapshot)h.snapshot(()=>S);
+if(h&&h.ready)h.ready(start);else start(h&&h.data);
+}
+</script>
+<script src="/k3pop.js?v=12251400" defer></script>
+</body>
+</html>
