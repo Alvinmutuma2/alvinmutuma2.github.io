@@ -47,3 +47,11 @@ h3{font-size:16.5px;margin:20px 0 2px}.two>div>label{margin-top:10px}
 #wc{width:min(100%,300px);height:auto;border-radius:14px;align-self:center;border:1px solid var(--line)}.tk{display:flex;gap:12px;align-items:center;margin:0;color:var(--ink);font-size:17px}.tk input{width:26px;min-height:26px;flex:none}
 .drv{border-radius:20px;padding:44px 20px;text-align:center;background:#8c1d13;color:#fff}.drv.go{background:#14643a}.drv h1{font-size:clamp(72px,26vw,120px);line-height:1;color:#fff}.drv p{font-size:21px;margin:12px 0 0}
 html[lang^=fr] .drv h1{font-size:min(13.5vw,84px)}
+
+/* a log's number has its own column and a line, so it never runs into the length */
+.row.nl{display:grid;grid-template-columns:auto 1fr auto;gap:0 14px;align-items:stretch;padding:0}.nl>*{padding:12px 0}.nl>.no{min-width:62px;padding-right:12px;border-right:2px solid var(--ring);display:grid;place-content:center;justify-items:end;font-weight:800;font-size:19px}.no small{font-size:13.5px;font-weight:500;color:var(--mut);white-space:nowrap}
+.dy{font-weight:700;margin:18px 0 2px;color:var(--gt)}.row.st{border-width:2px 0 0;border-color:var(--ink);margin-bottom:8px}.row.hl{display:grid;grid-template-columns:78px 1fr;align-items:baseline;min-height:0;padding:10px 0}.row.hl>:last-child:not(:first-child){text-align:left;max-width:none;overflow-wrap:anywhere}
+.bw{width:100%;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}.bw th{font-weight:500;color:var(--mut);font-size:14.5px;text-align:right;padding:4px 0}.bw td{text-align:right;padding:9px 0;border-top:1px solid var(--line);vertical-align:top}.bw th:first-child,.bw td:first-child{text-align:left}.bw td+td,.bw th+th{padding-left:10px}.bw .mut{display:block;font-size:14.5px}.bw tfoot td{border-top:2px solid var(--ink);font-weight:750}
+.sw{display:flex;align-items:center;gap:8px;overflow-x:auto;margin:-6px -16px 14px;padding:4px 16px 10px;border-bottom:1px solid var(--line)}.sw span,.sw .c{flex:none;white-space:nowrap}
+
+.nl>:last-child{white-space:nowrap}
