@@ -44,6 +44,8 @@ p{margin:0}
 .row:first-child{border-top:0}
 .tag{font-size:12px;border-radius:999px;padding:2px 9px;border:1px solid var(--line);white-space:nowrap}
 .note .tag{white-space:normal}
+.chat{display:flex;flex-direction:column;gap:8px;max-width:640px}.bub{max-width:88%;padding:10px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);white-space:pre-line}.bub.me{margin-left:auto;background:#3a1d08;border-color:#5a2d0c}.say{display:flex;gap:8px;max-width:640px;padding:6px 0}.say input{flex:1}
+.mis{display:flex;gap:10px;align-items:center;padding:6px 0}.mis i{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:13px;flex:none}.mis.d i{background:var(--good);border-color:var(--good);color:#0b0b0c}.mis.d span{color:var(--mute);text-decoration:line-through}
 .tag.good{color:var(--good);border-color:currentColor}.tag.warn{color:var(--warn);border-color:currentColor}.tag.bad{color:var(--bad);border-color:currentColor}.tag.acc{background:var(--acc);color:#fff;border-color:var(--acc)}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:8px 12px;min-height:44px;font-size:14px}
@@ -132,7 +134,7 @@ function fresh(){
   return {id,name,kind,dist,items:items2,share,wallet:kind==='gas'?0:3000,parcels:kind!=='gas',errands:true,hours:HOURS[id]||[7,21]};
  });
  const s1=shops[0];s1.items.mumias.qty=4;s1.items.pwani.qty=3;s1.items.brook.qty=14;shops[2].items.brook.qty=2;
- return {v:1,role:'shopper',tab:{shopper:'list',shop:'today',agent:'shops',brand:'prices'},tour:0,tourDone:false,
+ return {v:1,role:'talk',tab:{talk:'chat',shopper:'list',shop:'today',agent:'shops',brand:'prices'},tour:0,tourDone:true,done:{},chat:[],flow:null,setup:{name:'',items:[]},
   ws,shops,brandSel:'mumias',
   list:['mumias','kavagara','pwani','kensalt','kgas'],strict:true,tv:3,
   plan:null,mode:'pickup',payKey:null,saveToJar:true,
@@ -247,21 +249,22 @@ function nearestPlan(){ // what Alice does today without K3: nearest shops, Poch
 function popularity(){const p=Object.assign({},S.popular||{});S.sales.forEach(x=>x.lines.forEach(l=>{if(!prod(l.pid).instore)p[l.pid]=(p[l.pid]||0)+l.qty}));S.orders.forEach(o=>o.parts.forEach(pt=>pt.lines.forEach(l=>p[l.pid]=(p[l.pid]||0)+1)));return p}
 function pairs(){const past=S.past||[],c={};past.forEach(b=>{if(b.items.some(i=>S.list.includes(i)))b.items.forEach(i=>{if(!S.list.includes(i))c[i]=(c[i]||0)+1})});return Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,2)}
 /* ---------------- rendering ---------------- */
-const ROLES=[['shopper','Shopper: Alice'],['shop',"Shop: Mama Njeri's"],['agent','Agent: Kevin'],['brand','Brand on Viwanda']];
+const ROLES=[['talk','Talk to K3'],['shopper','Shopper: Alice'],['shop',"Shop: Mama Njeri's"],['agent','Agent: Kevin'],['brand','Brand on Viwanda']];
 const TABS={
  shopper:[['list','My list'],['compare','Compare shops'],['pay','Checkout'],['orders','My orders'],['habits','Habits'],['money','My money']],
  shop:[['today','Today'],['till','Till'],['stockin','Stock in'],['stock','Stock'],['prices','Prices'],['orders','Online orders'],['asked','Asked for'],['deni','Deni'],['close','Close the day'],['circle','Circle of shops'],['eshop','Online shop']],
  agent:[['shops','My shops'],['approvals','Price requests']],
+ talk:[['chat','Chat'],['help','Do it for me']],
  brand:[['prices','Prices'],['demand','Demand'],['orders','Orders from shops'],['ads','Ads']]
 };
 let toastT;
 function toast(m){const l=document.getElementById('layer');l.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=m;l.appendChild(d);clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),3200)}
 function render(){
  const bar=document.getElementById('bar');
- bar.innerHTML='<a class="logo" href="/" aria-label="k3nya.com home">K<i>3</i> Shop</a><nav class="roles" aria-label="Who are you">'+ROLES.map(([k,l])=>`<button class="pill" data-act="role" data-v="${k}" aria-pressed="${S.role===k}">${l}</button>`).join('')+'</nav><button class="ghost" data-act="tour">Guide</button><button class="ghost" data-act="reset">Start over</button>';
+ bar.innerHTML='<a class="logo" href="/" aria-label="k3nya.com home">K<i>3</i> Shop</a><nav class="roles" aria-label="Who are you">'+ROLES.map(([k,l])=>`<button class="pill" data-act="role" data-v="${k}" aria-pressed="${S.role===k}">${k==='shop'?'Shop: '+esc(mine().name):l}</button>`).join('')+'</nav><button class="ghost" data-act="tour">Guide</button><button class="ghost" data-act="reset">Start over</button>';
  const t=S.tab[S.role];
  const tabs='<nav class="tabs" aria-label="Sections">'+TABS[S.role].map(([k,l])=>`<button data-act="tab" data-v="${k}" ${t===k?'aria-current="page"':''}>${l}${badge(S.role,k)}</button>`).join('')+'</nav>';
- const V={shopper:vShopper,shop:vShop,agent:vAgent,brand:vBrand}[S.role]||vShopper;
+ const V={talk:vTalk,shopper:vShopper,shop:vShop,agent:vAgent,brand:vBrand}[S.role]||vTalk;
  document.getElementById('app').innerHTML='<p class="demo">Sample street: these shops, prices and people are made up so you can try every step. No money moves here. For real shops near you, use <a href="/list/">K3 List</a>; for your real shop book, <a href="/Polaris-Pro/">Polaris Pro</a>.</p>'+tabs+V(t);
  renderTour();renderCode();save();
 }
@@ -275,6 +278,61 @@ function badge(role,k){
  return n?` <span class="tag acc">${n}</span>`:'';
 }
 const who=(t,s)=>`<div class="who"><div><h1>${t}</h1><p class="sub">${s}</p></div></div>`;
+
+/* ===== TALK: K3 guides, sets up, and trains ===== */
+const WA=t=>'https://wa.me/254759610468?text='+encodeURIComponent(t);
+function k3(text,chips){S.chat.push({who:'k3',text,chips:chips||[]})}
+function me(text){S.chat.forEach(m=>m.chips=[]);S.chat.push({who:'me',text})}
+function startChat(){S.chat=[];S.flow=null;k3('Hi, I\u2019m K3. I\u2019ll set this up with you, one question at a time.\nWhat brings you here?',[['I run a shop','owner'],['I shop for my home','shopper'],['Show me first','demo'],['Other','other']])}
+const SELL=['mumias','kabras','kavagara','jogoo','pwani','kensalt','brook','ketepa','menengai','vaseline'];
+function flow(key,val){
+ const st=S.setup;
+ if(key==='owner'){me('I run a shop');S.flow='name';k3('Karibu. What is your shop called?\nType it below.',[['Use "Mama Njeri\u2019s Shop"','nameDemo']]);return}
+ if(key==='nameDemo'){val='Mama Njeri\u2019s Shop'}
+ if(key==='nameDemo'||(key==='text'&&S.flow==='name')){if(key==='nameDemo')me(val);st.name=val.slice(0,40);mine().name=st.name;S.flow='items';k3(`Nice. ${st.name}.\nWhich of these do you sell? Tap all that apply, then tap Done.`,SELL.map(id=>[(st.items.includes(id)?'✓ ':'')+label(prod(id)),'item:'+id]).concat([['Done','itemsDone'],['Something else','itemsOther']]));return}
+ if(key.startsWith('item:')){const id=key.slice(5);st.items=st.items.includes(id)?st.items.filter(x=>x!==id):st.items.concat(id);const last=S.chat[S.chat.length-1];last.chips=SELL.map(i=>[(st.items.includes(i)?'✓ ':'')+label(prod(i)),'item:'+i]).concat([['Done','itemsDone'],['Something else','itemsOther']]);return}
+ if(key==='itemsOther'){me('Something else');S.flow='other';k3('Type what else you sell. I\u2019ll ask makers on Viwanda for it.');return}
+ if(key==='text'&&S.flow==='other'){S.asked.push({shop:'s1',text:val,pid:null,n:1,status:'open'});S.flow='items';k3('Noted. Viwanda will look for a maker. Anything else from the list? Tap Done when ready.',SELL.map(id=>[(st.items.includes(id)?'✓ ':'')+label(prod(id)),'item:'+id]).concat([['Done','itemsDone']]));return}
+ if(key==='itemsDone'){if(!st.items.length){k3('Tap at least one item first.',S.chat[S.chat.length-1].chips);return}me('Done');const s=mine();st.items.forEach(id=>{if(!s.items[id])s.items[id]={price:suggest(id,'s1'),cost:S.ws[id],qty:12,reorder:5}});
+  S.flow='prices';k3('Here are prices that work near you. They come from the maker\u2019s price and what nearby shops charge. You can change any of them.\n\n'+st.items.map(id=>`${label(prod(id))}: KSh ${s.items[id].price} (you pay about ${S.ws[id]})`).join('\n'),[['These look right','pricesOk'],['Let me change prices','pricesEdit']]);return}
+ if(key==='pricesEdit'){me('Let me change prices');S.role='shop';S.tab.shop='prices';toast('Change any price, then come back to Talk to K3');return}
+ if(key==='pricesOk'){me('These look right');S.flow='how';k3('Your shop book is ready. How would you like to learn it?',[['Practise with me now','practice'],['Have a person set it up with me','person'],['I\u2019ll explore myself','explore']]);return}
+ if(key==='practice'){me('Practise with me now');S.flow='practice';k3('Let\u2019s do five small things. Each one ticks itself when you do it:\n1. Sell something at the Till\n2. Change one price\n3. Put a receipt into Stock in\n4. Count one shelf\n5. Close the day\nStart with the Till. Come back here any time.',[['Open the Till','goTill']]);return}
+ if(key==='goTill'){S.role='shop';S.tab.shop='till';return}
+ if(key==='person'){me('Have a person set it up with me');k3('A K3 agent can visit or call and set it all up with you, free for your first week. Tap below to ask on WhatsApp. The message is ready.',[['Ask on WhatsApp','wa:shop'],['Practise with me instead','practice']]);return}
+ if(key==='explore'){me('I\u2019ll explore myself');S.role='shop';S.tab.shop='today';return}
+ if(key==='shopper'){me('I shop for my home');S.flow='list';k3('Great. What do you buy most weeks? Tap your brands, then Done.',P.filter(p=>!p.deliv).map(p=>[(S.list.includes(p.id)?'✓ ':'')+label(p),'buy:'+p.id]).concat([['Done','buyDone']]));return}
+ if(key.startsWith('buy:')){const id=key.slice(4);S.list=S.list.includes(id)?S.list.filter(x=>x!==id):S.list.concat(id);S.chat[S.chat.length-1].chips=P.filter(p=>!p.deliv).map(p=>[(S.list.includes(p.id)?'✓ ':'')+label(p),'buy:'+p.id]).concat([['Done','buyDone']]);return}
+ if(key==='buyDone'){if(!S.list.length){k3('Tap at least one brand first.',S.chat[S.chat.length-1].chips);return}me('Done');const pl=plans()[0];
+  k3(pl?`The best way right now: ${pl.type}, ${pl.stops.map(x=>shop(x).name).join(', ')}, ${money(pl.goods)}.\n${pl.er.worth?'A runner makes sense today, for '+money(pl.errand)+'.':'Picking up is better today; a runner would be '+money(pl.errand)+'.'}`:'No open shop has these right now.',[['Show me the shops','goCompare'],['Pay it now','goPick'],['How do I approve payments?','auth']]);return}
+ if(key==='goCompare'){S.role='shopper';S.tab.shopper='compare';return}
+ if(key==='goPick'){S.plan=plans()[0];S.mode='pickup';S.role='shopper';S.tab.shopper='pay';return}
+ if(key==='auth'){me('How do I approve payments?');k3('With your fingerprint, 4 digits, or 4 letters you choose, like a short word. Set it in My money.',[['Set it now','goMoney']]);return}
+ if(key==='goMoney'){S.role='shopper';S.tab.shopper='money';return}
+ if(key==='demo'){me('Show me first');S.tourDone=false;S.tour=0;return}
+ if(key==='other'){me('Other');S.flow='free';k3('Tell me in your own words, below. I\u2019ll answer, or point you to the right place.');return}
+ if(key.startsWith('wa:')){location.href=WA(key==='wa:shop'?`Please help me set up my shop on K3. Shop: ${S.setup.name||''}. I sell: ${S.setup.items.map(id=>label(prod(id))).join(', ')}`:'Please help me shop with K3.');return}
+}
+async function askK3(text){
+ const ctx='The person is on k3nya.com/shop, a sample street that shows K3 shopping and Polaris Pro: compare shop prices by brand, cheapest way to pay, runners, carrier bags, items now pay later, shop till, stock in from receipts, prices, deni, circles of shops. Answer in two or three short plain sentences and point to the tab to tap.';
+ let reply='';try{if(window.K3&&K3.ask){const j=await K3.ask([{role:'user',content:text}],ctx);reply=j&&j.reply?j.reply:''}}catch(e){}
+ k3(reply||'I couldn\u2019t reach K3\u2019s answers just now. Tap one of the buttons, or ask a person on WhatsApp.',reply?[]:[['Ask a person on WhatsApp','wa:help']]);render();
+}
+function missions(kind){
+ const L=kind==='shop'?[['sale','Sell something at the Till'],['price','Change one price'],['receipt','Put a receipt into Stock in'],['count','Count one shelf'],['close','Close the day']]:[['list','Pick your brands'],['plan','Choose a plan in Compare shops'],['pay','Pay with one tap'],['collect','Collect with your code'],['code','Set a 4-digit or 4-letter code']];
+ const n=L.filter(([k])=>S.done[k]).length;
+ return `<section class="card"><h2>Practice: ${n} of ${L.length}</h2>${L.map(([k,l])=>`<div class="mis ${S.done[k]?'d':''}"><i>${S.done[k]?'✓':''}</i><span>${l}</span></div>`).join('')}${n===L.length?'<p class="note" style="color:var(--good)">Done. You know the whole book.</p>':''}</section>`;
+}
+function vTalk(t){
+ if(!S.chat.length)startChat();
+ if(t==='help')return who('Do it for me','Not a phone person? A K3 agent sets it up with you, or K3 runs the online side for you.')+
+  `<div class="grid"><section class="card"><h2>For shops</h2><p>An agent visits or calls, puts in your items and prices from your receipts, and shows you the till. You only approve prices.</p><a class="go" style="text-align:center;text-decoration:none" href="${WA('Please help me set up my shop on K3.')}">Ask on WhatsApp</a><p class="note">Opens WhatsApp with the message ready. A real person answers.</p></section>
+  <section class="card"><h2>For shoppers</h2><p>Send your list on WhatsApp. K3 finds the shops and sends you one total to approve.</p><a class="ghost" style="text-align:center;text-decoration:none" href="${WA('Please help me shop with K3. My list: ')}">Send my list on WhatsApp</a></section></div>`;
+ return who('Talk to K3','The easy way in. K3 asks, sets things up with you, and trains you on the real screens.')+
+ `<div class="chat" aria-live="polite">${S.chat.map(m=>`<div class="bub ${m.who==='me'?'me':''}">${esc(m.text)}</div>${m.chips&&m.chips.length?`<div class="chips">${m.chips.map(([l,k])=>`<button class="chip" data-act="say" data-v="${esc(k)}">${esc(l)}</button>`).join('')}</div>`:''}`).join('')}</div>
+ <form class="say" data-form="say"><input id="sayIn" placeholder="Type here…" aria-label="Type to K3" autocomplete="off"><button class="go" aria-label="Send">→</button></form>
+ <button class="ghost" data-act="chatRestart" style="align-self:flex-start">Start the chat again</button>`;
+}
 
 /* ===== SHOPPER ===== */
 function vShopper(t){
@@ -290,7 +348,7 @@ function vShopper(t){
    <label class="f">Something not listed? Ask the shops for it<input id="askOther" placeholder="e.g. Omo washing powder 1 kg"></label>
    <button class="ghost" data-act="askOther">Ask nearby shops</button>
    <div class="hero"><span class="sub">On my list</span><b class="big num">${S.list.length} items</b><span class="sub">${esc(S.list.map(id=>label(prod(id))).join(' · ')||'Nothing yet')}</span></div>
-   <button class="go" data-act="tab" data-v="compare" ${S.list.length?'':'disabled'}>Compare shops near me</button></section></div>`;
+   <button class="go" data-act="tab" data-v="compare" ${S.list.length?'':'disabled'}>Compare shops near me</button></section>${missions('shopper')}</div>`;
  }
  if(t==='compare'){
   if(!S.list.length)return who('Compare shops','Add something to your list first.');
@@ -393,7 +451,7 @@ function vShop(t){
   const ss=salesToday(),tot=ss.reduce((a,x)=>a+x.lines.reduce((b,l)=>b+l.qty*l.price,0),0),prof=ss.reduce((a,x)=>a+x.lines.reduce((b,l)=>b+l.qty*(l.price-(s.items[l.pid]?s.items[l.pid].cost:0)),0),0);
   const low=items.filter(id=>s.items[id].qty<=s.items[id].reorder);
   const al=S.alerts.filter(a=>a.shop==='s1'&&!a.done),ap=S.approvals.filter(a=>a.status==='open');
-  return who("Mama Njeri's Shop today",'Polaris Pro: till, stock, prices, deni and online orders in one book.')+
+  return who(esc(s.name)+' today','Polaris Pro: till, stock, prices, deni and online orders in one book.')+
   `<div class="kpis"><div class="kpi"><span>Sales</span><b class="num">${ss.length}</b></div><div class="kpi"><span>Takings</span><b class="num">${money(tot)}</b></div><div class="kpi"><span>Profit</span><b class="num">${money(prof)}</b></div><div class="kpi"><span>K3 wallet</span><b class="num">${money(s.wallet)}</b></div></div>
   <div class="grid"><section class="card"><h2>Needs you</h2>
    ${al.map(a=>`<div class="row"><span>${esc(a.text)}</span><span class="actions"><button class="go" data-act="useSuggest" data-v="${a.pid}" data-a="${a.id}">Set ${money(a.sug)}</button><button class="ghost" data-act="alertKeep" data-v="${a.id}">Keep my price</button></span></div>`).join('')}
@@ -401,7 +459,7 @@ function vShop(t){
    ${low.map(id=>`<div class="row"><span>Low stock: ${esc(label(prod(id)))}, ${s.items[id].qty} left</span><button class="ghost" data-act="tab" data-v="stock">Restock</button></div>`).join('')}
    ${S.asked.filter(a=>a.shop==='s1'&&a.status==='open').map(a=>`<div class="row"><span>${a.n} customers asked for ${esc(a.text)}</span><button class="ghost" data-act="tab" data-v="asked">See</button></div>`).join('')}
    ${!al.length&&!ap.length&&!low.length?'<p class="sub">All clear.</p>':''}</section>
-  <section class="card"><h2>Latest sales</h2>${ss.slice(-6).reverse().map(x=>`<div class="row"><span>${esc(x.who)} · ${x.method==='k3'?'K3':x.method==='credit'?'Items now, pay later':x.method==='deni'?'Deni':'Cash'}<br><span class="note">${esc(x.lines.map(l=>l.qty+' × '+short(prod(l.pid))).join(', '))}</span></span><span class="num">${money(x.lines.reduce((b,l)=>b+l.qty*l.price,0))}</span></div>`).join('')}</section></div>`;
+  ${missions('shop')}<section class="card"><h2>Latest sales</h2>${ss.slice(-6).reverse().map(x=>`<div class="row"><span>${esc(x.who)} · ${x.method==='k3'?'K3':x.method==='credit'?'Items now, pay later':x.method==='deni'?'Deni':'Cash'}<br><span class="note">${esc(x.lines.map(l=>l.qty+' × '+short(prod(l.pid))).join(', '))}</span></span><span class="num">${money(x.lines.reduce((b,l)=>b+l.qty*l.price,0))}</span></div>`).join('')}</section></div>`;
  }
  if(t==='till'){
   const cart=S.cart,tot=cart.reduce((a,l)=>a+l.qty*l.price,0);
@@ -490,7 +548,7 @@ function vShop(t){
  if(t==='eshop'){
   const on=items.filter(id=>!prod(id).instore&&s.items[id].qty>0),inst=items.filter(id=>prod(id).instore);
   return who('Your online shop','Built from your price list automatically. Share the link on WhatsApp status.')+
-  `<div class="grid"><section class="card"><p class="note num">k3nya.com/shop/mama-njeri</p><h2>Mama Njeri's Shop · ${s.dist} m from Alice</h2>${on.map(id=>`<div class="row"><span>${esc(label(prod(id)))}${fair(id,s)?' <span class="tag good">fair price</span>':''}</span><span class="num">${money(s.items[id].price)}</span></div>`).join('')}<p class="note">In store only: ${inst.map(id=>esc(prod(id).name)).join(', ')||'none'}. Fresh food stays offline for safety.</p></section>
+  `<div class="grid"><section class="card"><p class="note num">k3nya.com/shop/${esc(s.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))}</p><h2>${esc(s.name)} · ${s.dist} m from Alice</h2>${on.map(id=>`<div class="row"><span>${esc(label(prod(id)))}${fair(id,s)?' <span class="tag good">fair price</span>':''}</span><span class="num">${money(s.items[id].price)}</span></div>`).join('')}<p class="note">In store only: ${inst.map(id=>esc(prod(id).name)).join(', ')||'none'}. Fresh food stays offline for safety.</p></section>
   <section class="card"><h2>Settings</h2>${[['share','Let nearby K3 shops sell my stock (hub orders)'],['parcels','I receive parcels for neighbours'],['errands','Runners can collect orders here']].map(([k,l])=>`<button class="chip" style="border-radius:12px;text-align:left" data-act="shopSet" data-v="${k}" aria-pressed="${!!s[k]}">${l}: ${s[k]?'On':'Off'}</button>`).join('')}<p class="note">With sharing on, when Wanjiku Mini-mart is missing an item you have, it sells yours. You get your price, the hub keeps 2%.</p></section></div>`;
  }
 }
@@ -502,7 +560,7 @@ function vAgent(t){
   return who('Kevin runs the online side of 3 shops','He packs orders, watches stock and suggests prices. The owner always decides prices.')+
   `<div class="grid">${shs.map(s=>{const orders=S.orders.filter(o=>o.parts.some(p=>p.shop===s.id&&(p.status==='new'||p.status==='share')));const low=Object.keys(s.items).filter(id=>s.items[id].qty<=s.items[id].reorder);const high=Object.keys(s.items).filter(id=>!prod(id).instore&&!fair(id,s));
    return `<section class="card"><h2>${esc(s.name)}</h2><div class="row"><span>Orders to pack</span><b class="num">${orders.length}</b></div><div class="row"><span>Low stock</span><b class="num">${low.length}</b></div><div class="row"><span>Prices above the area</span><b class="num">${high.length}</b></div>
-   ${orders.length&&s.id==='s1'?`<button class="go" data-act="agentPack">Pack and seal for Mama Njeri</button>`:''}
+   ${orders.length&&s.id==='s1'?`<button class="go" data-act="agentPack">Pack and seal for ${esc(s.name)}</button>`:''}
    ${high.slice(0,2).map(id=>`<button class="ghost" data-act="agentSuggest" data-s="${s.id}" data-v="${id}">Suggest ${esc(prod(id).brand)} at ${suggest(id,s.id)}</button>`).join('')}
    </section>`}).join('')}</div><p class="note">Kevin earns KSh 20 an order and 5% of what shops pay for Pro. He can pack and suggest; only the owner can change prices.</p>`;
  }
@@ -580,26 +638,28 @@ function act(a,el){
  case'role':S.role=v;break;
  case'tab':S.tab[S.role]=v;break;
  case'reset':try{localStorage.removeItem('k3shop.1')}catch(e){}S=fresh();toast('Demo reset');break;
- case'tour':S.tourDone=false;S.tour=0;break;
- case'tourNext':if(S.tour===TOUR.length-1){S.tourDone=true;S.role='shopper';S.tab.shopper='list'}else{S.tour++;const t=TOUR[S.tour];S.role=t[2];S.tab[t[2]]=t[3]}break;
+ case'tour':S.role='talk';S.tab.talk='chat';break;
+ case'tourNext':if(S.tour===TOUR.length-1){S.tourDone=true;S.role='talk';S.tab.talk='chat'}else{S.tour++;const t=TOUR[S.tour];S.role=t[2];S.tab[t[2]]=t[3]}break;
  case'tourBack':if(S.tour){S.tour--;const t=TOUR[S.tour];S.role=t[2];S.tab[t[2]]=t[3]}break;
  case'tourSkip':S.tourDone=true;break;
- case'toggleItem':S.list=S.list.includes(v)?S.list.filter(x=>x!==v):S.list.concat(v);S.plan=null;break;
+ case'toggleItem':S.done.list=1;S.list=S.list.includes(v)?S.list.filter(x=>x!==v):S.list.concat(v);S.plan=null;break;
  case'strict':S.strict=v==='1';S.plan=null;break;
+ case'say':flow(v);break;
+ case'chatRestart':startChat();break;
  case'when':S.when=v;S.plan=null;break;
  case'whenOther':{S.whenOther=document.getElementById('whenOther').value.trim();S.plan=null;break}
  case'rain':S.rain=!S.rain;S.plan=null;break;
  case'runners':S.runners=Math.max(0,Math.min(9,S.runners+(+v)));S.plan=null;break;
  case'ownBag':S.ownBag=!S.ownBag;break;
  case'authMode':S.auth.mode=v;if(v==='finger'||v==='other')S.auth.hash=null;break;
- case'saveCode':{const c=document.getElementById('newCode').value.trim().toUpperCase();const ok=S.auth.mode==='digits'?/^\d{4}$/.test(c):/^[A-Z]{4}$/.test(c);if(!ok)return toast(S.auth.mode==='digits'?'Use exactly 4 digits':'Use exactly 4 letters, A to Z');S.auth.hash=hash(c);toast('Code saved. Payments now ask for it.');break}
+ case'saveCode':{const c=document.getElementById('newCode').value.trim().toUpperCase();const ok=S.auth.mode==='digits'?/^\d{4}$/.test(c):/^[A-Z]{4}$/.test(c);if(!ok)return toast(S.auth.mode==='digits'?'Use exactly 4 digits':'Use exactly 4 letters, A to Z');S.auth.hash=hash(c);S.done.code=1;toast('Code saved. Payments now ask for it.');break}
  case'authOther':S.auth.other=document.getElementById('authOther').value.trim();toast('Thanks. K3 will look at it.');break;
  case'codeOk':{const c=(document.getElementById('codeIn').value||'').trim().toUpperCase();if(hash(c)!==S.auth.hash){document.getElementById('codeErr').textContent='That code is not right. Try again.';return}const p=S.pending;S.pending=null;passed=true;try{act(p.a,{dataset:{v:p.v}})}finally{passed=false}render();return}
  case'codeCancel':S.pending=null;break;
  case'useUsual':{const past=S.past||[],cnt={};past.forEach(b=>b.items.forEach(id=>cnt[id]=(cnt[id]||0)+1));S.list=Object.keys(cnt).filter(id=>cnt[id]>=Math.ceil(past.length/2));S.plan=null;S.tab.shopper='compare';toast('Your usual list is ready');break}
  case'askOther':{const i=document.getElementById('askOther');const txt=i.value.trim();if(!txt)return toast('Type what you want first');const ex=S.asked.find(x=>x.shop==='s1'&&x.text.toLowerCase()===txt.toLowerCase());ex?ex.n++:S.asked.push({shop:'s1',text:txt,pid:null,n:1,status:'open'});toast('Sent to nearby shops\u2019 Asked for lists');break}
  case'swapAd':{const p=prod(v);S.list=S.list.filter(id=>prod(id).cat!==p.cat).concat(v);S.plan=null;toast('Swapped to '+label(p));break}
- case'pickPlan':{S.plan=plans()[+v];S.mode=el.dataset.m;S.payKey=null;S.tab.shopper='pay';break}
+ case'pickPlan':{S.done.plan=1;S.plan=plans()[+v];S.mode=el.dataset.m;S.payKey=null;S.tab.shopper='pay';break}
  case'payKey':S.payKey=v;break;
  case'approve':{const o=S.plan;if(!o)break;if(needCode('approve'))break;const extra=(S.mode==='errand'?o.errand+o.escrow:0)+bagLines(o).cost,amt=o.goods+extra,rs=routes(amt),ch=rs.find(r=>r.k===S.payKey&&r.ok)||cheapest(rs);
   if(ch.k==='k3'&&S.alice.balance<amt+ch.charge)return toast('Top up first, or pick another way');
@@ -609,8 +669,8 @@ function act(a,el){
   const id=uid();S.orders.push({id,type:o.type,mode:S.mode,parts,total:amt+ch.charge,code:String(1000+Math.floor(Math.random()*9000)),done:false,pay:ch.label});
   payAlice(amt,ch.charge,pochi(o.goods),o.lines.some(l=>prod(l.pid).deliv)?'Gas and water':'Groceries',ch.k);
   S.past=(S.past||[]).concat({t:now(),items:o.lines.filter(l=>!l.missing).map(l=>l.pid)}).slice(-20);
-  S.plan=null;S.tab.shopper='orders';toast('Paid. Shops are packing.');break}
- case'collect':{const o=S.orders.find(x=>x.id===v);o.done=true;o.parts.forEach(p=>{const sh=shop(p.shop);const val=p.lines.reduce((a,l)=>a+l.price,0);if(p.hub&&p.shop!==p.hub){sh.wallet+=Math.round(val*0.98);shop(p.hub).wallet+=Math.round(val*0.02)}else sh.wallet+=val;p.status='handed over';addSale(p.shop,p.lines.map(l=>({pid:l.pid,qty:1,price:l.price,usual:l.price})),'k3','Alice (online)')});toast('Collected. Shops were paid from escrow.');break}
+  S.plan=null;S.done.pay=1;S.tab.shopper='orders';toast('Paid. Shops are packing.');break}
+ case'collect':{S.done.collect=1;const o=S.orders.find(x=>x.id===v);o.done=true;o.parts.forEach(p=>{const sh=shop(p.shop);const val=p.lines.reduce((a,l)=>a+l.price,0);if(p.hub&&p.shop!==p.hub){sh.wallet+=Math.round(val*0.98);shop(p.hub).wallet+=Math.round(val*0.02)}else sh.wallet+=val;p.status='handed over';addSale(p.shop,p.lines.map(l=>({pid:l.pid,qty:1,price:l.price,usual:l.price})),'k3','Alice (online)')});toast('Collected. Shops were paid from escrow.');break}
  case'reqPay':{if(needCode('reqPay',v))break;const r=S.alice.requests.find(x=>x.id===v);const rs=routes(r.amt),ch=cheapest(rs);if(S.alice.balance<r.amt+ch.charge&&ch.k==='k3')return toast('Top up first');payAlice(r.amt,ch.charge,pochi(r.amt),'Groceries',ch.k);addSale(r.shop,r.lines,'k3','Alice (K3)');shop(r.shop).wallet+=r.amt;S.alice.requests=S.alice.requests.filter(x=>x.id!==v);toast('Paid with '+ch.label+'. Fee '+money(ch.charge));break}
  case'reqNo':S.alice.requests=S.alice.requests.filter(x=>x.id!==v);toast('Declined');break;
  case'jarAdd':if(S.alice.balance>=200){S.alice.balance-=200;S.alice.jar+=200}else toast('Not enough balance');break;
@@ -628,8 +688,8 @@ function act(a,el){
   if(v==='credit'){const c=S.alice.credit;if(c.limit-c.used<tot)return toast('Over Alice\u2019s credit limit');c.used+=Math.ceil(tot*1.01);s.wallet+=tot;}
   if(v==='k3')s.wallet+=tot;
   if(v==='deni')S.deni.push({id:uid(),shop:'s1',name:whoN,amt:tot,paid:false,k3:false});
-  addSale('s1',lines,v,whoN||'Walk-in');S.cart=[];toast('Sale recorded. Stock updated.');break}
- case'useSuggest':{const sg=suggest(v,'s1');s.items[v].price=sg;if(el.dataset.a){const al=S.alerts.find(x=>x.id===el.dataset.a);if(al){al.done=true;s.items[v].price=al.sug}}toast('Price set');break}
+  addSale('s1',lines,v,whoN||'Walk-in');S.done.sale=1;S.cart=[];toast('Sale recorded. Stock updated.');break}
+ case'useSuggest':{S.done.price=1;const sg=suggest(v,'s1');s.items[v].price=sg;if(el.dataset.a){const al=S.alerts.find(x=>x.id===el.dataset.a);if(al){al.done=true;s.items[v].price=al.sug}}toast('Price set');break}
  case'alertKeep':{const al=S.alerts.find(x=>x.id===v);al.done=true;break}
  case'apYes':{const ap=S.approvals.find(x=>x.id===v);ap.status='approved';shop(ap.shop).items[ap.pid].price=ap.price;toast('Approved. Your price changed.');break}
  case'apNo':{const ap=S.approvals.find(x=>x.id===v);ap.status='declined';break}
@@ -646,13 +706,13 @@ function act(a,el){
  case'deniPaid':S.deni.find(d=>d.id===v).paid=true;break;
  case'deniK3':{const d=S.deni.find(x=>x.id===v);const c=S.alice.credit;if(c.limit-c.used<d.amt)return toast('Over Alice\u2019s credit limit');d.k3=true;c.used+=Math.ceil(d.amt*1.01);s.wallet+=d.amt;toast('You were paid '+money(d.amt)+'. K3 collects from Alice.');break}
  case'deniAdd':{const n=document.getElementById('dName').value.trim(),m=parseInt(document.getElementById('dAmt').value,10);if(!n||!(m>0))return toast('Add a name and an amount');S.deni.push({id:uid(),shop:'s1',name:n,amt:m,paid:false,k3:false});break}
- case'closeDay':{const exp=+v,c=parseInt(document.getElementById('counted').value,10);const cc=isNaN(c)?exp:c;S.closed.push({day:today(),cash:cc,gap:cc-exp});S.sales=S.sales.filter(x=>x.shop!=='s1');toast('Day closed. Gap '+money(cc-exp));break}
+ case'closeDay':{const exp=+v,c=parseInt(document.getElementById('counted').value,10);const cc=isNaN(c)?exp:c;S.closed.push({day:today(),cash:cc,gap:cc-exp});S.done.close=1;S.sales=S.sales.filter(x=>x.shop!=='s1');toast('Day closed. Gap '+money(cc-exp));break}
  case'shopSet':s[v]=!s[v];break;
  case'rcptSample':S.rcpt='Wanjiku Wholesale, '+today()+'\n12 x Mumias sugar 1kg @ 150\n10 x Pwani oil 1L @ 305\n24 x Brookside milk 500ml @ 54\n6 x Kensalt 1kg @ 41\n2 x Omo 1kg @ 230';S.rcptPhoto=S.rcptPhoto||'';break;
  case'rcptRead':{const txt=(document.getElementById('rcpt')||{}).value||S.rcpt;S.rcpt=txt;const rows=[];txt.split('\n').forEach(line=>{const m=line.match(/^\s*(\d+)\s*[x×*]?\s*(.+?)\s*@\s*(\d+)/i);if(!m)return;const name=m[2].toLowerCase();const p=P.find(p=>name.includes(p.brand.toLowerCase()))||P.find(p=>name.includes(p.name.toLowerCase()));rows.push({raw:line.trim(),pid:p?p.id:'',qty:+m[1],cost:+m[3],exp:''})});if(!rows.length)return toast('No lines like "12 x Mumias sugar 1kg @ 150" found');S.rcptRows=rows;break}
  case'rcptClear':S.rcptRows=null;break;
- case'rcptApply':{const rows=(S.rcptRows||[]).filter(r=>r.pid&&r.qty>0&&r.cost>0);if(!rows.length)return toast('Pick the item on each line first');rows.forEach(r=>{let it=s.items[r.pid];if(!it){it=s.items[r.pid]={price:suggest(r.pid,'s1'),cost:r.cost,qty:0,reorder:5};S.alerts.push({id:uid(),shop:'s1',pid:r.pid,sug:it.price,text:`New on your shelf: ${label(prod(r.pid))}. Price set to the suggestion, ${it.price}. Change it if you like.`})}else{it.cost=Math.round((it.cost*it.qty+r.cost*r.qty)/(it.qty+r.qty)||r.cost)}it.qty+=r.qty;S.moves.push({pid:r.pid,q:r.qty,src:'Receipt'+(S.rcptPhoto?' (photo kept)':'')});if(r.exp)S.batches.push({pid:r.pid,qty:r.qty,exp:r.exp});if((it.price-it.cost)/it.price<0.1){const sg=r5(it.cost*1.18);S.alerts.push({id:uid(),shop:'s1',pid:r.pid,sug:sg,text:`${label(prod(r.pid))} now costs you ${it.cost}. Your price ${it.price} leaves under 10%.`})}});const skipped=(S.rcptRows||[]).length-rows.length;S.rcptRows=null;S.rcpt='';S.rcptPhoto='';toast(rows.length+' lines added to stock'+(skipped?', '+skipped+' left out':''));break}
- case'count':{const id=document.getElementById('cntItem').value,n=parseInt(document.getElementById('cntQty').value,10);if(!(n>=0))return toast('Type what you counted');const it=s.items[id],d=n-it.qty;it.qty=n;S.moves.push({pid:id,q:d,src:'Count: '+(d<0?'missing, worth '+money(-d*it.cost):d>0?'found':'matches the book')});toast(d?(d<0?(-d)+' missing, '+money(-d*it.cost):d+' more than the book'):'Matches the book');break}
+ case'rcptApply':{const rows=(S.rcptRows||[]).filter(r=>r.pid&&r.qty>0&&r.cost>0);if(!rows.length)return toast('Pick the item on each line first');rows.forEach(r=>{let it=s.items[r.pid];if(!it){it=s.items[r.pid]={price:suggest(r.pid,'s1'),cost:r.cost,qty:0,reorder:5};S.alerts.push({id:uid(),shop:'s1',pid:r.pid,sug:it.price,text:`New on your shelf: ${label(prod(r.pid))}. Price set to the suggestion, ${it.price}. Change it if you like.`})}else{it.cost=Math.round((it.cost*it.qty+r.cost*r.qty)/(it.qty+r.qty)||r.cost)}it.qty+=r.qty;S.moves.push({pid:r.pid,q:r.qty,src:'Receipt'+(S.rcptPhoto?' (photo kept)':'')});if(r.exp)S.batches.push({pid:r.pid,qty:r.qty,exp:r.exp});if((it.price-it.cost)/it.price<0.1){const sg=r5(it.cost*1.18);S.alerts.push({id:uid(),shop:'s1',pid:r.pid,sug:sg,text:`${label(prod(r.pid))} now costs you ${it.cost}. Your price ${it.price} leaves under 10%.`})}});const skipped=(S.rcptRows||[]).length-rows.length;S.rcptRows=null;S.rcpt='';S.rcptPhoto='';S.done.receipt=1;toast(rows.length+' lines added to stock'+(skipped?', '+skipped+' left out':''));break}
+ case'count':{const id=document.getElementById('cntItem').value,n=parseInt(document.getElementById('cntQty').value,10);if(!(n>=0))return toast('Type what you counted');S.done.count=1;const it=s.items[id],d=n-it.qty;it.qty=n;S.moves.push({pid:id,q:d,src:'Count: '+(d<0?'missing, worth '+money(-d*it.cost):d>0?'found':'matches the book')});toast(d?(d<0?(-d)+' missing, '+money(-d*it.cost):d+' more than the book'):'Matches the book');break}
  case'markdown':{const it=s.items[v];it.price=r5(it.price*0.9);toast('Marked down. Sell these first.');break}
  case'friend':S.circle.friends[v]=!S.circle.friends[v];break;
  case'circleJoin':S.circle.joined=!S.circle.joined;if(S.circle.joined&&!S.circle.members.includes('s1'))S.circle.members.unshift('s1');if(!S.circle.joined)S.circle.members=S.circle.members.filter(x=>x!=='s1');toast(S.circle.joined?'You joined the circle':'You left the circle');break;
@@ -671,6 +731,9 @@ function act(a,el){
  render();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;act(b.dataset.act,b)});
+document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.form!=='say')return;e.preventDefault();const i=document.getElementById('sayIn'),v=i.value.trim().slice(0,300);if(!v)return;
+ if(S.flow==='name'||S.flow==='other'){me(v);flow('text',v);render();return}
+ me(v);k3('Let me think…');render();S.chat.pop();askK3(v)});
 document.addEventListener('change',e=>{const t=e.target,k=t.dataset.in;if(!k)return;const s=mine();
  if(k==='tv')S.tv=+t.value;
  if(k==='rcpt'){S.rcpt=t.value;return}
@@ -679,17 +742,18 @@ document.addEventListener('change',e=>{const t=e.target,k=t.dataset.in;if(!k)ret
  if(k==='quote'){S.quote=String(parseInt(t.value,10)||'');S.plan=null}
  if(k==='jar')S.saveToJar=t.checked;
  if(k==='brandSel')S.brandSel=t.value;
- if(k==='price'){const n=parseInt(t.value,10);if(n>0){s.items[t.dataset.v].price=n;toast('Price saved')}}
+ if(k==='price'){const n=parseInt(t.value,10);if(n>0){s.items[t.dataset.v].price=n;S.done.price=1;toast('Price saved')}}
  if(k==='reorder'){const n=parseInt(t.value,10);if(n>=0)s.items[t.dataset.v].reorder=n}
  if(k==='cqty'){const n=parseInt(t.value,10);if(n>0)S.cart[+t.dataset.i].qty=n}
  if(k==='cprice'){const n=parseInt(t.value,10);if(n>0)S.cart[+t.dataset.i].price=n}
  render()});
-function start(d){S=(d&&d.v===1)?d:(load()||fresh());render()}
+function start(d){const got=(d&&d.v===1)?d:load();S=got?Object.assign(fresh(),got):fresh();if(!S.tab.talk)S.tab.talk='chat';render()}
 const h=window.claude&&window.claude.hot;
 if(h&&h.snapshot)h.snapshot(()=>S);
 if(h&&h.ready)h.ready(start);else start(h&&h.data);
 }
 </script>
+<script src="/k3.js?v=12250900"></script>
 <script src="/k3pop.js?v=12251400" defer></script>
 </body>
 </html>
