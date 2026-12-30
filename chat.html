@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>k3nya.com/chat</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>k3nya.com/chat · find your people</title>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
@@ -51,15 +51,23 @@ input{flex:1;font:inherit;padding:12px;border:1.5px solid var(--line);border-rad
 <div class="gd" id="gd" hidden><div class="gb" id="gb"></div></div>
 <script>
 const WA='254759610468', KEY='k3chat.v2';
+// Each community: [what it is, what a member gets, what a customer gets, the roles to pick from, the chama on K3]
 const C={
- 'Mama fua chama':['Mama fuas certified in person by the K3nyan.','Jobs are posted in the group: "Nani anataka hii kazi?" You pick the ones you want. You see your pay before you say Nataka, and M-Pesa pays you when the customer confirms.','Customers get a certified mama fua, a photo-matched price, and pay only when the job is done.'],
- 'Five-a-side team':['Area teams, pitch money pooled, cups with real prizes.','Each player pays their share of the pitch. When the pool is full the pitch is booked. Cup entry, prize split and nduthi rides to the game all run in the group.','Fans and sponsors follow the table and buy tickets for the games.'],
- 'Nduthi stage':['Riders from one stage, vouched for by the chairman and certified by the K3nyan.','You get rides and deliveries from K3 jobs: taking mama fuas to clients, players to pitches. One passenger, helmet on, fare paid when you arrive.','Riders you can trust, a fare you see before the ride, and your trip shared with a contact.'],
- 'Car wash':['Car wash crews in your area.','Bookings come to the group with the car, the place and the price. You pick, you wash, M-Pesa pays you.','Book a wash at home or at work, price shown up front.'],
- 'Medical':['Health workers and caregivers who are certified in person.','Home visits and care jobs come to the group with the price set by area. You choose what fits your skills.','Find a certified caregiver near you, with the price shown before you book.'],
- 'Club':['Nights out shared: tables, tickets, splitting the bill.','You split a table or a bottle with the group, each paying their share by M-Pesa before the night.','A seat at the table without carrying the whole bill.'],
- 'Business (shops)':['Shop owners keeping their books and deni on K3.','Record sales and who owes you; the group shares suppliers and deals.','Buy from shops in the network that keep clean books.']
+ 'Five-a-side':['Players, teams and pitches near you.','Find a team short of players, or fill yours. Each player pays their share of the pitch before the game, so nobody carries the bill. Cups, tables and rides to the game run in the group.','List your pitch and its free hours. Teams book and pay their share before kick-off.',['I play','I run a team','I own a pitch'],'five-a-side'],
+ 'Teachers':['Teachers near you, from every school.','Share notes and schemes of work, cover each other\'s lessons, save together, and get home tutoring requests from parents nearby. Teachers are checked in person: a TSC number or a school letter.','Find a checked teacher near you for home tutoring, with the price shown before you book.',['I teach','I run a school','I need a teacher'],'teachers'],
+ 'High school students':['Students of one school, with their teachers.','','',['I\'m a student','I\'m a teacher','I\'m a parent'],''],
+ 'University and college':['Students on your campus.','Study circles, shared notes, rooms and roommates, side jobs that fit your timetable.','Hire students for short jobs, priced up front.',['I\'m a student','I teach there','Other'],'campus-circle'],
+ 'Parents':['Parents near you.','School runs shared, fees saved together, trusted sitters and tutors other parents have used.','Offer school runs, sitting or tutoring to parents near you.',['I\'m a parent','I help parents (driver, sitter, tutor)'],'parents'],
+ 'Boda riders':['Riders from one stage, vouched for by the chairman and checked in person.','Rides and deliveries from K3 jobs: mama fuas to clients, players to pitches. One passenger, helmet on, fare paid when you arrive.','Riders you can trust, a fare you see before the ride, and your trip shared with a contact.',['I ride','I chair a stage','I need rides'],'nduthi'],
+ 'Shop owners':['Shop owners near you, keeping clean books on K3.','Keep your sales, stock and who owes you on the Scoreboard. Share suppliers, buy stock together, lend each other stock at cost.','Buy from shops near you that keep clean books.',['I run a shop','I supply shops','I shop'],'shops'],
+ 'Mama fua':['Cleaning and laundry workers, checked in person.','Jobs near you are posted in the group. You see the pay before you say yes, and M-Pesa pays you when the customer confirms.','A checked mama fua, the price shown up front, paid only when the job is done.',['I do the work','I need cleaning'],'mama-fua'],
+ 'Car wash':['Car wash crews in your area.','Bookings come to the group with the car, the place and the price. You pick, you wash, M-Pesa pays you.','Book a wash at home or at work, price shown up front.',['I wash cars','I need a wash'],'car-wash'],
+ 'Caregivers':['Health workers and caregivers, checked in person.','Home visits and care jobs, priced by area. You choose what fits your skills.','Find a checked caregiver near you, price shown before you book.',['I give care','I need care for someone'],'caregivers'],
+ 'Nights out':['Adults sharing tables, tickets and bills.','Split a table or a bottle, each paying their share by M-Pesa before the night.','A seat at the table without carrying the whole bill.',['I want a seat','I host tables'],'club-table']
 };
+// anything that sounds like children or teenagers goes to the school path, never to an open group
+const KID=/high ?school|secondary|\bform ?[1-4]\b|\bgrade ?(7|8|9|10|11|12)\b|junior school|senior school|teen|kids|child|pupil|schoolgirl|schoolboy|school girls|school boys|under ?18|minor/i;
+const ALIAS=[[/football|soccer|5.?a.?side|five.?a.?side|pitch|baller/i,'Five-a-side'],[/teacher|tutor|lecturer|\btsc\b/i,'Teachers'],[/universit|college|campus|\bcomrade/i,'University and college'],[/parent|\bmum|\bmom|\bdad|mother|father/i,'Parents'],[/boda|nduthi|rider|motorbike/i,'Boda riders'],[/shop|duka|kiosk|retail/i,'Shop owners'],[/fua|laundry|clean/i,'Mama fua'],[/car ?wash/i,'Car wash'],[/care|nurse|medical|health/i,'Caregivers'],[/club|night|party|table/i,'Nights out']];
 const AREAS=['Ruiru','Juja','Kasarani','Kilimani','Westlands','Karen'];
 const fresh=()=>({st:0,com:'',area:'',role:'',end:'',msgs:[],seen:false});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!S)S=fresh();
@@ -67,28 +75,39 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hist=[];
 const k=t=>S.msgs.push({r:'k',t}), u=t=>S.msgs.push({r:'u',t});
-const info=()=>C[S.com]||[S.desc||`A community for ${S.com}.`,'Work and offers come to the group, priced by area, and you pick what fits.','You get people who are certified in person, with the price shown up front.'];
+const info=()=>C[S.com]||[S.desc||`People into ${S.com}.`,'Plans, offers and work come to the group, priced by area, and you pick what fits.','People checked in person, with the price shown up front.',['I\'m in','I run one','Other'],''];
+const school=()=>S.com==='High school students';
+const pick=v=>{if(C[v])return v;if(KID.test(v))return 'High school students';const a=ALIAS.find(x=>x[0].test(v));return a?a[1]:v};
+const cust=v=>/need|customer|client|^i shop$|hire|own a pitch|help parents/i.test(v);
 
-function start(){S.msgs=[];k('Karibu K3. 👋\nLooking for a service, or offering one?\nTell me a chama or community you would like to belong to.');S.st=0}
+function start(){S.msgs=[];k('Karibu K3. 👋\nK3 finds your people.\nWho are you, or what do you love doing? Five-a-side, teaching, school, your shop, anything.');S.st=0}
 function step(v){hist.push(JSON.stringify(S));u(v);
- if(S.st===0){S.com=v;k(`${v}. Good choice.\n${info()[0]}\n\nWhich area are you in?`);S.st=1}
- else if(S.st===1){S.area=v;k(`${v}, noted. Prices on K3 follow the area.\n\nWould you be in ${S.com} as a member who does the work, or as a customer?`);S.st=2}
- else if(S.st===2){S.role=v;const i=info(),cust=/custom|client|mteja/i.test(v);
-  k(`Here's how ${S.com} in ${S.area} works for you:\n\n${cust?i[2]:i[1]}\n\nSo, do you want to join?`);S.st=3}
+ if(S.st===0){S.com=pick(v);
+  if(school()){k('Students get their own space on K3, only with their own school.\n\nWhich school? Only the name. No class, no age.');S.st=1}
+  else{k(`${S.com}. ${info()[0]}\n\nWhich area are you in?`);S.st=1}}
+ else if(S.st===1){S.area=v;k(school()?`${v}. Who are you there?`:`${v}, noted. K3 looks for ${S.com.toLowerCase()} near ${v}.\n\nWhich one is you?`);S.st=2}
+ else if(S.st===2){S.role=v;
+  if(school()){
+   if(/student/i.test(v)){S.end='kid';k(`Here's how it works for students at ${S.area}:\n\n• Only students of your school get in, with the school's code.\n• A teacher from your school starts it and stays in it.\n• No private messages from anyone. No phone numbers shown.\n• Nothing to pay. You don't need M-Pesa.\n\nYour school's group opens when a teacher starts it. Send this to your class teacher.`)}
+   else if(/teacher/i.test(v)){S.end='teach';k(`Thank you. A student group for ${S.area} runs on these rules:\n\n• Only your students, with a code you give out in class.\n• You and other teachers from the school are in it.\n• No private messages. No phone numbers shown.\n• Nothing for students to pay.\n\nAsk K3 to set it up with you. And there is a group for you too: Teachers.`)}
+   else if(/parent/i.test(v)){S.end='parent';k('Parents have their own group, apart from the students: school runs, fees saved together, trusted tutors.\n\nStudent groups are only for students and their teachers.')}
+   else{S.end='no';k('Student groups are only for students of that school and their teachers. Nobody else can find or join them.')}
+   S.st=4;save();R();return}
+  const i=info();k(`Here's ${S.com.toLowerCase()} near ${S.area} for you:\n\n${cust(v)?i[2]:i[1]}\n\nIt is new in ${S.area}, so you'd be one of the first. Bring your people and it starts.\n\nDo you want in?`);S.st=3}
  save();R()}
 function choose(e){hist.push(JSON.stringify(S));S.end=e;
- if(e==='pay'){u('Yes, I want to join');k('Karibu. Joining is one payment on K3, and the Alvinian Law applies to everything after:')}
- if(e==='save'){u('I want to join, but no funds right now');k('No problem. Start your Boma Wallet and save toward it at your own pace.\n\nYour money stays in your own M-Pesa. K3 never holds or moves it. Boma only records every shilling you set aside, so nothing can be lost.')}
- if(e==='nvm'){u('Never mind');k('Sawa. Nothing lost but 1 bob.\nThe door stays open. Come back any time and tell me which community you want.')}
+ if(e==='pay'){u('Yes, I want in');k('Karibu. Joining is one payment on K3, and the Alvinian Law applies to everything after:')}
+ if(e==='save'){u('I want in, but no funds right now');k('No problem. Start your Boma Wallet and save toward it at your own pace.\n\nYour money stays in your own M-Pesa. K3 never holds or moves it. Boma only records every shilling you set aside, so nothing can be lost.')}
+ if(e==='nvm'){u('Never mind');k('Sawa. Nothing lost.\nThe door stays open. Come back any time and tell me who your people are.')}
  S.st=4;save();R()}
 function tok(){try{return (JSON.parse(localStorage.getItem('k3-msg-v1'))||{}).token||null}catch(e){return null}}
 async function seat(){const b=$('cj');if(b){b.disabled=true;b.firstChild.textContent='Taking your seat…'}
- try{const r=await fetch('https://bnqowljyddlubldxhjgb.supabase.co/functions/v1/k3pay/chama-join',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok()},body:JSON.stringify({chama:({'Car wash':'car-wash','Medical':'caregivers','Club':'club-table','Business (shops)':'shops'})[S.com]||S.com})});const j=await r.json().catch(()=>({}));
+ try{const r=await fetch('https://bnqowljyddlubldxhjgb.supabase.co/functions/v1/k3pay/chama-join',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok()},body:JSON.stringify({chama:info()[4]||S.com})});const j=await r.json().catch(()=>({}));
   if(r.ok){k(j.already?`You already have a seat in ${S.com}.`:`✓ You're in ${S.com}. Your KSh 2,000 is a pledge, due once the chama earns its green tick. A note is in your K3 inbox.`);S.st=5}
   else k(j.error||'Could not take the seat. Try again.')}catch(e){k("Can't reach K3 right now. Check your internet.")}
  save();R()}
 function inv(){return `<button class="b" id="inv">Bring my people<small>Invite contacts to ${esc(S.com)}</small></button>`}
-async function invite(){const link='https://k3nya.com/chat?g='+encodeURIComponent(S.com), msg=`Join me in ${S.com} on K3: ${link}`;
+async function invite(){const link='https://k3nya.com/chat?g='+encodeURIComponent(school()?'Teachers':S.com), msg=school()?`Our school can have its own student group on K3, started by a teacher. Teachers: ${link}`:`Join me in ${S.com} on K3: ${link}`;
  try{if('contacts' in navigator&&navigator.contacts.select){const c=await navigator.contacts.select(['name','tel'],{multiple:true});
    if(c&&c.length){S.invited=(S.invited||0)+c.length;save();k(`${c.length} contact${c.length>1?'s':''} picked. Send them the invite on WhatsApp.`);R()}}}catch(e){}
  if(navigator.share){try{await navigator.share({text:msg});return}catch(e){}}
@@ -98,16 +117,21 @@ function R(){
  if(!S.msgs.length)start();
  $('th').innerHTML=S.msgs.map(m=>`<div class="m ${m.r}">${m.r==='k'?'<div class="who">K3</div>':''}${esc(m.t)}</div>`).join('');
  let a='';
- if(S.st===0)a=`<div class="chips">${Object.keys(C).map(c=>`<button class="chip" data-v="${c}">${c}</button>`).join('')}<button class="chip" data-o="Which community? Type it below.">Other</button><a class="chip" href="/groups" style="text-decoration:none">Browse all groups →</a></div>`;
- if(S.st===1)a=`<div class="chips">${AREAS.map(c=>`<button class="chip" data-v="${c}">${c}</button>`).join('')}<button class="chip" data-o="Type your area below.">Other</button></div>`;
- if(S.st===2)a=`<div class="chips"><button class="chip" data-v="A member who does the work">Member who does the work</button><button class="chip" data-v="A customer">Customer</button><button class="chip" data-o="Tell me your role below.">Other</button></div>`;
+ if(S.st===0)a=`<div class="chips">${Object.keys(C).map(c=>`<button class="chip" data-v="${c}">${c}</button>`).join('')}<button class="chip" data-o="Who are your people? Type it below.">Other</button><a class="chip" href="/groups" style="text-decoration:none">Browse all groups →</a></div>`;
+ if(S.st===1)a=school()?`<div class="chips"><button class="chip" data-o="Type the school's name below.">Type my school</button></div>`:`<div class="chips">${AREAS.map(c=>`<button class="chip" data-v="${c}">${c}</button>`).join('')}<button class="chip" data-o="Type your area below.">Other</button></div>`;
+ if(S.st===2)a=`<div class="chips">${info()[3].map(r=>`<button class="chip" data-v="${esc(r)}">${esc(r)}</button>`).join('')}<button class="chip" data-o="Tell me who you are below.">Other</button></div>`;
  if(S.st===3)a=`<div class="pick">
   <button class="b o" data-e="pay">Want to join<small>Pay and get in</small></button>
   <button class="b" data-e="save">Want to join, but no funds yet<small>Save toward it in your Boma Wallet</small></button>
   <button class="b" data-e="nvm">Never mind<small>Your loss is just 1 bob</small></button>
   <button class="b" data-o="Tell me what's on your mind below.">Other<small>Ask something first</small></button></div>`;
  if(S.st===5)a=`<div class="chips"><a class="chip" href="/kitenzi" style="text-decoration:none">Open Kitenzi →</a><a class="chip" href="/groups" style="text-decoration:none">More groups</a><a class="chip" href="/join" style="text-decoration:none">My K3 inbox</a></div>`;
- if(S.st===4){const who=`${S.com} · ${S.area} · ${S.role}`;
+ if(S.st===4&&school()){const tw='https://wa.me/'+WA+'?text='+encodeURIComponent('I am a teacher at '+S.area+'. I want a student group for my school on K3.');
+  a=S.end==='kid'?`<div class="pick">${inv().replace('Bring my people','Send this to my teacher').replace(/Invite contacts to [^<]*/,'They start your school\'s group')}<button class="b" id="again">Start over</button></div>`
+  :S.end==='teach'?`<div class="pick"><a class="b o" href="${tw}" target="_blank" rel="noopener">Ask K3 to set up my school's group<small>Opens WhatsApp</small></a><a class="b" href="/chat?g=Teachers">Join Teachers<small>Teachers near you, from every school</small></a></div>`
+  :S.end==='parent'?`<div class="pick"><a class="b o" href="/chat?g=Parents">Find parents near me</a><button class="b" id="again">Start over</button></div>`
+  :`<div class="pick"><button class="b" id="again">Find my own people</button></div>`}
+ else if(S.st===4){const who=`${S.com} · ${S.area} · ${S.role}`;
   if(S.end==='pay')a=`<div class="pick"><div class="law"><b>The Alvinian Law</b><ol style="margin:6px 0 0;padding-left:18px">
    <li>Every contract through K3 is split 50/50.</li><li>Price follows the market and the area, never below the worker's floor.</li>
    <li>Each person sees only their part.</li><li>VAT goes to the nation on every job.</li><li>It all began with one shilling.</li></ol></div>
@@ -139,9 +163,9 @@ $('f').onsubmit=e=>{e.preventDefault();const v=$('tx').value.trim();if(!v)return
 $('bk').onclick=()=>{if(hist.length){S=JSON.parse(hist.pop());save();R()}else if(S.st>0){const seen=S.seen;S=fresh();S.seen=seen;save();R()}};
 $('rs').onclick=()=>{if(confirm('Start a new chat?')){const seen=S.seen;S=fresh();S.seen=seen;hist.length=0;save();R()}};
 $('hp').onclick=()=>guide(0);
-const G=[['One question to start','Tell K3 a chama or community you would like to belong to. Mama fua, five-a-side, nduthi, anything.'],
- ['A short conversation','K3 asks your area and your role, then shows you how that community works for you.'],
- ['Then you choose','Join now. Join later and save toward it. Or never mind, and all you lost is 1 bob.']];
+const G=[['K3 finds your people','Tell K3 who you are or what you love: five-a-side, teaching, your shop, anything.'],
+ ['A short conversation','K3 asks your area and who you are, then shows what that community does for you near you.'],
+ ['Then you choose','Join now. Save toward it. Or never mind. Students get their own school-only space, with nothing to pay.']];
 function guide(i){$('gd').hidden=false;$('gb').innerHTML=`<b style="font-size:18px">${G[i][0]}</b><p style="color:var(--mut);margin:6px 0 0">${G[i][1]}</p><div class="dots">${G.map((_,j)=>`<i class="${i===j?'on':''}"></i>`).join('')}</div><div class="two">${i?`<button class="b" onclick="guide(${i-1})">Back</button>`:''}<button class="b o" onclick="${i<G.length-1?`guide(${i+1})`:'endG()'}">${i<G.length-1?'Next':'Start'}</button></div>`}
 function endG(){S.seen=true;save();$('gd').hidden=true}
 {const P=new URLSearchParams(location.search),g=P.get('g');
