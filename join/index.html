@@ -35,6 +35,7 @@ label{font-size:14px;color:var(--mut)}
 @keyframes r{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
 .msgs{padding:12px 0}
+.ag{border:1px solid var(--line);border-left:4px solid #f26207;border-radius:14px;padding:12px 14px;margin:10px 0}.ag .sub{text-align:left;margin:0 0 4px;font-size:13px}.ag p{margin:0 0 10px}.ag .two{display:flex;gap:8px}.ag .two>*{flex:1;margin:0}.ag a.b{text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center}
 .m{max-width:84%;padding:9px 12px;border-radius:14px;margin:6px 0;white-space:pre-wrap;word-wrap:break-word}
 .m.k3{background:var(--card);border-top-left-radius:4px}
 .m.me{background:var(--ink);color:var(--bg);margin-left:auto;border-top-right-radius:4px}
@@ -104,7 +105,7 @@ function render(){
   <div class="err" id="err"></div><button class="b o" data-a="login" id="go">Sign in</button>`}
  else if(S.v==='chat'){title='The K3nyan';
   const vc=S.verified?`<div class="vchip">${TICK}<span style="flex:1"><b>Verified · K3 Global</b><br><span class="sub">${S.brand?esc(S.brand.name)+' is listed on k3nya.com/brands':'Your brand isn\'t listed yet'}</span></span><button class="b" style="width:auto;margin:0;min-height:40px;padding:6px 12px" data-a="brandopen">${S.brand?'Edit':'List brand'}</button></div>`:'';
-  body=vc+`<div class="msgs" id="ms">${S.msgs.map(m=>m.kind==='key'?`<div class="key"><div class="sub" style="text-align:left">${esc(m.body.split('\n')[0])}</div><div class="c">${esc(S.code||'')}</div>${S.joined?'<div class="sub" style="text-align:left">✓ Joined</div>':'<button class="b o" data-a="join">Join</button>'}</div>`
+  body=vc+agentNotes()+`<div class="msgs" id="ms">${S.msgs.map(m=>m.kind==='key'?`<div class="key"><div class="sub" style="text-align:left">${esc(m.body.split('\n')[0])}</div><div class="c">${esc(S.code||'')}</div>${S.joined?'<div class="sub" style="text-align:left">✓ Joined</div>':'<button class="b o" data-a="join">Join</button>'}</div>`
    :`<div class="m ${m.from_k3?'k3':'me'}">${esc(m.body)}<small>${tm(m.created_at)}</small></div>`).join('')||'<p class="sub">Loading your inbox…</p>'}</div>`;
   bar=S.joined?`<div class="bar"><input id="tx" placeholder="Message the K3nyan" maxlength="1000"><button class="b o" data-a="send">Send</button></div>`:''}
  if(S.v==='brand'){back=true;title='Your brand';const c=S.bcat||'';const oth=c&&!CATS.includes(c);const br=S.bdraft||{};
@@ -155,7 +156,13 @@ async function login(phone,proof){
  const {ok,j}=await call('/login',{body:Object.assign({phone},proof)});
  if(!ok){if(S.v==='signin')err(j.error||'Could not sign in');else{S.v='signin';render();err(j.error||'Sign in with your key')}return}
  await enter(j)}
-function startInbox(){clearInterval(inbox);const tick=async()=>{if(S.v!=='chat'||!S.token)return;
+// K3's agent: up to three notes, ordered by what helps most (earning first), worked out from the groups this person is in
+const GAPI='https://bnqowljyddlubldxhjgb.supabase.co/functions/v1/k3groups';
+function agentNotes(){const L=(S.notes||[]).filter(n=>!(S.nhide||[]).includes(n.id));if(!L.length)return'';
+ return L.map(n=>`<div class="ag"><p class="sub">K3's agent</p><p>${esc(n.text)}</p><div class="two"><a class="b o" href="${esc(n.href)}">${esc(n.cta)}</a><button class="b" data-nh="${esc(n.id)}">Not for me</button></div></div>`).join('')}
+async function loadNotes(){if(!S.token)return;try{const r=await fetch(GAPI+'/suggest',{headers:{Authorization:'Bearer '+S.token}});if(!r.ok)return;const j=await r.json();const was=JSON.stringify(S.notes||[]);S.notes=j.notes||[];if(was!==JSON.stringify(S.notes)&&S.v==='chat')render();else save()}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-nh]');if(!b)return;S.nhide=(S.nhide||[]).concat(b.dataset.nh).slice(-50);render()});
+function startInbox(){loadNotes();clearInterval(inbox);const tick=async()=>{if(S.v!=='chat'||!S.token)return;
  try{const {ok,j}=await call('/inbox?since='+(S.last||0));if(!ok)return;
   S.joined=j.joined;if(j.code)S.code=j.code;const vb=JSON.stringify([S.verified,S.brand]);S.verified=!!j.verified;S.brand=j.brand||null;const vChanged=vb!==JSON.stringify([S.verified,S.brand]);
   if(j.messages.length){S.msgs=S.msgs.concat(j.messages);S.last=j.messages[j.messages.length-1].id}

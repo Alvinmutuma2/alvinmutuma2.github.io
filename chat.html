@@ -55,6 +55,7 @@ const WA='254759610468', KEY='k3chat.v2';
 const C={
  'Five-a-side':['Players, teams and pitches near you.','Find a team short of players, or fill yours. Each player pays their share of the pitch before the game, so nobody carries the bill. Cups, tables and rides to the game run in the group.','List your pitch and its free hours. Teams book and pay their share before kick-off.',['I play','I run a team','I own a pitch'],'five-a-side'],
  'Teachers':['Teachers near you, from every school.','Share notes and schemes of work, cover each other\'s lessons, save together, and get home tutoring requests from parents nearby. Teachers are checked in person: a TSC number or a school letter.','Find a checked teacher near you for home tutoring, with the price shown before you book.',['I teach','I run a school','I need a teacher'],'teachers'],
+ 'Job seekers':['People looking for work near you.','Jobs and short gigs near you come to the group first, with the pay shown. Share leads, CV help and interview tips with people in the same search.','Post a job or a short gig to people near you who want work. They see the pay before they say yes.',['I\'m looking for work','I\'m hiring'],''],
  'High school students':['Students of one school, with their teachers.','','',['I\'m a student','I\'m a teacher','I\'m a parent'],''],
  'University and college':['Students on your campus.','Study circles, shared notes, rooms and roommates, side jobs that fit your timetable.','Hire students for short jobs, priced up front.',['I\'m a student','I teach there','Other'],'campus-circle'],
  'Parents':['Parents near you.','School runs shared, fees saved together, trusted sitters and tutors other parents have used.','Offer school runs, sitting or tutoring to parents near you.',['I\'m a parent','I help parents (driver, sitter, tutor)'],'parents'],
@@ -67,7 +68,9 @@ const C={
 };
 // anything that sounds like children or teenagers goes to the school path, never to an open group
 const KID=/high ?school|secondary|\bform ?[1-4]\b|\bgrade ?(7|8|9|10|11|12)\b|junior school|senior school|teen|kids|child|pupil|schoolgirl|schoolboy|school girls|school boys|under ?18|minor/i;
-const ALIAS=[[/football|soccer|5.?a.?side|five.?a.?side|pitch|baller/i,'Five-a-side'],[/teacher|tutor|lecturer|\btsc\b/i,'Teachers'],[/universit|college|campus|\bcomrade/i,'University and college'],[/parent|\bmum|\bmom|\bdad|mother|father/i,'Parents'],[/boda|nduthi|rider|motorbike/i,'Boda riders'],[/shop|duka|kiosk|retail/i,'Shop owners'],[/fua|laundry|clean/i,'Mama fua'],[/car ?wash/i,'Car wash'],[/care|nurse|medical|health/i,'Caregivers'],[/club|night|party|table/i,'Nights out']];
+const BASE={'Five-a-side':'five-a-side','Teachers':'teachers','Job seekers':'job-seekers','Parents':'parents','University and college':'campus','Boda riders':'boda','Shop owners':'shops','Mama fua':'mama-fua','Car wash':'car-wash','Caregivers':'caregivers','Nights out':'nights-out'};
+const GAPI='https://bnqowljyddlubldxhjgb.supabase.co/functions/v1/k3groups';
+const ALIAS=[[/job ?seek|looking for (a )?job|looking for work|unemployed|\bjobless|\bkazi\b|need (a )?job/i,'Job seekers'],[/football|soccer|5.?a.?side|five.?a.?side|pitch|baller/i,'Five-a-side'],[/teacher|tutor|lecturer|\btsc\b/i,'Teachers'],[/universit|college|campus|\bcomrade/i,'University and college'],[/parent|\bmum|\bmom|\bdad|mother|father/i,'Parents'],[/boda|nduthi|rider|motorbike/i,'Boda riders'],[/shop|duka|kiosk|retail/i,'Shop owners'],[/fua|laundry|clean/i,'Mama fua'],[/car ?wash/i,'Car wash'],[/care|nurse|medical|health/i,'Caregivers'],[/club|night|party|table/i,'Nights out']];
 const AREAS=['Ruiru','Juja','Kasarani','Kilimani','Westlands','Karen'];
 const fresh=()=>({st:0,com:'',area:'',role:'',end:'',msgs:[],seen:false});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!S)S=fresh();
@@ -78,7 +81,7 @@ const k=t=>S.msgs.push({r:'k',t}), u=t=>S.msgs.push({r:'u',t});
 const info=()=>C[S.com]||[S.desc||`People into ${S.com}.`,'Plans, offers and work come to the group, priced by area, and you pick what fits.','People checked in person, with the price shown up front.',['I\'m in','I run one','Other'],''];
 const school=()=>S.com==='High school students';
 const pick=v=>{if(C[v])return v;if(KID.test(v))return 'High school students';const a=ALIAS.find(x=>x[0].test(v));return a?a[1]:v};
-const cust=v=>/need|customer|client|^i shop$|hire|own a pitch|help parents/i.test(v);
+const cust=v=>/need|customer|client|^i shop$|hire|hiring|own a pitch|help parents/i.test(v);
 
 function start(){S.msgs=[];k('Karibu K3. 👋\nK3 finds your people.\nWho are you, or what do you love doing? Five-a-side, teaching, school, your shop, anything.');S.st=0}
 function step(v){hist.push(JSON.stringify(S));u(v);
@@ -93,9 +96,23 @@ function step(v){hist.push(JSON.stringify(S));u(v);
    else if(/parent/i.test(v)){S.end='parent';k('Parents have their own group, apart from the students: school runs, fees saved together, trusted tutors.\n\nStudent groups are only for students and their teachers.')}
    else{S.end='no';k('Student groups are only for students of that school and their teachers. Nobody else can find or join them.')}
    S.st=4;save();R();return}
-  const i=info();k(`Here's ${S.com.toLowerCase()} near ${S.area} for you:\n\n${cust(v)?i[2]:i[1]}\n\nIt is new in ${S.area}, so you'd be one of the first. Bring your people and it starts.\n\nDo you want in?`);S.st=3}
+  if(S.com==='Teachers'&&/teach|school/i.test(v)){k('Which school do you teach at? K3\'s agent puts you with teachers from your school, inside Teachers · '+S.area+'.');S.st=6;save();R();return}
+  result()}
+ else if(S.st===6){S.place=/^skip|^no school|^none/i.test(v)?'':v;result()}
+ save();R()}
+// what the agent will do: the smallest group that fits this person
+const target=()=>[S.com,S.area,S.place].filter(Boolean).join(' · ');
+function result(){const i=info();k(`Here's ${S.com.toLowerCase()} near ${S.area} for you:\n\n${cust(S.role)?i[2]:i[1]}\n\nK3's agent keeps groups small enough to work. You'd go into ${target()}.\n\nDo you want in?`);S.st=3;S.near=null;save();R();near()}
+async function near(){if(!BASE[S.com])return;try{const r=await fetch(GAPI+'/list?base='+BASE[S.com]+'&area='+encodeURIComponent(S.area));const j=await r.json();S.near=j.groups||[]}catch(e){S.near=[]}save();if(S.st===3)R()}
+async function enter(){S.end='in';if(!BASE[S.com]){k('This one is new. The K3nyan sets it up with you.');S.st=4;save();R();return}
+ if(!tok()){S.pending=1;k('You need a K3 key first. It is KSh 1, once. Come straight back here and K3\'s agent puts you in.');S.st=4;save();R();return}
+ k('Finding your group…');save();R();
+ try{const r=await fetch(GAPI+'/join',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok()},body:JSON.stringify({base:BASE[S.com],area:S.area,place:S.place||'',role:S.role})});const j=await r.json().catch(()=>({}));S.msgs.pop();
+  if(r.ok){S.pending=0;S.group=j.group&&j.group.name;k(`${j.already?'You are already in':'✓ You are in'} ${S.group}. ${j.n===1?'You are the first one here.':j.n+' people so far.'}${j.area_n>j.n?` ${j.area_n} in ${S.com} · ${S.area} altogether.`:''}\n\nK3's agent writes to you in your K3 inbox with what is worth doing next.`);S.st=5}
+  else{if(r.status===401)S.pending=1;k(j.error||'Not done. Try again.');S.st=r.status===401?4:3}}catch(e){S.msgs.pop();k("Can't reach K3 right now. Check your internet.");S.st=3}
  save();R()}
 function choose(e){hist.push(JSON.stringify(S));S.end=e;
+ if(e==='in'){u('Put me in');enter();return}
  if(e==='pay'){u('Yes, I want in');k('Karibu. Joining is one payment on K3, and the Alvinian Law applies to everything after:')}
  if(e==='save'){u('I want in, but no funds right now');k('No problem. Start your Boma Wallet and save toward it at your own pace.\n\nYour money stays in your own M-Pesa. K3 never holds or moves it. Boma only records every shilling you set aside, so nothing can be lost.')}
  if(e==='nvm'){u('Never mind');k('Sawa. Nothing lost.\nThe door stays open. Come back any time and tell me who your people are.')}
@@ -120,12 +137,12 @@ function R(){
  if(S.st===0)a=`<div class="chips">${Object.keys(C).map(c=>`<button class="chip" data-v="${c}">${c}</button>`).join('')}<button class="chip" data-o="Who are your people? Type it below.">Other</button><a class="chip" href="/groups" style="text-decoration:none">Browse all groups →</a></div>`;
  if(S.st===1)a=school()?`<div class="chips"><button class="chip" data-o="Type the school's name below.">Type my school</button></div>`:`<div class="chips">${AREAS.map(c=>`<button class="chip" data-v="${c}">${c}</button>`).join('')}<button class="chip" data-o="Type your area below.">Other</button></div>`;
  if(S.st===2)a=`<div class="chips">${info()[3].map(r=>`<button class="chip" data-v="${esc(r)}">${esc(r)}</button>`).join('')}<button class="chip" data-o="Tell me who you are below.">Other</button></div>`;
- if(S.st===3)a=`<div class="pick">
-  <button class="b o" data-e="pay">Want to join<small>Pay and get in</small></button>
-  <button class="b" data-e="save">Want to join, but no funds yet<small>Save toward it in your Boma Wallet</small></button>
-  <button class="b" data-e="nvm">Never mind<small>Your loss is just 1 bob</small></button>
+ if(S.st===3)a=`${S.near&&S.near.length?`<div class="law" style="margin:0 14px 8px"><b>Busy near ${esc(S.area)}</b>${S.near.slice(0,5).map(g=>`<div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px"><span>${esc(g.name)}</span><span style="color:var(--mut)">${g.n} ${g.n===1?'person':'people'}${g.new30?` · ${g.new30} new`:''}</span></div>`).join('')}</div>`:''}<div class="pick">
+  <button class="b o" data-e="in">Put me in<small>${esc(target())} · free with your K3 key</small></button>
+  <button class="b" data-e="nvm">Never mind<small>Nothing lost</small></button>
   <button class="b" data-o="Tell me what's on your mind below.">Other<small>Ask something first</small></button></div>`;
- if(S.st===5)a=`<div class="chips"><a class="chip" href="/kitenzi" style="text-decoration:none">Open Kitenzi →</a><a class="chip" href="/groups" style="text-decoration:none">More groups</a><a class="chip" href="/join" style="text-decoration:none">My K3 inbox</a></div>`;
+ if(S.st===6)a=`<div class="chips"><button class="chip" data-v="Skip">Skip</button><button class="chip" data-o="Type the school's name below.">Type my school</button></div>`;
+ if(S.st===5)a=`<div class="pick"><a class="b o" href="/join">Open my K3 inbox<small>K3's agent writes to you there</small></a>${inv()}<button class="b" id="again">Find another community</button></div>`;
  if(S.st===4&&school()){const tw='https://wa.me/'+WA+'?text='+encodeURIComponent('I am a teacher at '+S.area+'. I want a student group for my school on K3.');
   a=S.end==='kid'?`<div class="pick">${inv().replace('Bring my people','Send this to my teacher').replace(/Invite contacts to [^<]*/,'They start your school\'s group')}<button class="b" id="again">Start over</button></div>`
   :S.end==='teach'?`<div class="pick"><a class="b o" href="${tw}" target="_blank" rel="noopener">Ask K3 to set up my school's group<small>Opens WhatsApp</small></a><a class="b" href="/chat?g=Teachers">Join Teachers<small>Teachers near you, from every school</small></a></div>`
@@ -139,9 +156,10 @@ function R(){
    <a class="b" href="${waLink('Joining K3: '+who)}" target="_blank" rel="noopener">Tell the K3nyan I'm joining<small>Opens WhatsApp</small></a>${inv()}</div>`;
   if(S.end==='save')a=`<div class="pick"><a class="b o" href="/wallet">Open my Boma Wallet<small>Only you can open it</small></a>
    <a class="b" href="${waLink('Saving to join K3: '+who)}" target="_blank" rel="noopener">Tell the K3nyan I'm saving<small>Opens WhatsApp</small></a>${inv()}</div>`;
-  if(S.end==='nvm')a=`<div class="pick"><button class="b" id="again">Talk about another community</button></div>`;}
+  if(S.end==='nvm')a=`<div class="pick"><button class="b" id="again">Talk about another community</button></div>`;
+  if(S.end==='in')a=S.pending?`<div class="pick"><a class="b o" href="/join?next=/chat">Get my K3 key · KSh 1<small>Once. Then you come back here</small></a><button class="b" data-e="nvm">Never mind</button></div>`:`<div class="pick"><a class="b o" href="${waLink('Start '+S.com+' on K3: '+who)}" target="_blank" rel="noopener">Tell the K3nyan<small>Opens WhatsApp</small></a><button class="b" id="again">Find another community</button></div>`;}
  $('act').innerHTML=a; $('bk').disabled=!hist.length&&S.st===0;
- $('f').style.display=S.st<4?'flex':'none';
+ $('f').style.display=S.st<4||S.st===6?'flex':'none';
  const iv=$('inv'); if(iv)iv.onclick=invite; const cj=$('cj'); if(cj)cj.onclick=seat;
  const ag=$('again'); if(ag)ag.onclick=()=>{const seen=S.seen;S=fresh();S.seen=seen;hist.length=0;save();R()};
  window.scrollTo(0,document.body.scrollHeight);
@@ -172,5 +190,6 @@ function endG(){S.seen=true;save();$('gd').hidden=true}
  if(g){const seen=S.seen;S=fresh();S.seen=true;S.desc=P.get('d')||'';history.replaceState(null,'','/chat');start();step(g)}}
 // whatever was typed in the homepage search arrives here as ?q= and is sent as the first message
 {const q=new URLSearchParams(location.search).get('q');if(q&&/clean|laundry|fua|plumb|leak|fundi|electric|stima|mechanic|tutor|nanny|mover|moving|excel|chart|salon|braid|nduthi|pickup|lunch|cook|photograph|nataka|\bjob|kazi/i.test(q)&&!/chama|group/i.test(q))location.replace('/kitenzi/?q='+encodeURIComponent(q.trim().slice(0,300)));else if(q&&q.trim()){history.replaceState(null,'','/chat');S.seen=true;save();R();$('tx').value=q.trim().slice(0,500);$('f').requestSubmit()}}
+if(S.pending&&tok()&&S.st===4&&S.end==='in'){S.st=3;enter()}
 R();
 </script><script src="/tour.js?v=12250900" defer></script><script src="/k3pop.js?v=12251400" defer></script></body></html>
