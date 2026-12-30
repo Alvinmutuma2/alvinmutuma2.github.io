@@ -297,7 +297,8 @@ function flow(key,val){
   S.flow='prices';k3('Here are prices that work near you. They come from the maker\u2019s price and what nearby shops charge. You can change any of them.\n\n'+st.items.map(id=>`${label(prod(id))}: KSh ${s.items[id].price} (you pay about ${S.ws[id]})`).join('\n'),[['These look right','pricesOk'],['Let me change prices','pricesEdit']]);return}
  if(key==='pricesEdit'){me('Let me change prices');S.role='shop';S.tab.shop='prices';toast('Change any price, then come back to Talk to K3');return}
  if(key==='pricesOk'){me('These look right');S.flow='how';k3('Your shop book is ready. How would you like to go on?',[['Make it real for my shop','real'],['Practise with me now','practice'],['Have a person set it up with me','person'],['I\u2019ll explore myself','explore']]);return}
- if(key==='real'){me('Make it real for my shop');k3('Two ways, both real:\n• Open Polaris Pro on your phone. Everything is free until 31 March, then KSh 1,500 a month.\n• Or pay your first month now by M-Pesa with K3 Pay, and you\u2019re set.',[['Open Polaris Pro','goPro'],['Pay KSh 1,500 now','payPro'],['Have a person set it up with me','person']]);return}
+ if(key==='real'){me('Make it real for my shop');k3('Real ways to start today:\n• K3 Scoreboard: your money in, who owes you, what to order and your profit, on one screen. Start it now on your phone.\n• Polaris Pro: snap your paper book. Free until 31 March, then KSh 1,500 a month.\n• Or pay your first month now by M-Pesa with K3 Pay.',[['Start my Scoreboard','goBoard'],['Open Polaris Pro','goPro'],['Pay KSh 1,500 now','payPro'],['Have a person set it up with me','person']]);return}
+ if(key==='goBoard'){location.href='/board/';return}
  if(key==='goPro'){location.href='/Polaris-Pro/';return}
  if(key==='payPro'){location.href='/pay/#/business/pro';return}
  if(key==='join'){location.href='/join/';return}

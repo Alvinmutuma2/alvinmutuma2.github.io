@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K3 Scoreboard · your shop's score, kept for you</title>
+<meta name="description" content="One screen for your shop: money in by cash, M-Pesa and deni, who owes you, what to order, and your profit. Free to try, on your phone.">
+<link rel="canonical" href="https://k3nya.com/board/">
+<link rel="manifest" href="/board/manifest.webmanifest"><link rel="icon" href="/k3-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="/k3app.js?v=12250900" data-app="K3 Scoreboard" data-sw="/board/sw.js" defer></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="/k3ui.css">
+<style>
+.num{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.tile{background:var(--card);border-radius:14px;padding:14px;border:1px solid var(--line);text-align:left;color:var(--ink);font:inherit;cursor:pointer;min-height:110px;display:flex;flex-direction:column;gap:2px}
+.tile small{color:var(--mut);font-size:13px}.tile b{font-size:24px;font-weight:600;line-height:1.15}.tile span{font-size:13px;color:var(--mut)}
+.tile.hot{border-color:var(--or)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.it{border:1px solid var(--line);background:var(--in);color:var(--ink);border-radius:12px;padding:10px;font:inherit;text-align:left;cursor:pointer;min-height:58px}
+.it b{display:block;font-weight:600;font-size:15px}.it span{color:var(--mut);font-size:13px}.it.on{border-color:var(--or)}
+.row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.row>div{flex:1}
+.q{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:20px;cursor:pointer}
+.tot{font-size:30px;font-weight:600;line-height:1.1}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+</style></head><body>
+<div class="app"><header><button class="ib" id="bk" aria-label="Back">‹</button><b id="tt">K3 Scoreboard</b><button class="ib" id="hp" aria-label="How it works">?</button><button class="ib" id="mo" aria-label="More">⋯</button></header><main id="m"><p class="mut">Loading…</p></main></div>
+<div class="gd" id="gd" hidden><div class="gb" id="gb" role="dialog" aria-modal="true"></div></div>
+<script src="/k3pop.js?v=12251400" defer></script>
+<script>
+{
+'use strict';
+const $=i=>document.getElementById(i),m=$('m');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ksh=n=>'KSh '+Math.round(n||0).toLocaleString('en-KE');
+const day=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const mon=(t=Date.now())=>day(t).slice(0,7);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const int=v=>{const n=parseInt(String(v??'').replace(/[^\d]/g,''),10);return isNaN(n)?0:n};
+const wa=(phone,text)=>{const p=String(phone||'').replace(/\D/g,'').replace(/^0/,'254');return 'https://wa.me/'+(p.length>=11?p:'')+'?text='+encodeURIComponent(text)};
+const KEY='k3board.1';
+let B;try{B=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+const fresh=()=>({v:'setup',h:[],name:'',phone:'',supplier:'',items:[],sales:[],debts:[],ins:[],closes:[],cart:{},quick:'',mode:'cash',who:'',whoPhone:'',note:''});
+const good=b=>b&&typeof b==='object'&&Array.isArray(b.items)&&Array.isArray(b.sales)&&Array.isArray(b.debts);
+if(!good(B))B=fresh();
+if(B.name&&B.v!=='setup'&&B.v!=='items'){B.v='board';B.h=[]}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(B))}catch(e){}};
+const item=id=>B.items.find(x=>x.id===id);
+const SUGGEST=['Sugar 1 kg','Maize flour 2 kg','Cooking oil 1 L','Bread','Milk 500 ml','Salt 1 kg','Tea leaves 250 g','Bar soap','Rice 1 kg','Eggs'];
+
+/* ---------- the score ---------- */
+function score(){
+ const td=day(),mn=mon(),S={in:0,cash:0,mpesa:0,deni:0,other:0,profit:0,quick:0,count:0,monthIn:0,monthProfit:0};
+ B.sales.forEach(s=>{const p=s.lines.reduce((a,l)=>a+(l.price-l.cost)*l.q,0);
+  if(day(s.t)===td){S.in+=s.amt;S[s.mode]+=s.amt;S.profit+=p;S.count++;if(!s.lines.length)S.quick+=s.amt}
+  if(mon(s.t)===mn){S.monthIn+=s.amt;S.monthProfit+=p}});
+ S.owed=B.debts.reduce((a,d)=>a+Math.max(0,d.amt-d.paid),0);S.owedN=B.debts.filter(d=>d.amt>d.paid).length;
+ S.low=B.items.filter(i=>i.qty<=i.reorder);
+ return S;
+}
+const sold7=id=>B.sales.filter(s=>Date.now()-s.t<7*864e5).reduce((a,s)=>a+s.lines.filter(l=>l.id===id).reduce((b,l)=>b+l.q,0),0);
+
+/* ---------- screens ---------- */
+const TI={setup:'K3 Scoreboard',items:'Your items',board:'',sale:'A sale',stock:'Stock in',owed:'Owed to you',order:'Order now',close:'Close the day',more:'More'};
+const V={
+setup(){return `<h1>Your shop's score, kept for you</h1><p class="mut">Money in, who owes you, what to order, your profit. On one screen. It stays on this phone.</p>
+ <label for="sn">What is your shop called?</label><input id="sn" value="${esc(B.name)}" maxlength="40" placeholder="e.g. Mama Njeri's Shop" autocomplete="off">
+ <label for="sp">Your WhatsApp number (for your daily summary, optional)</label><input id="sp" value="${esc(B.phone)}" inputmode="tel" placeholder="07…">
+ <button class="b o" data-a="setupNext">Next</button>`},
+items(){return `<h1>What do you sell most?</h1><p class="mut">Add your top items with what you pay and what you sell at. You can skip and add later. Profit and "order now" come from these.</p>
+ <div class="chips">${SUGGEST.filter(n=>!B.items.some(i=>i.name===n)).map(n=>`<button class="chip" data-a="sug" data-x="${esc(n)}">+ ${esc(n)}</button>`).join('')}</div>
+ ${B.items.map(i=>`<div class="card"><div class="row" style="border:0;padding:0"><div><b>${esc(i.name)}</b></div><button class="q" data-a="delItem" data-x="${i.id}" aria-label="Remove ${esc(i.name)}">✕</button></div>
+  <div class="two"><div><label for="c_${i.id}">You pay</label><input id="c_${i.id}" inputmode="numeric" value="${i.cost||''}" data-f="cost" data-x="${i.id}"></div><div><label for="p_${i.id}">You sell at</label><input id="p_${i.id}" inputmode="numeric" value="${i.price||''}" data-f="price" data-x="${i.id}"></div></div>
+  <div class="two"><div><label for="q_${i.id}">How many now</label><input id="q_${i.id}" inputmode="numeric" value="${i.qty}" data-f="qty" data-x="${i.id}"></div><div><label for="r_${i.id}">Order when down to</label><input id="r_${i.id}" inputmode="numeric" value="${i.reorder}" data-f="reorder" data-x="${i.id}"></div></div></div>`).join('')}
+ <label for="ni">Other item</label><input id="ni" placeholder="Type a name, then Add" maxlength="40"><button class="b" data-a="addItem">Add</button>
+ <button class="b o" data-a="toBoard">${B.items.length?'Done':'Skip for now'}</button>`},
+board(){const S=score();return `<p class="mut" style="margin:0">${new Date().toLocaleDateString('en-KE',{weekday:'long',day:'numeric',month:'long'})}</p>
+ <div class="tiles">
+  <button class="tile hot" data-a="go" data-x="sale"><small>Money in today</small><b class="num">${ksh(S.in)}</b><span>Cash ${ksh(S.cash)} · M&#8209;Pesa ${ksh(S.mpesa)} · Deni ${ksh(S.deni)}</span></button>
+  <button class="tile" data-a="go" data-x="owed"><small>Owed to you</small><b class="num">${ksh(S.owed)}</b><span>${S.owedN} ${S.owedN===1?'person':'people'}</span></button>
+  <button class="tile ${S.low.length?'hot':''}" data-a="go" data-x="order"><small>Order now</small><b class="num">${S.low.length}</b><span>${S.low.length?esc(S.low.slice(0,3).map(i=>i.name).join(', ')):'Nothing is low'}</span></button>
+  <div class="tile" style="cursor:default"><small>Profit today</small><b class="num">${ksh(S.profit)}</b><span>This month ${ksh(S.monthProfit)}</span></div>
+ </div>
+ ${S.quick?`<p class="mut">${ksh(S.quick)} today was typed as an amount, so it isn't in profit.</p>`:''}
+ <button class="b o" data-a="go" data-x="sale">+ A sale</button>
+ <div class="two"><button class="b" data-a="go" data-x="stock">+ Stock in</button><button class="b" data-a="go" data-x="owed">Paid back</button></div>
+ <button class="b" data-a="go" data-x="close">Close the day</button>
+ ${B.sales.filter(s=>day(s.t)===day()).length?`<h2>Today</h2>${B.sales.filter(s=>day(s.t)===day()).slice(-8).reverse().map(s=>`<div class="row"><div><b class="num">${ksh(s.amt)}</b> · ${s.mode==='mpesa'?'M-Pesa':s.mode==='deni'?'Deni, '+esc(s.who):s.mode==='other'?esc(s.note||'Other'):'Cash'}<br><span class="mut">${new Date(s.t).toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'})}${s.lines.length?' · '+esc(s.lines.map(l=>l.q+' '+l.name).join(', ')):''}</span></div><button class="q" data-a="undo" data-x="${s.id}" aria-label="Remove this sale">✕</button></div>`).join('')}`:''}
+ <div class="card wait" style="margin-top:22px"><div class="w">Keep your score with K3</div><div class="s">Try it free today. Keep it for KSh 1,500 a month, part of Polaris Pro.</div><a class="b o" href="/pay/#/business/pro">Pay KSh 1,500 with K3 Pay</a></div>`},
+sale(){const cart=B.cart,tot=Object.entries(cart).reduce((a,[id,q])=>a+(item(id)?item(id).price*q:0),0)+int(B.quick);
+ return `<h1>A sale</h1>${B.items.length?`<p class="mut">Tap what they bought. Tap again for more.</p><div class="grid2">${B.items.map(i=>`<button class="it ${cart[i.id]?'on':''}" data-a="add" data-x="${i.id}"><b>${esc(i.name)}${cart[i.id]?' × '+cart[i.id]:''}</b><span class="num">${ksh(i.price)} · ${i.qty} left</span></button>`).join('')}</div>${Object.keys(cart).length?'<button class="b" data-a="clearCart">Clear items</button>':''}`:'<p class="mut">No items yet. Type the amount, or add items in More.</p>'}
+ <label for="qa">${B.items.length?'Or just an amount (KSh)':'Amount (KSh)'}</label><input id="qa" inputmode="numeric" value="${esc(B.quick)}" placeholder="e.g. 250">
+ <label>How did they pay?</label><div class="chips">${[['cash','Cash'],['mpesa','M-Pesa'],['deni','Deni'],['other','Other']].map(([k,l])=>`<button class="chip ${B.mode===k?'on':''}" data-a="mode" data-x="${k}">${l}</button>`).join('')}</div>
+ ${B.mode==='deni'?`<label for="dw">Who?</label><input id="dw" value="${esc(B.who)}" maxlength="40" autocomplete="off"><label for="dp">Their phone (for a polite reminder, optional)</label><input id="dp" value="${esc(B.whoPhone)}" inputmode="tel">`:''}
+ ${B.mode==='other'?`<label for="on">How?</label><input id="on" value="${esc(B.note)}" maxlength="40" placeholder="e.g. Airtel Money">`:''}
+ <div class="card" style="text-align:center"><div class="mut">Total</div><div class="tot num" id="tot">${ksh(tot)}</div></div>
+ <button class="b o" data-a="saveSale">Save the sale</button>`},
+stock(){return `<h1>Stock in</h1><p class="mut">What came into the shop. Counts go up, and your cost updates.</p>
+ ${B.items.length?`<label for="si">Item</label><select id="si">${B.items.map(i=>`<option value="${i.id}">${esc(i.name)} (${i.qty} now)</option>`).join('')}<option value="new">A new item…</option></select>`:'<input type="hidden" id="si" value="new">'}
+ <div id="newbox" ${B.items.length?'hidden':''}><label for="sn2">New item name</label><input id="sn2" maxlength="40"><label for="sp2">You sell it at (KSh)</label><input id="sp2" inputmode="numeric"></div>
+ <div class="two"><div><label for="sq">How many came</label><input id="sq" inputmode="numeric"></div><div><label for="sc">You paid each (KSh)</label><input id="sc" inputmode="numeric"></div></div>
+ <button class="b o" data-a="saveStock">Add to stock</button>
+ ${B.ins.length?`<h2>Recent</h2>${B.ins.slice(-6).reverse().map(x=>`<div class="row"><div>+${x.q} ${esc(x.name)} at ${ksh(x.cost)}<br><span class="mut">${day(x.t)}</span></div></div>`).join('')}`:''}`},
+owed(){const open=B.debts.filter(d=>d.amt>d.paid);return `<h1>Owed to you</h1>
+ ${open.length?open.map(d=>`<div class="card"><div class="row" style="border:0;padding:0"><div><b>${esc(d.who)}</b><br><span class="mut">since ${day(d.t)}${d.paid?' · paid '+ksh(d.paid)+' so far':''}</span></div><b class="num">${ksh(d.amt-d.paid)}</b></div>
+  <label for="pb_${d.id}">Paid back now (KSh)</label><input id="pb_${d.id}" inputmode="numeric" placeholder="${d.amt-d.paid}">
+  <div class="two"><button class="b o" data-a="payBack" data-x="${d.id}">Save</button><a class="b" href="${wa(d.phone,`Hi ${d.who}, this is ${B.name||'your shop'}. Your balance with us is ${ksh(d.amt-d.paid)}. Thank you.`)}">Remind on WhatsApp</a></div></div>`).join(''):'<p class="mut">Nobody owes you. A deni sale lands here by itself.</p>'}
+ ${B.debts.some(d=>d.amt<=d.paid)?`<h2>Cleared</h2>${B.debts.filter(d=>d.amt<=d.paid).slice(-6).reverse().map(d=>`<div class="row"><div>${esc(d.who)}</div><span class="ok num">${ksh(d.amt)} ✓</span></div>`).join('')}`:''}`},
+order(){const low=score().low;return `<h1>Order now</h1>
+ ${low.length?`<p class="mut">These are at or below your order level. The amounts follow what you sold in the last 7 days.</p>${low.map(i=>{const s=sold7(i.id),q=Math.max(6,s||12);return `<div class="row"><div><b>${esc(i.name)}</b><br><span class="mut">${i.qty} left · sold ${s} this week</span></div><input class="num" style="width:80px" inputmode="numeric" id="oq_${i.id}" value="${q}" aria-label="How many ${esc(i.name)} to order"></div>`}).join('')}
+ <label for="sup">Your supplier's WhatsApp (optional)</label><input id="sup" inputmode="tel" value="${esc(B.supplier)}" placeholder="07…">
+ <button class="b o" data-a="sendOrder">Send the order on WhatsApp</button><p class="mut">Straight to your supplier, no order-taker in the middle. Prices and day are agreed in the chat.</p>`:'<p class="mut">Nothing is low. Set "Order when down to" for each item in More, Your items.</p>'}`},
+close(){const S=score(),done=B.closes.find(c=>c.day===day());return `<h1>Close the day</h1>
+ <div class="card"><div class="r"><span>Cash you should have</span><b class="num">${ksh(S.cash)}</b></div><div class="r"><span>M-Pesa today</span><b class="num">${ksh(S.mpesa)}</b></div><div class="r"><span>Deni given today</span><b class="num">${ksh(S.deni)}</b></div><div class="r"><span>Profit today</span><b class="num">${ksh(S.profit)}</b></div></div>
+ ${done?`<div class="card move"><div class="w">Closed</div><div class="s">You counted ${ksh(done.counted)}. ${done.counted-done.expected===0?'It matches.':done.counted>done.expected?ksh(done.counted-done.expected)+' more than the book.':ksh(done.expected-done.counted)+' missing.'}</div></div>`:''}
+ <label for="cc">Cash you counted (KSh)</label><input id="cc" inputmode="numeric" placeholder="${S.cash}">
+ <button class="b o" data-a="closeDay">${done?'Close again':'Close the day'}</button>
+ <a class="b" href="${wa(B.phone,summary())}">Send today's summary to my WhatsApp</a>
+ ${B.closes.length?`<h2>Earlier days</h2>${B.closes.slice(-10).reverse().map(c=>`<div class="row"><div>${c.day}<br><span class="mut">In ${ksh(c.in)} · profit ${ksh(c.profit)}</span></div><span class="num ${c.counted-c.expected<0?'bad':'ok'}">${c.counted-c.expected===0?'✓':(c.counted-c.expected>0?'+':'')+ksh(c.counted-c.expected)}</span></div>`).join('')}`:''}`},
+more(){return `<h1>More</h1>
+ <button class="b" data-a="go" data-x="items">Your items, prices and order levels</button>
+ <a class="b o" href="/pay/#/business/pro">Keep it: pay KSh 1,500 with K3 Pay</a>
+ <a class="b" href="/list/">List my prices on K3 List, so shoppers find me</a>
+ <a class="b" href="${wa('0759610468','Please help me set up K3 Scoreboard for my shop: '+(B.name||''))}">Ask a person to help me set up</a>
+ <h2>Your shop</h2><label for="mn">Shop name</label><input id="mn" value="${esc(B.name)}" maxlength="40"><label for="mp">Your WhatsApp</label><input id="mp" value="${esc(B.phone)}" inputmode="tel"><button class="b" data-a="saveShop">Save</button>
+ <h2>Keep a copy</h2><p class="mut">Your book lives on this phone. Copy it somewhere safe now and then, so a lost phone doesn't take it.</p>
+ <button class="b" data-a="copy">Copy my backup code</button><label for="rb">Restore from a backup code</label><textarea id="rb" rows="3"></textarea><button class="b" data-a="restore">Restore</button>
+ <button class="b" data-a="wipe" style="color:var(--bad)">Start over on this phone</button>`}
+};
+function summary(){const S=score();return `${B.name||'My shop'}, ${day()}: in ${ksh(S.in)} (cash ${ksh(S.cash)}, M-Pesa ${ksh(S.mpesa)}, deni ${ksh(S.deni)}). Profit ${ksh(S.profit)}. Owed to me ${ksh(S.owed)}.${S.low.length?' Order: '+S.low.map(i=>i.name).join(', ')+'.':''}`}
+function R(){if(B.v==='setup'&&B.name&&B.h.length===0&&B.items.length)B.v='board';$('tt').textContent=B.v==='board'?(B.name||'My shop'):TI[B.v]||'K3 Scoreboard';m.innerHTML=V[B.v]();save();
+ const si=$('si');if(si&&$('newbox'))si.onchange=()=>{$('newbox').hidden=si.value!=='new'};
+ const qa=$('qa');if(qa)qa.oninput=()=>{B.quick=qa.value;const t=Object.entries(B.cart).reduce((a,[id,q])=>a+(item(id)?item(id).price*q:0),0)+int(B.quick);$('tot').textContent=ksh(t)};
+ m.querySelectorAll('[data-f]').forEach(inp=>inp.onchange=()=>{const i=item(inp.dataset.x);if(i){i[inp.dataset.f]=int(inp.value);save()}});}
+const go=v=>{B.h.push(B.v);B.h=B.h.slice(-30);B.v=v;R();scrollTo(0,0)};
+const back=()=>{if(B.h.length){B.v=B.h.pop();R();scrollTo(0,0)}else if(B.v!=='board'&&B.name)go('board');else location.href='/apps/'};
+function msg(html,btns){$('gb').innerHTML=html+(btns||'<button class="b o" id="gx">OK</button>');$('gd').hidden=false;const x=$('gx');if(x)x.onclick=()=>{$('gd').hidden=true}}
+function grab(){['dw','dp','on'].forEach(k=>{const e=$(k);if(e){if(k==='dw')B.who=e.value.trim();if(k==='dp')B.whoPhone=e.value.trim();if(k==='on')B.note=e.value.trim()}})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,x=b.dataset.x;grab();
+ if(a==='setupNext'){const n=$('sn').value.trim();if(!n)return msg('<p>Type your shop\u2019s name first.</p>');B.name=n.slice(0,40);B.phone=$('sp').value.trim();go('items');return}
+ if(a==='sug'){B.items.push({id:uid(),name:x,cost:0,price:0,qty:0,reorder:3});R();return}
+ if(a==='addItem'){const n=$('ni').value.trim();if(!n)return;B.items.push({id:uid(),name:n.slice(0,40),cost:0,price:0,qty:0,reorder:3});R();return}
+ if(a==='delItem'){B.items=B.items.filter(i=>i.id!==x);R();return}
+ if(a==='toBoard'){B.h=[];B.v='board';R();return}
+ if(a==='go'){go(x);return}
+ if(a==='add'){B.cart[x]=(B.cart[x]||0)+1;R();return}
+ if(a==='clearCart'){B.cart={};R();return}
+ if(a==='mode'){B.mode=x;R();return}
+ if(a==='saveSale'){const lines=Object.entries(B.cart).filter(([id])=>item(id)).map(([id,q])=>{const i=item(id);return{id,name:i.name,q,price:i.price,cost:i.cost}});const amt=lines.reduce((t,l)=>t+l.price*l.q,0)+int(B.quick);
+  if(amt<=0)return msg('<p>Tap an item or type an amount first.</p>');
+  if(B.mode==='deni'&&!B.who)return msg('<p>A deni needs a name.</p>');
+  const s={id:uid(),t:Date.now(),lines,amt,mode:B.mode,who:B.who,note:B.note};B.sales.push(s);lines.forEach(l=>{const i=item(l.id);i.qty=Math.max(0,i.qty-l.q)});
+  if(B.mode==='deni')B.debts.push({id:s.id,who:B.who,phone:B.whoPhone,amt,paid:0,t:s.t});
+  B.cart={};B.quick='';B.who='';B.whoPhone='';B.note='';B.mode='cash';B.h=[];B.v='board';R();scrollTo(0,0);return}
+ if(a==='undo'){msg('<p>Remove this sale? Stock goes back, and any deni from it is removed.</p>','<div class="two"><button class="b" id="gx">Keep it</button><button class="b o" id="gy">Remove</button></div>');$('gy').onclick=()=>{const s=B.sales.find(z=>z.id===x);if(s){s.lines.forEach(l=>{const i=item(l.id);if(i)i.qty+=l.q});B.sales=B.sales.filter(z=>z.id!==x);B.debts=B.debts.filter(d=>d.id!==x)}$('gd').hidden=true;R()};return}
+ if(a==='saveStock'){const sel=$('si').value,q=int($('sq').value),c=int($('sc').value);if(q<=0||c<=0)return msg('<p>Type how many came and what you paid each.</p>');let i;
+  if(sel==='new'){const n=$('sn2').value.trim();if(!n)return msg('<p>Type the new item\u2019s name.</p>');i={id:uid(),name:n.slice(0,40),cost:c,price:int($('sp2').value),qty:0,reorder:3};B.items.push(i)}else i=item(sel);
+  i.cost=i.qty>0&&i.cost?Math.round((i.cost*i.qty+c*q)/(i.qty+q)):c;i.qty+=q;B.ins.push({t:Date.now(),id:i.id,name:i.name,q,cost:c});
+  msg(`<p>Added ${q} ${esc(i.name)}. Now ${i.qty} on the shelf.${i.price&&i.price<=i.cost?' <b class="bad">Your selling price is not above your cost.</b> Change it in More, Your items.':''}</p>`);R();return}
+ if(a==='payBack'){const d=B.debts.find(z=>z.id===x),v=int($('pb_'+x).value)||(d.amt-d.paid);d.paid=Math.min(d.amt,d.paid+v);R();return}
+ if(a==='sendOrder'){const low=score().low;B.supplier=$('sup').value.trim();const lines=low.map(i=>`- ${int($('oq_'+i.id).value)} x ${i.name}`).join('\n');save();location.href=wa(B.supplier,`Order from ${B.name||'my shop'}:\n${lines}\nPlease confirm the price and the delivery day.`);return}
+ if(a==='closeDay'){const S=score(),c=$('cc').value===''?S.cash:int($('cc').value);B.closes=B.closes.filter(z=>z.day!==day());B.closes.push({day:day(),expected:S.cash,counted:c,in:S.in,profit:S.profit});R();return}
+ if(a==='saveShop'){B.name=$('mn').value.trim().slice(0,40)||B.name;B.phone=$('mp').value.trim();msg('<p>Saved.</p>');R();return}
+ if(a==='copy'){const code=btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign({},B,{h:[],v:'board'})))));(navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>msg('<p>Copied. Paste it in a WhatsApp chat to yourself.</p>')).catch(()=>msg('<p>Copy this code:</p><textarea rows="5" readonly>'+esc(code)+'</textarea>'));return}
+ if(a==='restore'){try{const d=JSON.parse(decodeURIComponent(escape(atob($('rb').value.trim()))));if(!good(d))throw 0;B=Object.assign(fresh(),d,{h:[],v:'board'});save();msg('<p>Your book is back.</p>');R()}catch(err){msg('<p>That code didn\u2019t work. Copy the whole code and try again.</p>')}return}
+ if(a==='wipe'){msg('<p>Delete everything on this phone and start over? Copy your backup code first if you want to keep it.</p>','<div class="two"><button class="b" id="gx">Keep my book</button><button class="b" id="gy" style="color:var(--bad)">Delete</button></div>');$('gy').onclick=()=>{B=fresh();save();$('gd').hidden=true;R()};return}
+});
+$('bk').onclick=back;
+$('mo').onclick=()=>{if(B.v!=='more')go('more')};
+$('hp').onclick=()=>msg(`<h1>How it works</h1><p><b>Every sale:</b> tap the items, or type the amount, and how they paid. That's it.</p><p><b>The board</b> then shows money in today by cash, M-Pesa and deni; who owes you; what to order; and your profit from items with a buying price.</p><p><b>Deni</b> sales land in "Owed to you", with a polite WhatsApp reminder ready.</p><p><b>Order now</b> sends your order straight to your supplier on WhatsApp.</p><p><b>Close the day:</b> count the cash and see the gap.</p><p class="mut">Your book stays on this phone. K3 doesn't see it. Copy a backup in More now and then.</p>`);
+$('gd').onclick=e=>{if(e.target.id==='gd')$('gd').hidden=true};
+R();
+}
+</script>
+</body></html>
