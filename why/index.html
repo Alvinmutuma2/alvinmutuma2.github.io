@@ -73,8 +73,8 @@ label,.lb{font-weight:600;display:block}input{width:100%;min-height:56px;margin-
  <div id="aoBox" hidden><label for="aother">Your area</label><input id="aother" maxlength="40" placeholder="Like Maua"></div>
  <p class="err" id="ferr" role="alert"></p><button class="go" id="fnext">Show me</button></div></main>
 <main id="found" hidden><div class="view"><h1 tabindex="-1">Start here</h1><div class="box" id="res"></div>
- <p>Next is your 1 bob. It joins you to K3NYA. Then K3 brings you back here and takes you to your group.</p>
- <a class="b go" href="/join/?next=/why/in">Join K3NYA for KSh 1</a>
+ <p id="nxt">Next is your 1 bob. It joins you to K3NYA. Then K3 brings you back here and takes you to your group.</p>
+ <a class="b go join" href="/join/?next=/why/in">Join K3NYA for KSh 1</a>
  <a class="b" id="look" href="/groups/">Look at the groups first, free</a></div></main>
 <main id="bring" hidden><div class="view"><h1 tabindex="-1">Bring your people</h1><p class="m">A chama, a team, a church group, workmates. You already trust each other, so start there.</p>
  <div><label for="gname">What is your group called?</label><input id="gname" maxlength="50" placeholder="Like Ruiru Saturday team"></div>
@@ -82,9 +82,9 @@ label,.lb{font-weight:600;display:block}input{width:100%;min-height:56px;margin-
  <p class="err" id="berr" role="alert"></p><button class="go" id="bnext">Make my invite</button></div></main>
 <main id="invite" hidden><div class="view"><h1 tabindex="-1">Your invite is ready</h1><p id="adv"></p><div class="msg" id="msg"></div>
  <a class="b go" id="wa" target="_blank" rel="noopener">Send on WhatsApp</a><button id="copy">Copy the message</button><p class="err" id="cs" role="status"></p>
- <div class="box"><b>Go in first</b><p>People follow someone who is already inside.</p><a class="b" href="/join/?next=/why/in">Join K3NYA for KSh 1</a></div></div></main>
+ <div class="box"><b>Go in first</b><p>People follow someone who is already inside.</p><a class="b join" href="/join/?next=/why/in">Join K3NYA for KSh 1</a></div></div></main>
 <main id="solo" hidden><div class="view"><h1 tabindex="-1">Walk your own road</h1><p>That's allowed here. Your 1 bob gets you the same key as everyone else.</p><p class="m">You'll find your own customers and carry your own load. When you want people beside you, the door is still open.</p>
- <a class="b go" href="/join/?next=/why/in">Join K3NYA for KSh 1</a><button data-v="find">Actually, find my people</button></div></main>
+ <a class="b go join" href="/join/?next=/why/in">Join K3NYA for KSh 1</a><button data-v="find">Actually, find my people</button></div></main>
 <main id="in" hidden><div class="view"><h1 tabindex="-1">You're in.</h1><p>Your 1 bob is done. You are part of K3NYA and you won't be asked for it again.</p><div class="box"><p class="big" id="nx"></p><p class="m" id="nm"></p></div>
  <a class="b go" id="nb"></a><button id="n2" data-v="find">Find different people</button><a class="b q" href="/">Go to the K3 homepage</a></div></main>
 <script>{
@@ -105,6 +105,7 @@ function draw(){
  V.forEach(v=>$(v).hidden=v!==S.v);$('back').hidden=S.v==='home';
  chips('trades',Object.keys(T),'t');chips('areas',A,'a');
  $('toBox').hidden=S.t!=='Other';$('aoBox').hidden=S.a!=='Other';
+ document.querySelectorAll('.join').forEach(l=>{l.href=member()?'#in':'/join/?next=/why/in';l.textContent=member()?'You already joined. Continue':'Join K3NYA for KSh 1'});$('nxt').hidden=member();
  F.forEach(f=>{if($(f).value!==(S[f]||''))$(f).value=S[f]||''});
  if(S.v==='found'){const g=T[S.t],r=$('res');r.replaceChildren();const add=(t,c)=>{const p=document.createElement('p');p.textContent=t;p.className=c||'';r.append(p)};
   if(g){add(g[0],'big');add(g[1]+'. The group page always shows today\'s price.');add('You are in '+area()+'. The group is new, so ask who is near you before you pay for it.','m')}
