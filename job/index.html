@@ -82,7 +82,7 @@ function view(){
  <a class="b" href="${HOME}">All my jobs</a>`;
  // never wipe what someone is typing: only redraw when the job really changed
  const f=document.activeElement&&document.activeElement.id,pos=f&&document.activeElement.selectionStart;if(html!==last){last=html;m.innerHTML=html;const el=f&&$(f);if(el&&el.focus){el.focus();try{el.setSelectionRange(pos,pos)}catch(x){}}}placeIn()}
-async function load(quiet){clearTimeout(timer);const r=await get();
+let chk=false;async function load(quiet){clearTimeout(timer);if(!chk){chk=true;/* came back after paying? ask Paystack about that payment first */try{const o=JSON.parse(localStorage.getItem('k3.jobpay.'+J));if(o&&Date.now()-o.at<604800000)await K3.call('k3pay','/status?id='+encodeURIComponent(o.id))}catch(e){}}const r=await get();
  if(r.error&&!r.code){if(!quiet||!D)m.innerHTML=`<h1>Can't open this job</h1><p class="mut">${esc(r.error)}</p><a class="b o" href="/join/?next=${encodeURIComponent('/kitenzi')}">Sign in to K3</a><a class="b" href="${HOME}">Kitenzi</a>`}
  else{if(r.role!=='k3'){const q=await K3.call('k3find','/extra?j='+J).catch(()=>({error:1}));if(!q.error)X=q}if(wid!==null&&r.status!=='accepted'){liveSay='You have arrived. The client no longer sees where you are.';liveStop()}if(r.role==='client'){if(r.status==='unpaid'&&(!RE||RE.k!==r.lane)){const q=await K3.call('k3match','/reach?'+new URLSearchParams({text:r.skill+' '+r.title,area:X&&X.pin?X.pin.lat+','+X.pin.lng:r.area,gets:r.worker_gets,lane:r.lane,due:r.due||''}));RE=q.error?null:{...q,k:r.lane}}else if(r.status==='open'){const q=await K3.call('k3match','/told?j='+J);TO=q.error?null:q}}
  if(D&&D.status!==r.status&&quiet)good=err='';const typing=/^(cd)$/.test(document.activeElement?.id||'')&&D&&D.status===r.status;D=r;if(!busy&&!sheet&&!typing)view()}
@@ -104,7 +104,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  else if(a==='lane')go(b,'/means',{lane:D.lane==='pro'?'gig':'pro',done_means:v('dm').split('\n'),name:v('nm')});
  else if(a==='pay'){b.disabled=true;b.textContent='Sending the M-Pesa prompt…';busy=true;err='';const s=await post('/means',{done_means:D.lane==='pro'?v('dm').split('\n'):D.done_means,place:D.lane==='pro'?undefined:v('pl'),name:v('nm')});
   if(!s.error&&D.lane==='gig'&&v('pl').trim().length<4){busy=false;last='';err='Add the exact place, so the earner can find it.';return load()}
-  const r=s.error?s:await post('/pay');if(!r.id){busy=false;last='';err=r.error||'Try again.';return load()}
+  const pk='k3.jobpay.'+J,ls=(()=>{try{return JSON.parse(localStorage.getItem(pk))}catch(e){return null}})();let r=s;if(!s.error){const o=ls?await K3.call('k3pay','/status?id='+encodeURIComponent(ls.id)):{};if(o.status==='paid'||((o.status==='waiting'||o.status==='settling')&&Date.now()-ls.at<120000))r={id:ls.id};else{r=await post('/pay');if(r.id)try{localStorage.setItem(pk,JSON.stringify({id:r.id,at:Date.now()}))}catch(e){}}}if(!r.id){busy=false;last='';err=r.error||'Try again.';return load()}
   b.textContent='Enter your PIN on your phone…';const p=await K3.waitPaid(r.id);busy=false;last='';
   if(p.status==='paid')good='✓ M-Pesa '+(p.receipt||'received')+'. K3 is holding it.';else err=p.status==='failed'?(p.reason||'Not paid.')+' Nothing was taken. Try again.':"M-Pesa hasn't answered yet. If you were charged, this page moves on by itself.";load()}
  else if(a==='hand')go(b,'/hand',{pitch:v('pt'),days:v('dy')},"✋ Your hand is up. You'll find this job under My work.");

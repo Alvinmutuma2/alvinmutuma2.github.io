@@ -58,7 +58,7 @@ label,.lb{font-weight:600;display:block}input{width:100%;min-height:56px;margin-
   <div class="rows"><div><span>1</span><p><b>It lets you in</b><span class="m">You get your own K3 key. You pay once and choose a PIN.</span></p></div>
   <div><span>2</span><p><b>It shows you're serious</b><span class="m">Every key comes from a real payment, so the people you meet here paid to walk in too.</span></p></div>
   <div><span>3</span><p><b>It starts your search</b><span class="m">You tell K3 what you do and where you are, then you look for your people.</span></p></div></div>
-  <p class="m">Your 1 bob joins you to K3NYA. Some smaller groups have their own price. You see it before you pay.</p></section>
+  <p class="m">Your 1 bob joins you to K3NYA. It also puts you in your big community. Small groups can set their own join fee. You see it before you pay.</p></section>
  <section><h2>Big enough to matter, small enough to know your name</h2>
   <div class="nest"><div style="width:100%"><b>K3NYA</b>Everyone</div><div style="width:86%"><b>Your area</b>Like Ruiru or Meru</div><div style="width:72%"><b>What you do</b>Like timber or teaching</div><div style="width:58%"><b>Your people</b>About 15 of you</div></div></section>
  <section><h2>Both roads are open</h2>
@@ -73,9 +73,9 @@ label,.lb{font-weight:600;display:block}input{width:100%;min-height:56px;margin-
  <div id="aoBox" hidden><label for="aother">Your area</label><input id="aother" maxlength="40" placeholder="Like Maua"></div>
  <p class="err" id="ferr" role="alert"></p><button class="go" id="fnext">Show me</button></div></main>
 <main id="found" hidden><div class="view"><h1 tabindex="-1">Start here</h1><div class="box" id="res"></div>
- <p id="nxt">Next is your 1 bob. It joins you to K3NYA. Then K3 brings you back here and takes you to your group.</p>
+ <p id="nxt">Next is your 1 bob. It joins you to K3NYA. Then K3 puts you in your community by itself.</p>
  <a class="b go join" href="/join/?next=/why/in">Join K3NYA for KSh 1</a>
- <a class="b" id="look" href="/groups/">Look at the groups first, free</a></div></main>
+ <a class="b" href="/groups/">See K3's paid groups</a></div></main>
 <main id="bring" hidden><div class="view"><h1 tabindex="-1">Bring your people</h1><p class="m">A chama, a team, a church group, workmates. You already trust each other, so start there.</p>
  <div><label for="gname">What is your group called?</label><input id="gname" maxlength="50" placeholder="Like Ruiru Saturday team"></div>
  <div><label for="gnum">How many are you?</label><input id="gnum" inputmode="numeric" maxlength="4" placeholder="Like 12"></div>
@@ -88,8 +88,8 @@ label,.lb{font-weight:600;display:block}input{width:100%;min-height:56px;margin-
 <main id="in" hidden><div class="view"><h1 tabindex="-1">You're in.</h1><p>Your 1 bob is done. You are part of K3NYA and you won't be asked for it again.</p><div class="box"><p class="big" id="nx"></p><p class="m" id="nm"></p></div>
  <a class="b go" id="nb"></a><a class="b" href="/me/">Choose my username</a><button id="n2" data-v="find">Find different people</button><a class="b q" href="/">Go to the K3 homepage</a></div></main>
 <script>{
-const $=i=>document.getElementById(i),J='KSh 2,000 to join, once',
-T={'Cleaning and laundry':['Mama fua chama',J],'Football':['Five-a-side team','KSh 300 a game'],'I run a shop':['Shop owners',J],'Timber':['Timber buyers',J],'Teaching':['Teachers',J],'Parenting':['Parents',J],'Nduthi':['Nduthi stage',J],'Software':['Software devs',J],'Looking for work':['Job seekers',J]},
+const $=i=>document.getElementById(i),
+T={'Tailoring':'Tailors','Timber':'Timber','Cleaning and laundry':'Mama fua','Fundi':'Fundis','I run a shop':'Shop owners','Teaching':'Teachers','Farming':'Farmers','Salon or barber':'Salons and barbers','Boda':'Boda riders','Software':'Software and design','Football':'Five-a-side','Looking for work':'Job seekers'},
 A=['Ruiru','Juja','Kasarani','Kilimani','Westlands','Karen'],V=['home','find','found','bring','invite','solo','in'],P={in:'home',find:'home',found:'find',bring:'home',invite:'bring',solo:'home'},K='k3why1',N={home:0,find:1,found:1,bring:1,invite:1,solo:1,in:3},F=['tother','aother','gname','gnum'];
 let S={v:'home'};
 const member=()=>{try{return !!JSON.parse(localStorage.getItem('k3-msg-v1')).token}catch(e){return false}};
@@ -107,19 +107,18 @@ function draw(){
  $('toBox').hidden=S.t!=='Other';$('aoBox').hidden=S.a!=='Other';
  document.querySelectorAll('.join').forEach(l=>{l.href=member()?'#in':'/join/?next=/why/in';l.textContent=member()?'You already joined. Continue':'Join K3NYA for KSh 1'});$('nxt').hidden=member();
  F.forEach(f=>{if($(f).value!==(S[f]||''))$(f).value=S[f]||''});
- if(S.v==='found'){const g=T[S.t],r=$('res');r.replaceChildren();const add=(t,c)=>{const p=document.createElement('p');p.textContent=t;p.className=c||'';r.append(p)};
-  if(g){add(g[0],'big');add(g[1]+'. The group page always shows today\'s price.');add('You are in '+area()+'. The group is new, so ask who is near you before you pay for it.','m')}
-  else{add(trade()+' in '+area(),'big');add('We have no ready group to show you for this yet. Search the groups, or join and tell K3 you want to start one.')}}
- const gl=T[S.t]?'/groups/?g='+encodeURIComponent(T[S.t][0]):'/groups/';$('look').href=gl;$('look').textContent=T[S.t]?'Look at the group first, free':'Look at the groups first, free';
+ if(S.v==='found'){const r=$('res'),big=T[S.t]||trade();r.replaceChildren();const add=(t,c)=>{const p=document.createElement('p');p.textContent=t;p.className=c||'';r.append(p)};
+  add(big+' · '+area(),'big');add('This is your community. Your 1 bob puts you in it, and in '+big+' across Kenya.');add('Inside, you find a small group of up to 15 people, or start your own. K3 AI is there to help you organise.')}
  if(S.v==='in'){const set=(a,b,c,h)=>{$('nx').textContent=a;$('nm').textContent=b;$('nb').textContent=c;$('nb').href=h};
   if(S.p==='bring'&&val('gname')&&num()>1)set('Now bring '+val('gname')+'.','You went in first. Send the invite so the rest can follow.','Open my invite','#invite');
   else if(S.p==='solo')set('Now find your first job.','You can look for people any time.','Find work','/kitenzi/?door=earn');
-  else if(T[S.t])set('Your group: '+T[S.t][0],'See what it does and its price before you pay for anything.','Open my group',gl);
-  else set('Now find your people.','Search the groups and see each price before you pay.','Search groups','/groups/')}
+  else if(trade()&&area()){set('Finding your people…','K3 is putting you in your community.','Open my people','/people/');put()}
+  else set('Now find your people.','Tell K3 what you do and where you are.','Find my community','/people/#join')}
  if(S.v==='invite'){const n=num(),k=Math.ceil(n/15),m=val('gname')+' is moving to K3NYA.\n\nNobody makes it alone, so let us go in together. Each person pays KSh 1, once, and gets their own key.\n\nSee why, then join: https://k3nya.com/why/\n\nTell me when you are in.';
   $('msg').textContent=m;$('wa').href='https://wa.me/?text='+encodeURIComponent(m);
   $('adv').textContent=n>15?'You are '+n+'. Keep the big group, and also split into '+k+' small ones of about '+Math.round(n/k)+', each with a leader. That is where people get to know each other.':'You are '+n+'. That is a good size: everyone can know everyone.'}
 }
+let was='';async function put(){const k=trade()+'|'+area();if(was===k)return;was=k;try{const t=JSON.parse(localStorage.getItem('k3-msg-v1')).token,q=await fetch('https://bnqowljyddlubldxhjgb.supabase.co/functions/v1/k3people/join',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({what:trade(),area:area()})}),j=await q.json();if(!j.ok)throw j;$('nx').textContent='K3 added you to '+j.name+'.';$('nm').textContent=j.n>1?'You are '+j.n+' people there, and '+j.big_n+' in '+j.big+' across Kenya. Say hello.':'You are the first one there. Say hello, then bring someone you trust.';$('nb').textContent='Meet my people';$('nb').href='/people/#c:'+j.id}catch(e){was='';$('nx').textContent='Your community is ready.';$('nm').textContent=e&&e.error||'Open it to finish.';$('nb').href='/people/#join'}}
 function go(v){if(['find','bring','solo'].includes(v))S.p=v;S.v=v;$('cs').textContent='';draw();save();if(location.hash.slice(1)!==S.v)history.pushState(null,'','#'+S.v);scrollTo(0,0);$(S.v).querySelector('h1').focus({preventScroll:true})}
 let r='';for(let i=0;i<15;i++){const a=(i*24+90)*Math.PI/180,x=200+154*Math.cos(a),y=200+154*Math.sin(a),me=i===0,c=['#f6f7f9','#2fae62','#d8344b','#8d97ab'][i%4];
  r+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">`+(me?'<circle r="27" fill="none" stroke="#f56508" stroke-width="3" stroke-dasharray="6 5"/><text y="6" text-anchor="middle" font-family="IBM Plex Sans,sans-serif" font-weight="700" font-size="17" fill="#ff9a57">You</text>':`<circle cy="-9" r="10" fill="${c}"/><path d="M-19 21a19 18 0 0 1 38 0z" fill="${c}"/>`)+'</g>'}
