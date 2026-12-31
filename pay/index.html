@@ -44,6 +44,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const MENU={t:'K3 Pay',items:[
  ['personal',{t:'Personal',items:[
   ['join',{t:'Join K3',sub:'KSh 1, once',go:'/join/'}],
+  ['at',{t:'Pay a @name',sub:'See who it is, match the name, pay again',go:'/at/'}],
   ['deal',{t:'Pay for a job',sub:'Paid to the worker after you approve',go:'/deal/'}],
   ['book',{t:'My money book',sub:'Who still owes you',go:'/wallet/'}],
   ['rent',{t:'Pay rent',sub:'Straight to your landlord',go:'/rent/'}],
