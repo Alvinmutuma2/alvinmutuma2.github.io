@@ -86,7 +86,7 @@ label,.lb{font-weight:600;display:block}input{width:100%;min-height:56px;margin-
 <main id="solo" hidden><div class="view"><h1 tabindex="-1">Walk your own road</h1><p>That's allowed here. Your 1 bob gets you the same key as everyone else.</p><p class="m">You'll find your own customers and carry your own load. When you want people beside you, the door is still open.</p>
  <a class="b go join" href="/join/?next=/why/in">Join K3NYA for KSh 1</a><button data-v="find">Actually, find my people</button></div></main>
 <main id="in" hidden><div class="view"><h1 tabindex="-1">You're in.</h1><p>Your 1 bob is done. You are part of K3NYA and you won't be asked for it again.</p><div class="box"><p class="big" id="nx"></p><p class="m" id="nm"></p></div>
- <a class="b go" id="nb"></a><a class="b" href="/me/">Choose my username</a><button id="n2" data-v="find">Find different people</button><a class="b q" href="/">Go to the K3 homepage</a></div></main>
+ <a class="b go" id="nb"></a><a class="b" href="/work/">Get paid work</a><a class="b" href="/me/">Choose my username</a><button id="n2" data-v="find">Find different people</button><a class="b q" href="/">Go to the K3 homepage</a></div></main>
 <script>{
 const $=i=>document.getElementById(i),
 T={'Tailoring':'Tailors','Timber':'Timber','Cleaning and laundry':'Mama fua','Fundi':'Fundis','I run a shop':'Shop owners','Teaching':'Teachers','Farming':'Farmers','Salon or barber':'Salons and barbers','Boda':'Boda riders','Software':'Software and design','Football':'Five-a-side','Looking for work':'Job seekers'},
@@ -111,7 +111,7 @@ function draw(){
   add(big+' · '+area(),'big');add('This is your community. Your 1 bob puts you in it, and in '+big+' across Kenya.');add('Inside, you find a small group of up to 15 people, or start your own. K3 AI is there to help you organise.')}
  if(S.v==='in'){const set=(a,b,c,h)=>{$('nx').textContent=a;$('nm').textContent=b;$('nb').textContent=c;$('nb').href=h};
   if(S.p==='bring'&&val('gname')&&num()>1)set('Now bring '+val('gname')+'.','You went in first. Send the invite so the rest can follow.','Open my invite','#invite');
-  else if(S.p==='solo')set('Now find your first job.','You can look for people any time.','Find work','/kitenzi/?door=earn');
+  else if(S.p==='solo')set('Now find your first job.','You can look for people any time.','Find work','/work/');
   else if(trade()&&area()){set('Finding your people…','K3 is putting you in your community.','Open my people','/people/');put()}
   else set('Now find your people.','Tell K3 what you do and where you are.','Find my community','/people/#join')}
  if(S.v==='invite'){const n=num(),k=Math.ceil(n/15),m=val('gname')+' is moving to K3NYA.\n\nNobody makes it alone, so let us go in together. Each person pays KSh 1, once, and gets their own key.\n\nSee why, then join: https://k3nya.com/why/\n\nTell me when you are in.';
