@@ -135,7 +135,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-lv]'
 const bk0=$('bk').onclick;$('bk').onclick=()=>{if(S.view==='join'&&S.jc){S.jc=null;save();R();return}if(S.view==='earn'&&S.ep){S.ep=null;save();R();return}bk0()};
 if(new URLSearchParams(location.search).get('earn')){history.replaceState(null,'',location.pathname);S.view='earn';S.cur=null;save()}
 if(S.view==='apply'){S.view='earn';save()}
-{const P=new URLSearchParams(location.search),d=P.get('door'),a=P.get('ask')||window._ask;if(a)S.askH=a.slice(0,30);if(d){history.replaceState(null,'',location.pathname);S.cur=null;S.ep=null;if(d==='find')fstart();else S.view=d==='earn'?'earn':d==='join'?'join':null;save()}else if(a)history.replaceState(null,'',location.pathname)}
+{const P=new URLSearchParams(location.search),d=P.get('door'),a=P.get('ask')||window._ask;if(a)S.askH=a.slice(0,30);if(d){history.replaceState(null,'',location.pathname);S.cur=null;S.ep=null;if(d==='find'){const j=(P.get('job')||'').replace(/[<>]/g,'').slice(0,40),w=(P.get('at')||'').replace(/[<>]/g,'').slice(0,60);if(j){fstart(j+(w?' in '+w:''));S.fs.job=S.fs.job||cap(j)}else fstart()}else S.view=d==='earn'?'earn':d==='join'?'join':null;save()}else if(a)history.replaceState(null,'',location.pathname)}
 window.K3L={real:o=>real(o),mine:()=>mineJ,pull:()=>pull(true),in:()=>IN(),skill:g=>SKN[g]};
 loadMe().then(()=>{if(S.view==='earn')R()});
 if(IN()){let j;try{j=localStorage.getItem('k3.openjob');localStorage.removeItem('k3.openjob')}catch(e){}if(j){location.href='/job/?j='+encodeURIComponent(j);return}if(S.pend){const o=S.pend;S.pend=null;save();real(o)}}
