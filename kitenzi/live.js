@@ -33,13 +33,13 @@ const mineCard=(roles,title)=>{const L=(mineJ||[]).filter(j=>roles.includes(j.ro
 const SK={gig:['Cleaning','Laundry','Plumbing','Electrical','Moving','Car wash','Nduthi','Cooking','Hair & beauty','Childcare','Carpentry','Gardening'],pro:['Data & Excel','Software','Design','Writing','Accounting','Marketing','Tutoring','Photography','Video','Law','Research','Translation','Sales & onboarding','Data entry']};
 function profile(){const P=S.ep,L=P.lane,box='width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;background:transparent;color:inherit;border:1px solid #444;margin-top:4px';
  const sk=[...(L!=='pro'?SK.gig:[]),...(L!=='gig'?SK.pro:[]),...P.skills.filter(x=>!SK.gig.includes(x)&&!SK.pro.includes(x))];
- return `<div class="card"><b style="font-size:18px">What work do you do?</b><div class="mut" style="margin:4px 0 10px">Jobs are matched on this. You can change it any time.</div>
+ return `<div class="card ep"><b style="font-size:18px">What work do you do?</b><div class="mut" style="margin:4px 0 10px">Jobs are matched on this. You can change it any time.</div>
  <div class="mut">Kind of work</div><div class="doors"><button class="door" data-lv="lane" data-lx="gig" style="${L==='gig'?'border-color:#f26207':''}"><b>🧰 Hands-on</b><span>Cleaning, repairs, moving, rides</span></button><button class="door" data-lv="lane" data-lx="pro" style="${L==='pro'?'border-color:#f26207':''}"><b>💼 Professional</b><span>Data, design, teaching, accounts</span></button></div><div class="chips"><button class="chip" data-lv="lane" data-lx="both" style="${L==='both'?'border-color:#f26207':''}">I do both</button></div>
  ${L?`<div class="mut" style="margin-top:14px">Your name, as clients see it</div><input data-lp="name" value="${esc(P.name)}" maxlength="60" style="${box}">
  <div class="mut" style="margin-top:14px">What you do. Pick all that fit</div><div class="chips" style="margin-top:6px">${sk.map(x=>`<button class="chip" data-lv="skill" data-lx="${esc(x)}" style="${P.skills.includes(x)?'border-color:#f26207;color:#ffa56b;font-weight:600':''}">${esc(x)}</button>`).join('')}<button class="chip" data-lv="oskill">Other</button></div>
- ${L!=='pro'?`<div class="mut" style="margin-top:14px">Area you work in</div><input data-lp="area" value="${esc(P.area)}" placeholder="Ruiru" maxlength="60" style="${box}">`:''}
- ${L!=='gig'?`<div class="mut" style="margin-top:14px">Link to your work: site, Drive, LinkedIn, GitHub</div><input data-lp="link" value="${esc(P.link)}" inputmode="url" maxlength="200" style="${box}"><div class="mut" style="margin-top:14px">No link? Two lines on what you've done</div><textarea data-lp="about" rows="3" maxlength="400" style="${box}">${esc(P.about)}</textarea>`:''}
- <div class="mut" style="margin-top:14px">Your other pages, one per line: Instagram, TikTok, LinkedIn</div><textarea data-lp="pages" rows="2" style="${box}">${esc(P.pages||'')}</textarea>
+ ${KEarn.where(P)}
+ ${KEarn.pages(P)}
+ ${L!=='gig'?`<label class="ql" for="ep_about">What have you done before?</label><div class="mut">Two lines. Clients read this when you have no page to show.</div><textarea id="ep_about" data-lp="about" rows="3" maxlength="400" style="${box}">${esc(P.about)}</textarea>`:''}
  <button class="chip" data-lv="openp" style="margin-top:12px;${P.open?'border-color:#3ccf7a;color:#8fe3b4':''}" aria-pressed="${!!P.open}">${P.open?'✓ Clients can find my page':'My page is hidden'}</button><div class="mut" style="margin-top:4px">Shows your name, work, area, groups, jobs done and links. Never your number.</div>
  ${L!=='pro'?'<div class="mut" style="margin-top:12px">Hands-on jobs are in people\'s homes, so K3 meets you once in person. You can raise your hand before that; clients can pick you after it. No ID photos here.</div>':''}
  <div class="btns"><button class="btn" data-lv="savep">Save</button><button class="btn g" data-lv="closep">Back</button></div>`:''}<div id="lerr" style="color:#ff8f86;margin-top:8px"></div></div>`}
@@ -113,7 +113,7 @@ decide=async(i,choice)=>{const th=T(),m=th.msgs[i],c=m.card;if(m.done)return;
 const fs0=fstep;fstep=f=>{const s=fs0(f);if(s==='photo'){f.photo='skip';return fs0(f)}return s};
 const find0=vFind;vFind=()=>find0().replace(/<div class="m k">Show me the job\. One photo\.<\/div>/,'').replace(/<div class="m u">No photo<\/div>/,'').replace(/<div class="r"><button class="chip" data-mkchama="1">.*?<\/button><\/div>/,'');
 vApply=()=>{S.view='earn';S.ep=S.ep||draft();return vEarn()};
-const draft=()=>({lane:meE?.lane||null,name:meE?.name||'',skills:[...(meE?.skills||[])],area:meE?.area||cap(S.ctx.area)||'',link:meE?.link||'',about:meE?.about||'',pages:(myP?.links||[]).join('\n'),open:myP?myP.open:true});
+const draft=()=>({lane:meE?.lane||null,name:meE?.name||'',skills:[...(meE?.skills||[])],...KEarn.split(meE?.area||''),km:10,also:[],pg:KEarn.read([meE?.link,...(myP?.links||[])]),about:meE?.about||'',open:myP?myP.open:true});
 const ask0=ask;ask=t=>{if(read(t).door==='join'){S.view='join';S.jc=(CH.find(c=>t.toLowerCase().includes(c[2].toLowerCase().split(' ')[0]))||[null])[0];S.cur=null;save();R();scrollTo(0,0);return}ask0(t)};
 const R0=R;R=()=>{R1();if(S.view==='favs')$('tt').textContent='People on K3'};const R1=()=>{need();if(S.view==='join'){document.body.classList.remove('find');$('m').innerHTML=vJoin();$('bk').disabled=false;$('tt').textContent='Join a chama';hAuto();return}R0()};
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.lp;if(k&&S.ep){S.ep[k]=e.target.value;save()}});
@@ -121,7 +121,7 @@ document.addEventListener('toggle',e=>{if(e.target.className==='wh'){S.wh=e.targ
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.lv==='chama')e.target.click()});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-lv]');if(!b)return;const k=b.dataset.lv,x=b.dataset.lx,re=()=>{save();R()};
  if(k==='ty'){S.ty=x;re()}else if(k==='wrap'){S.wrap=x;S.wa=0;re()}else if(k==='wall'){S.wa=!S.wa;re()}else if(k==='tab'){S.lane=x;re()}else if(k==='again'){jErr='';re();pull(true)}
- else if(k==='editp'){S.ep=draft();re();scrollTo(0,0)}else if(k==='closep'){S.ep=null;re()}
+ else if(k==='editp'){await KEarn.places();if(IN()&&!myP)await loadMe();S.ep=draft();re();scrollTo(0,0);if(IN()&&meE){const w=await K3.call('k3match','/wants');if(w.wants&&S.ep){S.ep.km=w.wants.km;S.ep.also=w.wants.areas||[];re()}}}else if(k==='closep'){S.ep=null;re()}
  else if(k==='lane'){S.ep.lane=x;re()}else if(k==='skill'){const s=S.ep.skills;s.includes(x)?s.splice(s.indexOf(x),1):s.push(x);re()}
  else if(k==='oskill'){const v=await ASK('What do you do? One thing.');if(v){S.ep.skills.push(v.slice(0,40));re()}}
  else if(k==='openp'){S.ep.open=!S.ep.open;re()}
@@ -129,9 +129,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-lv]'
  else if(k==='plan'){if(own[x])return NOTE(`You already have this until ${new Date(own[x].until).toLocaleDateString('en-KE',{day:'numeric',month:'long'})}. Nothing to pay.`);
   const mine=K3.savedPhone(),who=await OK(`${EP[x][0]} is ${EP[x][1]}. Is it for you?`),f=who?null:await ASK('Whose number is it for? They get the plan, you pay.');if(!who&&!f)return;const pay=await ASK('M-Pesa number that pays',mine);if(!pay)return;
   const r=await IDC('/buy',{product:x,phone:pay,for:f||mine});if(!r.id)return NOTE(r.error||'Try again.');NOTE('Check the phone and enter the M-Pesa PIN.');const s=await K3.waitPaid(r.id);await loadMe();$('gd').hidden=true;NOTE(s.status==='paid'?'✓ Paid. The plan is on.':'Not paid. Nothing was taken.');R()}
- else if(k==='savep'){if(!IN()){save();location.href='/join/?next=/kitenzi';return}b.disabled=true;const r=await post('/earner',S.ep);if(r.error){b.disabled=false;$('lerr').textContent=r.error;return}const q=await IDC('/profile',{links:(S.ep.pages||'').split(/\s+/),open:S.ep.open});if(q.error){b.disabled=false;$('lerr').textContent=q.error;return}S.lane=S.ep.lane==='pro'?'pro':'gig';S.ep=null;await loadMe();await pull(true);re();scrollTo(0,0)}
+ else if(k==='savep'){if(!IN()){save();location.href='/join/?next=/kitenzi';return}const P=S.ep,o=KEarn.out(P),no=(t,at)=>{b.disabled=false;$('lerr').textContent=t;const f=at&&$(at);if(f){f.scrollIntoView({block:'center'});f.focus()}};if(P.lane!=='pro'&&!P.town)return no('Say where you start from. Pick your town from the list.','ep_town');const cl=KEarn.clash(P);if(cl)return no(cl,'ep_spot');if(o.error)return no(o.error,o.at);if(o.many)return no('K3 shows up to '+(P.lane==='gig'?5:6)+' pages. Remove the ones that matter least.');
+  b.disabled=true;const r=await post('/earner',{name:P.name,lane:P.lane,skills:P.skills,about:P.about,area:KEarn.text(P),link:o.link});if(r.error)return no(r.error);if(P.lane!=='pro'){const w=await K3.call('k3match','/wants',{km:P.km,areas:P.also||[]});if(w.error)return no(w.error)}const q=await IDC('/profile',{links:o.links,open:S.ep.open});if(q.error){b.disabled=false;$('lerr').textContent=q.error;return}S.lane=S.ep.lane==='pro'?'pro':'gig';S.ep=null;await loadMe();await pull(true);re();scrollTo(0,0)}
  else if(k==='chama'){S.jc=x;re();scrollTo(0,0)}else if(k==='alljoin'){S.jc=null;re();scrollTo(0,0)}
  else if(k==='seat'){if(!IN()){save();location.href='/join/?next=/kitenzi';return}b.disabled=true;const r=await K3.call('k3pay','/chama-join',{chama:S.jc});if(r.error){b.disabled=false;$('lerr').textContent=r.error;return}S.cs[S.jc]=1;re();scrollTo(0,0)}});
+// a form half filled on the old page keeps what was typed
+if(S.ep&&!S.ep.pg){const P=S.ep;P.pg=KEarn.read([P.link,...String(P.pages||'').split(/\s+/)]);P.town='';P.spot='';P.km=10;P.also=[]}
+KEarn.places().then(()=>S.ep&&S.view==='earn'&&R());KEarn.wire(()=>S.view==='earn'&&S.ep,save,()=>{save();R()},t=>ASK(t));
 const bk0=$('bk').onclick;$('bk').onclick=()=>{if(S.view==='join'&&S.jc){S.jc=null;save();R();return}if(S.view==='earn'&&S.ep){S.ep=null;save();R();return}bk0()};
 if(new URLSearchParams(location.search).get('earn')){history.replaceState(null,'',location.pathname);S.view='earn';S.cur=null;save()}
 if(S.view==='apply'){S.view='earn';save()}
